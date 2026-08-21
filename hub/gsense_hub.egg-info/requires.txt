@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+paho-mqtt>=2
+websockets
+numpy
+pandas
+scikit-learn
+pyserial
+pydantic>=2
+httpx
+pyyaml
+anthropic
+mcp[cli]
+segno
+cryptography

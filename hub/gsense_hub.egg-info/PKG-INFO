@@ -1,0 +1,20 @@
+Metadata-Version: 2.4
+Name: gsense-hub
+Version: 0.3.0
+Summary: GroundingSense hub: Wi-Fi CSI + mmWave collector, inference, API, Claude agent
+Requires-Python: >=3.11
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: paho-mqtt>=2
+Requires-Dist: websockets
+Requires-Dist: numpy
+Requires-Dist: pandas
+Requires-Dist: scikit-learn
+Requires-Dist: pyserial
+Requires-Dist: pydantic>=2
+Requires-Dist: httpx
+Requires-Dist: pyyaml
+Requires-Dist: anthropic
+Requires-Dist: mcp[cli]
+Requires-Dist: segno
+Requires-Dist: cryptography
