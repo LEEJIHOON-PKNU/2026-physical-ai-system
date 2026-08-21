@@ -94,7 +94,7 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
   <div class="eyebrow">Overview</div>
   <h2>한눈에: 집에는 노드 3개와 공유기만 있다</h2>
   <p>노드 3개가 거실에 흩어져 서로에게 초당 50번 짧은 Wi-Fi 프레임을 쏩니다. 사람이 움직이면 전파가 몸에 반사되는 방식이 바뀌고, 그 변화(CSI)를 <b>각 노드가 스스로 숫자 몇 개(특징)로 요약</b>해서 허브 노드에 보냅니다.
-  허브는 특징과 레이더 값을 합쳐 상태를 정하고, 집 안 어떤 폰 브라우저에서든 <code>http://groundingsense.local</code>로 보여 주며, 1초마다 상태를 방송해 알림 유닛과 다른 노드가 부저·LED로 반응합니다.</p>
+  허브는 특징과 레이더 값을 합쳐 상태를 정하고, 집 안 어떤 폰 브라우저에서든 <code>http://groundingsense.local</code>로 보여 주며, 1초마다 상태를 방송해 다른 노드의 LED와 (있으면) 알림 유닛이 반응합니다. 낙상 같은 급한 일은 폰 푸시로 바로 갑니다.</p>
   <figure>
     <svg viewBox="0 0 980 420" role="img" aria-label="가정용 공유기에 붙은 노드 3개가 ESP-NOW로 서로 사운딩하고, 자동 선출된 허브 노드가 특징을 모아 상태를 정하고, 폰·알림 유닛·(학습 때만) 노트북으로 전달하는 구조">
       <defs>
@@ -176,7 +176,7 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
       <tr><td>관측 수</td><td>송신기 1 → 수신기 1, 링크 1개</td><td>3노드 메시, <b>방향성 링크 6개</b> 동시</td><td>링크 표, 링크별 모션 지수</td></tr>
       <tr><td>서버</td><td>노트북/PC가 있어야 동작</td><td><b>노드 중 하나가 허브</b>(자동 선출, 장애 시 승계), 집엔 공유기만</td><td>허브 노드 전원을 뽑아도 8초 뒤 다른 노드가 이어받는 시연</td></tr>
       <tr><td>정지한 사람</td><td>놓침</td><td>레이더 정지 에너지로 <b>재실 유지</b>, 거리(게이트)까지</td><td>노드 카드의 게이트 막대 9개</td></tr>
-      <tr><td>낙상</td><td>임계값 한 개</td><td>임펄스 → 정지 + 레이더 확인의 <b>2단 판정</b>, 폰 알림·부저·알림 유닛</td><td>매트 위 낙상 연기 → 10초 내 알림</td></tr>
+      <tr><td>낙상</td><td>임계값 한 개</td><td>임펄스 → 정지 + 레이더 확인의 <b>2단 판정</b>, 폰 푸시 · 알림 유닛(선택)</td><td>매트 위 낙상 연기 → 10초 내 알림</td></tr>
       <tr><td>데이터</td><td>손으로 라벨</td><td>폰 카메라(MediaPipe Pose) 또는 웹캠(YOLO26-pose)이 <b>자동 라벨</b> → SQLite DB → 버튼 한 번에 학습 → <b>노드에 올라가는 결정 트리</b>. 배포 시 카메라 제거</td><td>수집 페이지의 라벨 분포, 학습 혼동행렬, <code>model_params.h</code></td></tr>
       <tr><td>생체·생활 지표</td><td>재실/움직임만</td><td><b>호흡수</b>(정지 시, 0.1–0.6 Hz 스펙트럼), <b>걸음 리듬</b>, 수면(휴식/수면/뒤척임/기상/침대 이탈), 구역·인원 추정, 무활동·경계 모드, 낙상 후 <b>호흡 확인</b>, ntfy/Telegram 푸시, Home Assistant 자동 검색</td><td>대시보드 2번째 줄 지표, <code>/api/vitals /api/sleep /api/summary</code>, HA 엔티티 12개</td></tr>
       <tr><td>완성도</td><td>브레드보드</td><td>PCB · PETG 케이스 · 스탠드 · iPhone 앱 · OTA · 이 문서</td><td>실물 3개 + 앱 잠금화면 Live Activity</td></tr>
@@ -346,7 +346,7 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
         <text x="500" y="235">큰 임펄스(jerk ≥ 0.25) →</text><text x="500" y="250">3초 내 정지 → 8초 이상 정지</text><text x="500" y="265">+ 레이더가 여전히 사람을 봄</text>
         <text x="520" y="70">다시 움직이거나 60초 경과</text><text x="180" y="40">정지 중 레이더도 사람 없음</text>
       </g>
-      <text x="40" y="290" font-size="12" opacity=".8">추가 알림: 재실·정지 2시간 이상 → long_stillness · 노드 6초 무응답 → node_offline · 낙상 시 모든 노드 부저 + 알림 유닛 + 폰 알림</text>
+      <text x="40" y="290" font-size="12" opacity=".8">추가 알림: 재실·정지 2시간 이상 → long_stillness · 노드 6초 무응답 → node_offline · 낙상 시 폰 푸시 + 알림 유닛(선택)</text>
     </svg>
     <figcaption>같은 규칙이 허브 노드(C++)와 랩 스테이션(Python)에 들어 있어 학습 결과를 그대로 옮길 수 있다. 빈 방에서 10초 "캘리브레이션"을 누르면 임계값이 방에 맞춰진다.</figcaption>
   </figure>

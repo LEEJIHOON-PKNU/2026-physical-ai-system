@@ -91,9 +91,6 @@ uint8_t  mirroredState = 0; bool mirroredAlert = false; uint32_t mirroredMs = 0;
 uint16_t lastEventId = 0, lastNotifiedId = 0;
 uint32_t lastVital = 0; bool haDiscoverySent = false; bool armedSaved = false;
 gp_statex_t mirroredX = {}; uint32_t mirroredXMs = 0;
-#ifdef PIN_BUZZER
-uint8_t  buzzerPattern = 0;
-#endif
 
 // ---------------------------------------------------------------------------
 void setLed(bool on) { ledOn = on; digitalWrite(PIN_LED, on ? LOW : HIGH); }
@@ -154,14 +151,6 @@ void setRecording(bool on) {
 // ---------------------------------------------------------------------------
 //  Commands (MQTT JSON and ESP-NOW binary share one implementation)
 // ---------------------------------------------------------------------------
-void doBuzzer(const char* v) {
-#ifdef PIN_BUZZER
-  if (!strcmp(v, "alarm")) buzzerPattern = 1; else if (!strcmp(v, "beep")) buzzerPattern = 2; else buzzerPattern = 0;
-#else
-  (void)v;
-#endif
-}
-
 void handleCommandJson(JsonDocument& doc) {
   if (doc["probe_hz"].is<int>())        net::setProbeHz(doc["probe_hz"].as<int>());
   if (doc["lab"].is<const char*>())     applyLab(doc["lab"]);
@@ -172,7 +161,6 @@ void handleCommandJson(JsonDocument& doc) {
     else if (!strcmp(v, "toggle")) setLed(!ledOn); else if (!strcmp(v, "auto")) ledAuto = true;
     publishLedState();
   }
-  if (doc["buzzer"].is<const char*>())  doBuzzer(doc["buzzer"]);
   if (doc["accept_all"].is<bool>())     csi::setAcceptAll(doc["accept_all"]);
   if (doc["promisc"].is<bool>())        csi::setPromiscuous(doc["promisc"]);
   if (doc["radar"].is<const char*>()) {
@@ -200,7 +188,6 @@ void onEspNowCmd(const gp_cmd_t& c) {
                          char b[32]; snprintf(b, sizeof(b), "%s:%lu", ip.toString().c_str(), (unsigned long)c.arg1); applyLab(b); break; }
     case CMD_RECORD:     setRecording(c.arg0 != 0); break;
     case CMD_LED:        ledAuto = (c.arg0 == 2); if (!ledAuto) setLed(c.arg0 == 1); break;
-    case CMD_BUZZER:     doBuzzer(c.arg0 == 1 ? "alarm" : (c.arg0 == 2 ? "beep" : "off")); break;
     case CMD_REBOOT:     delay(100); ESP.restart(); break;
     case CMD_ACCEPT_ALL: csi::setAcceptAll(c.arg0 != 0); break;
     case CMD_ARM:        if (net::role() == ROLE_HUB) fusion::setArmed(c.arg0 != 0, millis()); break;
@@ -221,6 +208,7 @@ bool onHubNodeCmd(uint8_t id, JsonDocument& cmd) {
   bool any = false;
   if (cmd["probe_hz"].is<int>())    { hubSend(id, CMD_PROBE_HZ, cmd["probe_hz"].as<int>(), 0); any = true; }
   if (cmd["led"].is<const char*>()) { const char* v = cmd["led"]; hubSend(id, CMD_LED, !strcmp(v, "on") ? 1 : (!strcmp(v, "auto") ? 2 : 0), 0); any = true; }
+  // relayed only -- the node itself has no buzzer; the optional alert unit acts on it
   if (cmd["buzzer"].is<const char*>()) { const char* v = cmd["buzzer"]; hubSend(id, CMD_BUZZER, !strcmp(v, "alarm") ? 1 : (!strcmp(v, "beep") ? 2 : 0), 0); any = true; }
   if (cmd["reboot"].is<bool>() && cmd["reboot"]) { hubSend(id, CMD_REBOOT, 0, 0); any = true; }
   if (cmd["accept_all"].is<bool>()) { hubSend(id, CMD_ACCEPT_ALL, cmd["accept_all"] ? 1 : 0, 0); any = true; }
@@ -286,7 +274,7 @@ void fillNodes(JsonDocument& d) {
   }
 }
 
-// sensors mirror the hub's state for LED/buzzer
+// sensors mirror the hub's state for the LED
 void onHubState(const gp_state_t& s) { mirroredState = s.state; mirroredAlert = s.flags & 0x02; mirroredMs = millis(); }
 void onHubStateX(const gp_statex_t& s) { mirroredX = s; mirroredXMs = millis(); }
 
@@ -351,9 +339,6 @@ void publishTelemetry() {
   doc["phy"] = net::phyModeName(); doc["peers"] = net::peerCount(); doc["lab"] = labAddr; doc["recording"] = recording;
   doc["radar_ok"] = radarOk; doc["radar_fw"] = radar::firmwareVersion(); doc["radar_frames"] = s.radar_frames; doc["bat_mv"] = s.bat_mv;
   { gp_vital_t v; links::fillVital(v, NODE_ID, millis()); doc["breath_bpm"] = v.bpm_x2 / 2.0f; doc["breath_conf"] = v.conf; doc["cadence_hz"] = v.cadence_e2 / 100.0f; doc["still_s"] = v.still_s; }
-#ifdef PIN_PIR
-  doc["pir"] = digitalRead(PIN_PIR);
-#endif
   char buf[640]; size_t n = serializeJson(doc, buf, sizeof(buf));
   mqtt.publish(tTelemetry, (const uint8_t*)buf, n, false);
 }
@@ -446,12 +431,6 @@ void setup() {
   Serial.begin(115200);
   bootMs = millis();
   pinMode(PIN_LED, OUTPUT); setLed(false);
-#ifdef PIN_PIR
-  pinMode(PIN_PIR, INPUT);
-#endif
-#ifdef PIN_BUZZER
-  pinMode(PIN_BUZZER, OUTPUT); digitalWrite(PIN_BUZZER, LOW);
-#endif
   delay(300);
   Serial.printf("\n[csi-node] %s  fw %s  node_id %u  hub_priority %u\n", DEVICE_NAME, FW_VERSION, NODE_ID, HUB_PRIORITY);
 
@@ -569,12 +548,6 @@ void loop() {
 
   // local alarm: fall state anywhere in the room (hub's own or mirrored broadcast)
   bool fallNow = (now - mirroredMs < 5000) && (mirroredState == fusion::ST_FALL || mirroredAlert);
-#ifdef PIN_BUZZER
-  if (fallNow && buzzerPattern == 0) buzzerPattern = 1;
-  if (!fallNow && buzzerPattern == 1) buzzerPattern = 0;
-  if (buzzerPattern == 1) tone(PIN_BUZZER, ((now / 250) % 2) ? 1000 : 1500, 250);
-  else if (buzzerPattern == 2) { tone(PIN_BUZZER, 2000, 120); buzzerPattern = 0; }
-#endif
   // LED: hub = double blink / 2 s, sensor = single blink / 2 s, presence = on, fall = fast blink
   if (ledAuto) {
     uint32_t ph = now % 2000; bool on;

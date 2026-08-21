@@ -39,7 +39,7 @@
 | 웹 대시보드 (워터폴·타임라인·이벤트) | esp-csi `wifi_sensing_demo` 브라우저 UI | Next.js 16 `web/` | ✅ |
 | iPhone 앱 + 잠금화면 Live Activity | ActivityKit | `app/ios/` SwiftUI, XcodeGen | ✅ (Xcode에서 빌드) |
 | LLM 케어 에이전트 + MCP | 프로그램 Day 3 (Claude API + MCP) | `hub/gsense/agent.py` (도구 7개), `hub/mcp_server.py` | ✅ |
-| 낙상 알림 (푸시/소리) | — | 앱 로컬 알림 + 노드 부저 + 알림 유닛(OLED/네오픽셀) | ✅ |
+| 낙상 알림 (푸시/소리) | — | 폰 푸시(ntfy/Telegram) + 앱 로컬 알림 + 알림 유닛(OLED/부저/네오픽셀, 선택) | ✅ |
 | Matter/HomeKit 노출 | Arduino-ESP32 Matter 라이브러리 (C6 지원) | 재실 센서로 Apple Home에 표시 — 메모리 여유 적음(4 MB) | ⚪ |
 | Thread/Zigbee 백홀 | ESP32-C6 802.15.4 | Wi-Fi 없는 집 대비 | ⚪ |
 

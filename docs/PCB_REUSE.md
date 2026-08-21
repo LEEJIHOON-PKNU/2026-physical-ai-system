@@ -34,8 +34,6 @@ PCB는 **수정 없이** 그대로 쓴다. 레이더와 키트 센서는 XIAO의
 
 | 부품 | XIAO 핀 | 펌웨어 설정 |
 |---|---|---|
-| HC-SR501 PIR OUT | D1 (GPIO1), VCC는 VSYS, GND | `config.h`에서 `#define PIN_PIR 1` |
-| 수동 부저 (+) | D2 (GPIO2), (−) GND | `#define PIN_BUZZER 2` |
 | 배터리 전압 측정 | 100k + 100k 분압 → D0 (GPIO0) | `#define PIN_BAT_SENSE 0` |
 
 ## 4. 전력 예산 (노드 1개)
@@ -52,4 +50,3 @@ PTC F1(hold 1.1 A)과 FET Q1(4 A)은 여유가 충분하다. 스위치 SW1에는
 
 - 레이더용 5핀 1.27 mm 헤더 패드 + 5 V 부스트(TPS61023) 자리
 - 배터리 분압 저항 2개
-- PIR/부저용 3핀 헤더

@@ -18,5 +18,5 @@
         <text x="500" y="235">큰 임펄스(jerk ≥ 0.25) →</text><text x="500" y="250">3초 내 정지 → 8초 이상 정지</text><text x="500" y="265">+ 레이더가 여전히 사람을 봄</text>
         <text x="520" y="70">다시 움직이거나 60초 경과</text><text x="180" y="40">정지 중 레이더도 사람 없음</text>
       </g>
-      <text x="40" y="290" font-size="12" opacity=".8">추가 알림: 재실·정지 2시간 이상 → long_stillness · 노드 6초 무응답 → node_offline · 낙상 시 모든 노드 부저 + 알림 유닛 + 폰 알림</text>
+      <text x="40" y="290" font-size="12" opacity=".8">추가 알림: 재실·정지 2시간 이상 → long_stillness · 노드 6초 무응답 → node_offline · 낙상 시 폰 푸시 + 알림 유닛(선택)</text>
     </svg>

@@ -95,8 +95,6 @@ TP4056 독 만들기(10분): 여분 18650 홀더(쿠팡 10개입 중) 러그에 
 
 | 부품 | 연결 | 펌웨어 | 용도 |
 |---|---|---|---|
-| HC-SR501 PIR | VCC→J2.1(VSYS) *또는 U1.5V*, GND→GND, OUT→U1.D1 (GPIO1, (20.12, 7.41)) | `#define PIN_PIR 1` | 수집 때 "사람 있음" 기준 센서. 정격 4.5 V↑라 VSYS에서 안 되면 USB 5V 핀 |
-| 수동 부저 | (+)→U1.D2 (GPIO2, (20.12, 9.95)), (−)→GND | `#define PIN_BUZZER 2` | 낙상 시 현장 경보 (허브가 상태 방송 → 모든 노드 울림) |
 | 배터리 전압 | VSYS—100k—D0(GPIO0, (20.12, 2.33))—100k—GND | `#define PIN_BAT_SENSE 0` | 앱/웹에 배터리 V 표시 |
 
 ### 알림 유닛 (XIAO ESP32S3 Sense 키트 보드, `firmware/alert-unit`)

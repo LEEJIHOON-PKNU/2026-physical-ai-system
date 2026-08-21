@@ -16,12 +16,9 @@
 // Battery sense: 100k:100k divider VSYS -> D0/A0 (GPIO0), fitted on the perfboard
 // adapter (R8/R9). Comment out if the adapter has no divider.
 #define PIN_BAT_SENSE      0
-// Optional kit add-ons (the team's sensor kit; leave undefined if not wired):
-//   Perfboard adapter pads: D1 (PIR), D2 (buzzer) -- see docs/PERFBOARD.md
-//   HC-SR501 PIR OUT -> D1 (GPIO1): independent presence reference for labelling.
-//   Passive buzzer   -> D2 (GPIO2): local fall alarm, driven by {"buzzer":"alarm"} cmd.
-// #define PIN_PIR            1
-// #define PIN_BUZZER         2
+// The node's only sensors are Wi-Fi CSI and the LD2410C radar. D1/D2 are left
+// free on purpose -- no PIR, no buzzer on the node (alarms go out as phone
+// pushes from notify.cpp, and to the optional alert unit over ESP-NOW).
 
 // --- LD2410C radar ----------------------------------------------------------
 #define RADAR_BAUD            256000

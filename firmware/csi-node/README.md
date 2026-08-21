@@ -57,7 +57,7 @@ arduino-cli monitor -p /dev/cu.usbmodem* -c baudrate=115200
 
 ## 선택 기능
 
-`config.h`에서 `PIN_PIR 1`, `PIN_BUZZER 2`, `PIN_BAT_SENSE 0` 주석 해제 (결선은 `docs/WIRING.md` 6절).
+노드 센서는 **Wi-Fi CSI + LD2410C 레이더 두 가지뿐**이다. 배터리 전압 표시가 필요하면 `config.h`의 `PIN_BAT_SENSE 0`만 쓰면 된다 (결선은 `docs/WIRING.md`).
 
 ## 문제 해결
 
