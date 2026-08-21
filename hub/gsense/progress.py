@@ -1,8 +1,8 @@
 """Team progress reports from the lab station (session finished / training done).
 
 Reads <repo>/progress.json (ntfy_topic, github_repo, issue_title) — the same file the
-grounding-setup skill uses — and posts a short summary so the team lead can judge
-remotely whether a collection session was good.  Never blocks the server (thread),
+grounding-setup skill uses — and posts a short summary to the team's shared log (GitHub issue + ntfy topic) so everyone can see
+whether a collection session was good.  Never blocks the server (thread),
 never raises.  Disable with GS_NO_REPORT=1.
 """
 from __future__ import annotations

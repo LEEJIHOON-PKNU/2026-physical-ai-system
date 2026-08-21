@@ -1,7 +1,8 @@
 import sys, zipfile, re
 src, dst = sys.argv[1], sys.argv[2]
 per = {"CSI-NODE-PWR_Enclosure_Tray.stl": {"enable_support": "0"},
-       "CSI-NODE-PWR_Desk_Stand.stl": {"enable_support": "0"}}
+       "CSI-NODE-PWR_Desk_Stand.stl": {"enable_support": "0"},
+       "CSI-NODE-PWR_Clearance_Coupon.stl": {"enable_support": "0"}}     # printed roof-down: nothing overhangs
 zin = zipfile.ZipFile(src); ms = zin.read("Metadata/model_settings.config").decode()
 def repl(m):
     blk = m.group(0); name = re.search(r'key="name" value="([^"]+)"', blk).group(1)

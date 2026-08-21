@@ -13,7 +13,9 @@ layout = {
     "CSI-NODE-PWR_Clearance_Coupon.stl":(ROT, 89.5, 32.0),   # plate x 115..159, y 20..78
 }
 if LAY:
-    for k,v in LAY.items(): layout[k]=(ROT if v[0]=="ROT" else ID, v[1], v[2])
+    for k,v in LAY.items():
+        if v[0] == "MAT": layout[k] = (v[1], v[2], v[3], v[4])          # explicit matrix + tz
+        else: layout[k] = (ROT if v[0]=="ROT" else ID, v[1], v[2])
 zin = zipfile.ZipFile(src)
 model = zin.read("3D/3dmodel.model").decode()
 # map object id -> name from <object id="2" name="..."> ; Bambu stores names in model_settings.config too
@@ -28,8 +30,10 @@ def repl(m):
     oid = m.group(1); old = m.group(2).split()
     name = names.get(oid)
     if name not in layout: return m.group(0)
-    rot, tx, ty = layout[name]
-    new = f"{rot} {tx} {ty} {old[11]}"
+    ent = layout[name]
+    if len(ent) == 4: rot, tx, ty, tz = ent
+    else: (rot, tx, ty), tz = ent, old[11]
+    new = f"{rot} {tx} {ty} {tz}"
     print(f"  {name}: {' '.join(old)} -> {new}")
     return m.group(0).replace(m.group(2), new)
 model2 = re.sub(r'<item objectid="(\d+)"[^>]*?transform="([^"]+)"', repl, model)

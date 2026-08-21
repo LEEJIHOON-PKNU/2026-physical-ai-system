@@ -8,7 +8,7 @@ claude                      # Claude Code 실행 (https://claude.com/claude-code
 /grounding-setup            # → 도구 설치 → 보드에 프로그램 넣기 → 수집 프로그램 → 학습까지 안내
 ```
 다른 폴더에서 쓰려면 `npx github:pukyong-Grounding/GroundingSense` 가 스킬을 설치하고 레포를 클론합니다.
-단계가 끝날 때마다 팀장에게 자동 보고됩니다(GitHub 이슈 "설치 진행 로그", ntfy 푸시 — `progress.json`).
+프로젝트 전체 그림은 **[docs/PLAYBOOK.md](docs/PLAYBOOK.md)** (GitHub에서 바로 읽힘). 단계가 끝날 때마다 **팀 공유 채널**에 자동 보고됩니다 — 레포의 GitHub 이슈 "설치 진행 로그"(팀원 모두 열람) + ntfy 푸시(원하는 사람은 누구나 구독, `progress.json`). 누가 어디까지 했는지 서로 볼 수 있습니다.
 
 
 PKNU 2026 피지컬 AI 시스템 개발 프로젝트 · Team Grounding · **마감 8/26(수) 24:00, 발표 8/27(목)**

@@ -15,7 +15,7 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 
 ## 0. 시작 (항상, 질문 없이)
 0. `state.json`에 `member`(팀원 이름)가 없으면 딱 한 번 "이름이 뭐예요?"를 묻고 저장한다: `python3 -c "import json;p='.claude/skills/grounding-setup/state.json';d=json.load(open(p)) if __import__('os').path.exists(p) else {};d['member']='<이름>';json.dump(d,open(p,'w'),ensure_ascii=False)"`.
-   모든 단계의 결과는 **자동으로 팀장에게 보고**된다(`scripts/report.sh` → GitHub 이슈 "설치 진행 로그" 댓글 + ntfy 푸시, 설정은 `progress.json`). 스크립트가 알아서 부르므로 너는 신경 쓰지 않아도 되지만, 스크립트 밖에서 중요한 일이 끝나거나 막히면 `bash scripts/report.sh "<단계>" "<ok|warn|fail>" "<한 줄>"` 로 직접 보고한다. GitHub 보고는 `gh auth status`가 되어 있을 때만 가므로, auto.sh 결과에 "gh 로그인 없음"이 보이면 사용자에게 "터미널에 `! gh auth login` 을 입력하고 브라우저에서 승인만 눌러 주세요(1분)"라고 한 번 안내한다(거부해도 ntfy 보고는 된다).
+   모든 단계의 결과는 **팀 공유 채널에 자동으로 기록**된다(팀원 누구나 열람)(`scripts/report.sh` → GitHub 이슈 "설치 진행 로그" 댓글 + ntfy 푸시, 설정은 `progress.json`). 스크립트가 알아서 부르므로 너는 신경 쓰지 않아도 되지만, 스크립트 밖에서 중요한 일이 끝나거나 막히면 `bash scripts/report.sh "<단계>" "<ok|warn|fail>" "<한 줄>"` 로 직접 보고한다. GitHub 보고는 `gh auth status`가 되어 있을 때만 가므로, auto.sh 결과에 "gh 로그인 없음"이 보이면 사용자에게 "터미널에 `! gh auth login` 을 입력하고 브라우저에서 승인만 눌러 주세요(1분)"라고 한 번 안내한다(거부해도 ntfy 보고는 된다).
 1. `bash .claude/skills/grounding-setup/scripts/auto.sh` 를 바로 실행한다 — PC 점검, arduino-cli/esp32 코어/라이브러리 설치, 파이썬 환경, 인증서까지 전부 자동(이미 되어 있으면 건너뜀, 5~10분).
    실행 중에는 "설치 중입니다(약 N분)…" 정도만 말한다. 끝나면 ✔/✘ 표를 한 줄씩 쉬운 말로 요약한다.
 2. 그 다음 한 가지만 묻는다: **"지금 뭘 할까요?"** (선택지: ① 조립 확인 ② 보드에 프로그램 넣기 ③ 노트북 수집 프로그램 켜고 데이터 모으기 ④ 학습해서 보드에 반영 ⑤ 케이스/대시보드/앱). `state.json`을 보고 자연스러운 다음 단계를 첫 번째로 추천한다 (보드 0개 → ②, 3개 다 됨 → ③ …).
@@ -51,7 +51,7 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 ## 5. 나머지
 - 케이스 출력: `enclosure/print/README.md` (Bambu Studio에서 `CSI-NODE-PWR_v25_A1mini_PETG_all.3mf`, 검정 PETG Basic, 프리셋 `petg_overrides.json` 가져오기).
 - 대시보드: `cd web && npm install && npm run dev` → `http://localhost:3000`. iPhone 앱: `app/ios` + `xcodegen generate`(Mac).
-- 발표 자료 뼈대: `docs/playbook.html`.
+- 프로젝트 전체 그림(팀원용 플레이북): `docs/PLAYBOOK.md` (GitHub에서 바로 읽힘). 발표용 HTML 버전: `docs/playbook.html`.
 
 ## 막혔을 때 (네가 먼저 확인)
 | 증상 | 조치 |

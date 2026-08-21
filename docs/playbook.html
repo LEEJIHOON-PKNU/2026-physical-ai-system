@@ -78,16 +78,16 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
 
 <div class="wrap">
 <header>
-  <div class="eyebrow">PKNU Physical AI · Team Grounding · Playbook v2</div>
-  <h1>GroundingSense — 카메라 없이 방을 읽는 장치, 6일 안에 끝내기</h1>
+  <div class="eyebrow">PKNU Physical AI · Team Grounding · Playbook</div>
+  <h1>GroundingSense — 카메라 없이 방을 읽는 장치</h1>
   <p class="lede">Wi-Fi 전파(CSI)와 24 GHz 레이더로 <b>사람이 있는지 · 움직이는지 · 쓰러졌는지</b>를 비접촉으로 알아내는 시스템입니다.
   노드 3개가 <b>가정용 공유기</b>에 붙고, 그중 하나가 <b>자동으로 허브</b>가 됩니다. 노트북은 학습 데이터를 모을 때만 씁니다.
   전자공학·코딩을 모르는 팀원도 자기 파트를 맡아 끝낼 수 있게, 그림과 체크리스트 위주로 썼습니다.</p>
-  <div class="meta"><span>갱신 2026-08-20 (v2)</span><span>코드·발표·영상 마감 <b>8/26(수) 24:00</b></span><span>발표 8/27(목) 8분 + Q&amp;A 3분</span><span>추가 구매 <b>없음</b></span></div>
+  <div class="meta"><span>발표 8분 + Q&amp;A 3분</span><span>추가 구매 <b>없음</b></span><span>레포 <code>pukyong-Grounding/GroundingSense</code></span></div>
 </header>
 
 <nav class="toc" aria-label="목차">
-  <a href="#overview">한눈에</a><a href="#election">허브 자동 선출</a><a href="#win">이기는 지점</a><a href="#bom">부품</a><a href="#wiring">결선</a><a href="#charge">충전</a><a href="#enclosure">케이스</a><a href="#software">소프트웨어 지도</a><a href="#collect">데이터 수집·학습</a><a href="#logic">판정 로직</a><a href="#plan">6일 계획</a><a href="#roles">역할</a><a href="#status">검증 현황</a><a href="#help">막혔을 때</a>
+  <a href="#overview">한눈에</a><a href="#election">허브 자동 선출</a><a href="#win">이기는 지점</a><a href="#bom">부품</a><a href="#wiring">결선</a><a href="#charge">충전</a><a href="#enclosure">케이스</a><a href="#software">소프트웨어 지도</a><a href="#collect">데이터 수집·학습</a><a href="#logic">판정 로직</a><a href="#roles">역할</a><a href="#status">검증 현황</a><a href="#help">막혔을 때</a>
 </nav>
 
 <section id="overview">
@@ -352,19 +352,6 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
   </figure>
 </section>
 
-<section id="plan">
-  <div class="eyebrow">Schedule</div>
-  <h2>6일 계획 (8/21 금 → 8/26 수)</h2>
-  <div class="days">
-    <div class="day"><div class="d">8/21 (금)</div><ul><li>노드 3개 납땜·레이더 배선 (WIRING.md)</li><li>펌웨어 v0.5 업로드 → 허브 선출·호흡수 표시 확인</li><li>쿠폰 출력·치수 확인 → 트레이 출력</li><li>레이더 3.6 V 동작 확인 ⚠ · TP4056 독 제작</li></ul></div>
-    <div class="day"><div class="d">8/22 (토)</div><ul><li>커버·스탠드 출력</li><li>빈 방 캘리브레이션, 룰 동작 확인</li><li>랩 스테이션 + 카메라로 세션 1~3</li><li>허브 전원 뽑기 → 승계 시연 연습</li></ul></div>
-    <div class="day"><div class="d">8/23 (일)</div><ul><li>낙상 연기 세션 ×2 (매트)</li><li>1차 학습, 혼동행렬 → 임계값 반영</li><li>iPhone 앱 설치·알림 확인</li><li>알림 유닛 조립</li></ul></div>
-    <div class="day"><div class="d">8/24 (월)</div><ul><li>다른 사람·방으로 세션 추가</li><li>2차 학습</li><li>시연 대본 (8분) · 슬라이드 초안</li></ul></div>
-    <div class="day hot"><div class="d">8/25 (화) 멘토링</div><ul><li>19–22시 2차 멘토링 (Discord)</li><li>피드백 즉시 반영</li><li>데모 영상 촬영 (실물 3개 + 폰)</li></ul></div>
-    <div class="day hot"><div class="d">8/26 (수) 24:00</div><ul><li>README·커밋 정리 (팀원별 커밋)</li><li>발표 자료·영상·코드 제출</li><li>리허설 2회 (8분 타이머)</li></ul></div>
-  </div>
-  <div class="callout">가장 큰 위험 두 가지: <b>① 레이더가 배터리 전압에서 안 뜰 때</b> → USB 급전 시연으로 전환. <b>② 학습 데이터 부족</b> → 룰 엔진만으로 시연하고 학습은 "진행 중 결과"로 발표. 둘 다 이 저장소에 대비책이 들어 있습니다.</div>
-</section>
 
 <section id="roles">
   <div class="eyebrow">Roles</div>
@@ -379,7 +366,7 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
 
 <section id="status">
   <div class="eyebrow">Verification</div>
-  <h2>오늘(8/20 밤) 검증된 것과 아직 아닌 것</h2>
+  <h2>검증된 것과 아직 아닌 것</h2>
   <div class="tablewrap"><table>
     <thead><tr><th>구성 요소</th><th>검증</th><th>근거</th></tr></thead>
     <tbody>
@@ -415,5 +402,5 @@ footer{font-size:13px;color:var(--mute);padding-top:22px}
   </table></div>
 </section>
 
-<footer>GroundingSense playbook v2.2 · 2026-08-21 · 출처: esp-csi, ESPectre, Hi-Link LD2410C 프로토콜 V1.07, Seeed XIAO ESP32C6 wiki(충전 100 mA), Ultralytics YOLO26, Bambu Lab PETG 가이드 (링크는 docs/FEATURES_SURVEY.md)</footer>
+<footer>GroundingSense playbook · 출처: esp-csi, ESPectre, Hi-Link LD2410C 프로토콜 V1.07, Seeed XIAO ESP32C6 wiki(충전 100 mA), Ultralytics YOLO26, Bambu Lab PETG 가이드 (링크는 docs/FEATURES_SURVEY.md)</footer>
 </div>

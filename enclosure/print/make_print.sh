@@ -2,6 +2,7 @@
 # Rebuild the v2.5 one-plate print for the Bambu Lab A1 mini (0.4 nozzle, Bambu PETG Basic black).
 #   exports/*.stl  ->  CSI-NODE-PWR_v25_layout_input.3mf  ->  CSI-NODE-PWR_v25_A1mini_PETG_all.3mf (project)
 #                                                          ->  CSI-NODE-PWR_v25_A1mini_PETG_all_SLICED.3mf (G-code inside)
+# Coupon is printed roof-down (flipped: no supports at all); cover roof-up with a grid support block inside.
 # Steps: (1) CLI bundles the STLs into a 3mf with supports OFF (auto-arrange only works that way),
 #        (2) tools/layout3mf.py writes the fixed plate layout, (3) tools/objsettings.py turns support off
 #        for tray + stand, (4) tools/paint_blockers.py paints support blockers on the cover's window
@@ -13,7 +14,7 @@ P="/Applications/BambuStudio.app/Contents/Resources/profiles/BBL"
 M="$P/machine/Bambu Lab A1 mini 0.4 nozzle.json"
 E=../exports
 STL=("$E/CSI-NODE-PWR_Enclosure_Tray.stl" "$E/CSI-NODE-PWR_Enclosure_Cover.stl" "$E/CSI-NODE-PWR_Desk_Stand.stl" "$E/CSI-NODE-PWR_Clearance_Coupon.stl")
-LAYOUT='{"CSI-NODE-PWR_Enclosure_Tray.stl":["ROT",40.5,18.5],"CSI-NODE-PWR_Enclosure_Cover.stl":["ROT",92.5,18.5],"CSI-NODE-PWR_Desk_Stand.stl":["ID",143.2,266.3],"CSI-NODE-PWR_Clearance_Coupon.stl":["ROT",95.5,32.0]}'
+LAYOUT='{"CSI-NODE-PWR_Enclosure_Tray.stl":["ROT",40.5,18.5],"CSI-NODE-PWR_Enclosure_Cover.stl":["ROT",92.5,18.5],"CSI-NODE-PWR_Desk_Stand.stl":["ID",143.2,266.3],"CSI-NODE-PWR_Clearance_Coupon.stl":["MAT","0 1 0 1 0 0 0 0 -1",190.5,32.0,13.1]}'
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 
 echo "1) bundle STLs (supports off, auto-arrange)"

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" style="color:#17211E;background:#ffffff;font-family:Apple SD Gothic Neo,Noto Sans KR,sans-serif" viewBox="0 0 960 250" role="img" aria-label="같은 시간축 위에 카메라 라벨 스트림과 CSI·레이더 스트림이 나란히 기록되고, 2초 창마다 특징과 다수 라벨을 묶어 학습 데이터가 되는 과정">
+      <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <line x1="120" y1="200" x2="900" y2="200" stroke="currentColor" marker-end="url(#ar3)"/><text x="905" y="204" font-size="12">시간</text>
+      <text x="20" y="62" font-size="13" font-weight="600">카메라 라벨</text><text x="20" y="80" font-size="11" opacity=".7">YOLO26-pose, 15 fps</text>
+      <g font-size="11" text-anchor="middle">
+        <rect x="120" y="45" width="150" height="28" rx="4" fill="#B86A12" opacity=".25"/><text x="195" y="63">empty</text>
+        <rect x="270" y="45" width="200" height="28" rx="4" fill="#B86A12" opacity=".45"/><text x="370" y="63">walking</text>
+        <rect x="470" y="45" width="150" height="28" rx="4" fill="#B86A12" opacity=".35"/><text x="545" y="63">sitting</text>
+        <rect x="620" y="45" width="60" height="28" rx="4" fill="#B23A2E" opacity=".7"/><text x="650" y="63" fill="#fff">fall</text>
+        <rect x="680" y="45" width="200" height="28" rx="4" fill="#B86A12" opacity=".35"/><text x="780" y="63">lying_floor</text>
+      </g>
+      <text x="20" y="122" font-size="13" font-weight="600">CSI 6링크 (원본)</text><text x="20" y="140" font-size="11" opacity=".7">50 Hz × 242 톤, 녹화 중만</text>
+      <path class="wave" d="M120 125 q10 -10 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 -14 t20 14 t20 -18 t20 18 t20 -14 t20 14 t20 -10 t20 10 t20 -4 t20 4 t20 -3 t20 3 t20 -2 t20 2 t20 -2 t20 2 t20 -2 t20 2 t20 -30 t20 30 t20 -3 t20 3 t20 -2 t20 2 t20 -2 t20 2 t20 -2 t20 2 t20 -2 t20 2 t20 -1 t20 1" fill="none" stroke="#0F8B8D" stroke-width="2" stroke-dasharray="6 2"/>
+      <text x="20" y="172" font-size="13" font-weight="600">레이더 게이트</text><text x="20" y="190" font-size="11" opacity=".7">10 Hz, 9 × 2 에너지</text>
+      <g fill="#0F8B8D" opacity=".5">
+        <rect x="130" y="180" width="6" height="4"/><rect x="190" y="180" width="6" height="4"/><rect x="290" y="168" width="6" height="16"/><rect x="350" y="164" width="6" height="20"/><rect x="410" y="166" width="6" height="18"/><rect x="490" y="172" width="6" height="12"/><rect x="550" y="172" width="6" height="12"/><rect x="640" y="160" width="6" height="24"/><rect x="700" y="174" width="6" height="10"/><rect x="780" y="174" width="6" height="10"/><rect x="860" y="174" width="6" height="10"/>
+      </g>
+      <rect x="600" y="36" width="100" height="160" fill="none" stroke="currentColor" stroke-dasharray="5 4"/>
+      <text x="650" y="225" font-size="12" text-anchor="middle">2초 창 (0.5초마다) → 특징 82개 + 다수 라벨 = 학습 한 줄</text>
+    </svg>

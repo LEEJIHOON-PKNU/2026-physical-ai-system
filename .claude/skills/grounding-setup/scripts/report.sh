@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 진행 경과 보고: GitHub 이슈 댓글(gh 로그인 시) + ntfy 푸시(항상).  팀장이 멀리서 잘됐는지 판단한다.
+# 진행 경과 보고: GitHub 이슈 댓글(gh 로그인 시) + ntfy 푸시(항상).  팀원 누구나 어디까지 됐는지 볼 수 있는 공유 로그.
 #   bash scripts/report.sh "<단계>" "<ok|warn|fail>" "<한 줄 요약>" [로그파일]
 # 설정: <repo>/progress.json  {ntfy_topic, github_repo, issue_title}.  보고를 끄려면 GS_NO_REPORT=1.
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
