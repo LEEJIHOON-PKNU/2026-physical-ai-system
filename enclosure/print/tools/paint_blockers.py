@@ -13,7 +13,9 @@ comp = {}
 for oid, blk in re.findall(r'<object id="(\d+)"[^>]*>(.*?)</object>', root, re.S):
     m = re.search(r'<component p:path="([^"]+)"[^>]*transform="([^"]+)"', blk)
     if m: comp[oid] = (m.group(1), [float(v) for v in m.group(2).split()])
-cover_id = next(k for k, v in names.items() if v == "CSI-NODE-PWR_Enclosure_Cover.stl")
+cover_id = next((k for k, v in names.items() if v == "CSI-NODE-PWR_Enclosure_Cover.stl"), None)
+if cover_id is None:
+    import shutil; shutil.copyfile(src, dst); print("no cover on this plate -> copied unchanged"); raise SystemExit(0)
 path, tf = comp[cover_id]; offz = tf[11]
 fn = path.lstrip("/")
 model = zin.read(fn).decode()

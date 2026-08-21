@@ -79,7 +79,7 @@ XIAO 내장 충전기는 100 mA(3500 mAh 셀에 35시간)라 **키트의 TP4056 
 
 ![분해도](figures/enclosure_exploded.png)
 
-- 출력 파일은 준비되어 있다: `enclosure/print/CSI-NODE-PWR_v25_A1mini_PETG_all.3mf` — 트레이·커버·스탠드·쿠폰이 **한 플레이트**, 검정 **Bambu PETG Basic**, 서포트는 커버 안쪽에만(격자 블록). Bambu Studio에서 `enclosure/print/petg_overrides.json`을 「파일 › 가져오기 › 설정 가져오기」로 넣고 슬라이스 → 출력. microSD용 `…_SLICED.3mf`.
+- 출력 파일은 준비되어 있다(`enclosure/print/`): **플레이트 A** `…_plateA_cover_stand.3mf`(커버+스탠드, 높은 부품) / **플레이트 B** `…_plateB_tray_coupon.3mf`(트레이+쿠폰, 낮은 부품, 먼저 찍어 치수 확인). 검정 **Bambu PETG Basic**, 서포트는 커버 안쪽에만(격자 블록), 쿠폰은 뒤집어 서포트 없음. Bambu Studio에서 `enclosure/print/petg_overrides.json`을 「파일 › 가져오기 › 설정 가져오기」로 넣고 슬라이스 → 출력. microSD용 `…_SLICED.3mf`.
 - 설계는 Fusion 스크립트가 만든다(`enclosure/fusion/`). 치수를 바꾸려면 `enclosure_spec.py` 숫자만 고치고 다시 실행 → `print/make_print.sh`.
 - 조립: 옆면 벌크헤드 → 만능기판 어댑터를 천장 리브 포켓에(모듈 면이 창 쪽) → 기판 → 셀 → 뚜껑 '딸깍'. 스탠드에 USB 쪽을 아래로.
 

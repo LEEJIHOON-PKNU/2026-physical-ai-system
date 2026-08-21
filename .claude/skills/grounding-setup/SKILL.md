@@ -49,7 +49,7 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 3. `http://groundingsense.local/api/config` 의 `model`이 `edge-tree-날짜`로 바뀌면 성공.
 
 ## 5. 나머지
-- 케이스 출력: `enclosure/print/README.md` (Bambu Studio에서 `CSI-NODE-PWR_v25_A1mini_PETG_all.3mf`, 검정 PETG Basic, 프리셋 `petg_overrides.json` 가져오기).
+- 케이스 출력: `enclosure/print/README.md` — 플레이트 B(`…_plateB_tray_coupon.3mf`, 낮은 부품) 먼저, 그다음 플레이트 A(`…_plateA_cover_stand.3mf`). 검정 PETG Basic, 프리셋 `petg_overrides.json`을 「파일 › 가져오기 › 설정 가져오기」로 넣고 드롭다운에서 선택 → 슬라이스 → 출력.
 - 대시보드: `cd web && npm install && npm run dev` → `http://localhost:3000`. iPhone 앱: `app/ios` + `xcodegen generate`(Mac).
 - 프로젝트 전체 그림(팀원용 플레이북): `docs/PLAYBOOK.md` (GitHub에서 바로 읽힘). 발표용 HTML 버전: `docs/playbook.html`.
 

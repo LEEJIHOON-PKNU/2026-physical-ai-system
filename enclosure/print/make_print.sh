@@ -17,7 +17,28 @@ STL=("$E/CSI-NODE-PWR_Enclosure_Tray.stl" "$E/CSI-NODE-PWR_Enclosure_Cover.stl" 
 LAYOUT='{"CSI-NODE-PWR_Enclosure_Tray.stl":["ROT",40.5,18.5],"CSI-NODE-PWR_Enclosure_Cover.stl":["ROT",92.5,18.5],"CSI-NODE-PWR_Desk_Stand.stl":["ID",143.2,266.3],"CSI-NODE-PWR_Clearance_Coupon.stl":["MAT","0 1 0 1 0 0 0 0 -1",190.5,32.0,13.1]}'
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 
-echo "1) bundle STLs (supports off, auto-arrange)"
+# build_plate <basename> <layout-json> <stl...>  -> <basename>.3mf (project) + <basename>_SLICED.3mf (G-code)
+build_plate() {
+  local name="$1" layout="$2"; shift 2
+  echo "== $name"
+  sed 's/"enable_support": "1"/"enable_support": "0"/' petg_overrides.json > "$W/proc_nosupport.json"
+  "$B" --debug 1 --load-settings "$M;$W/proc_nosupport.json" --load-filaments "$PWD/petg_filament.json" \
+       --arrange 1 --orient 0 --slice 0 --export-3mf base.3mf --outputdir "$W" "$@" 2>&1 | grep -E "error" || true
+  python3 tools/layout3mf.py "$W/base.3mf" "$W/a.3mf" "$layout" | grep -v "^objects"
+  python3 tools/objsettings.py "$W/a.3mf" "$W/b.3mf" | grep -v "^wrote"
+  python3 tools/paint_blockers.py "$W/b.3mf" "$name.3mf" 8 | tail -1
+  "$B" --debug 2 --load-settings "$M;$PWD/petg_overrides.json" --load-filaments "$PWD/petg_filament.json" \
+       --arrange 0 --orient 0 --slice 0 --export-3mf "${name}_SLICED.3mf" --outputdir "$W" "$name.3mf" 2>&1 | grep -E "NON_CRITICAL|error|conflict" | sed 's/.*\] //' || true
+  mv "$W/${name}_SLICED.3mf" .
+  unzip -p "${name}_SLICED.3mf" Metadata/slice_info.config | grep -oE 'key="(prediction|weight|support_used)" value="[^"]*"' | tr '\n' ' '; echo
+}
+# Plate A (tall, ~30-34 mm): cover + stand.   Plate B (low, ~11-16 mm): tray + coupon (roof-down).
+build_plate CSI-NODE-PWR_v25_plateA_cover_stand '{"CSI-NODE-PWR_Enclosure_Cover.stl":["ROT",64.5,18.5],"CSI-NODE-PWR_Desk_Stand.stl":["ID",120.2,218.3]}' \
+  "$E/CSI-NODE-PWR_Enclosure_Cover.stl" "$E/CSI-NODE-PWR_Desk_Stand.stl"
+build_plate CSI-NODE-PWR_v25_plateB_tray_coupon '{"CSI-NODE-PWR_Enclosure_Tray.stl":["ROT",64.5,18.5],"CSI-NODE-PWR_Clearance_Coupon.stl":["MAT","0 1 0 1 0 0 0 0 -1",169.5,52.0,13.1]}' \
+  "$E/CSI-NODE-PWR_Enclosure_Tray.stl" "$E/CSI-NODE-PWR_Clearance_Coupon.stl"
+
+echo "1) bundle STLs (supports off, auto-arrange)  [all-in-one plate, kept for reference]"
 sed 's/"enable_support": "1"/"enable_support": "0"/' petg_overrides.json > "$W/proc_nosupport.json"
 "$B" --debug 1 --load-settings "$M;$W/proc_nosupport.json" --load-filaments "$PWD/petg_filament.json" \
      --arrange 1 --orient 0 --slice 0 --export-3mf base.3mf --outputdir "$W" "${STL[@]}" 2>&1 | grep -E "error" || true
