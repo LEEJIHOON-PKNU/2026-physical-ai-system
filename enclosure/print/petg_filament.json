@@ -1,13 +1,13 @@
 {
   "type": "filament",
-  "name": "Bambu PETG Basic Black GroundingSense @BBL A1M",
+  "name": "PETG Basic Black GS v25d @BBL A1M",
   "from": "User",
   "version": "02.07.01.62",
   "inherits": "Bambu PETG Basic @BBL A1M 0.4 nozzle",
   "instantiation": "true",
   "is_custom_defined": "0",
   "filament_settings_id": [
-    ""
+    "PETG Basic Black GS v25d @BBL A1M"
   ],
   "filament_id": "GFG00",
   "setting_id": "GFSG00_03",
