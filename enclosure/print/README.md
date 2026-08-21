@@ -7,16 +7,12 @@ Bambu Studio(02.07)에서 **경고 0건**으로 슬라이스까지 끝난 상태
 
 | 파일 | 용도 | 비고 |
 |---|---|---|
-| **`CSI-NODE-PWR_v25_plateA_cover_stand.3mf`** | **플레이트 A (높은 부품)**: 커버 30 mm + 스탠드 34 mm | 권장 출력 단위 ① |
-| **`CSI-NODE-PWR_v25_plateB_tray_coupon.3mf`** | **플레이트 B (낮은 부품)**: 트레이 15.7 mm + 쿠폰(뒤집어 11 mm, 서포트 없음) | 권장 출력 단위 ② — 짧아서 먼저 찍어 치수 확인하기 좋음 |
-| `…_plateA_…_SLICED.3mf`, `…_plateB_…_SLICED.3mf` | 위 두 판의 G-code 포함 버전 (microSD / "G-code 로드") | |
-| `CSI-NODE-PWR_v25_A1mini_PETG_all.3mf` | 네 부품 한 판 프로젝트 (참고용; 높이가 섞여 있어 권장하지 않음) | 열고 「플레이트 슬라이스」→「플레이트 출력하기」 |
-| `CSI-NODE-PWR_v25_A1mini_PETG_all_SLICED.3mf` | **G-code 포함 슬라이스 파일** — Bambu Studio에서 열면 "G-code 로드"로 바로 출력 가능, 또는 microSD | CLI 슬라이스(동일 설정). 프린터 표시 시간은 과대(약 11 h) — 실제는 6~7 h |
-| `CSI-NODE-PWR_v25_layout_input.3mf` | 위 두 파일의 원본(배치·블로커·객체설정만 든 입력) | `make_print.sh`가 다시 만든다 |
-| `petg_overrides.json` | 프로세스 프리셋 `0.20mm PETG GroundingSense v25 @BBL A1M` | Bambu Studio 「파일 › 가져오기 › 설정 가져오기」로 불러오면 드롭다운에 생김 |
-| `petg_filament.json` | 필라멘트: **Bambu PETG Basic @BBL A1M 0.4 nozzle** 상속 체인을 풀어 쓴 것 + 검정(#000000) | 앱에서는 시스템 프리셋 "PETG Basic"으로 자동 매핑 |
-| `tools/` | 파이프라인 스크립트(배치·객체설정·서포트 블로커·부유 영역 검사) | 아래 "다시 만들기" |
-| `archive_v24/` | 이전 v2.4 파일(혀가 안쪽, 서포트 없음) — 쓰지 말 것 | 기록용 |
+| **`CSI-NODE-PWR_v25_2plates.3mf`** | **이걸 여세요.** 한 프로젝트 안에 **플레이트 2장**: ① 낮은 부품(트레이+쿠폰) ② 높은 부품(커버+스탠드) | 왼쪽 위 플레이트 탭에서 1 → 2 순서로 슬라이스·출력 |
+| `CSI-NODE-PWR_v25_2plates_SLICED.3mf` | 위와 같은 내용에 G-code 포함 (microSD / "G-code 로드") | 플레이트 1: 45 g · 1h48m, 플레이트 2: 105 g · 4h02m |
+| `CSI-NODE-PWR_v25_plateA_cover_stand.3mf`, `…_plateB_tray_coupon.3mf` | 판별 단일 프로젝트 (한 판만 따로 찍을 때) | |
+| `petg_overrides.json` | 프로세스 프리셋 `0.20mm PETG GroundingSense v25c @BBL A1M` | 「파일 › 가져오기 › 설정 가져오기」로 한 번 등록 |
+| `petg_filament.json` | 필라멘트: Bambu PETG Basic 검정 (Z-hop 0.8 mm) | 앱에서는 "PETG Basic"으로 표시 |
+| `tools/` | 배치·객체설정·서포트 블로커·**플레이트 병합**(`merge_plates.py`) 스크립트 | `make_print.sh`가 호출 |
 
 높이가 비슷한 부품끼리 한 판에 두는 이유: 노즐이 낮은 부품 위를 지나며 긴 이동을 반복하지 않고, 한 판이 망가져도 다른 판은 살아 있으며, 낮은 판(B)을 먼저 찍어 치수를 확인할 수 있다. 노드 3개면 판 A 세 번 + 판 B 세 번(쿠폰은 첫 번째만).
 
