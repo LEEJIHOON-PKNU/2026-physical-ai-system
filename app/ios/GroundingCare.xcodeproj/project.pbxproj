@@ -1,0 +1,451 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		032EF52616847AEDBABD36B7 /* CareWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D462055C9AD9D5532E73551 /* CareWidgetBundle.swift */; };
+		2BA3106713659FF7EC143DB5 /* GroundingCareApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */; };
+		316AA56ED0033E70A0566A35 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2E5A43A7CA34CE554774D5 /* Notifier.swift */; };
+		75C12DB4CC17B44321CA1EC2 /* GroundingCareWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ADD3F015587A3B3B09F9B586 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F21F39476ED787B38417E0 /* Models.swift */; };
+		C12FF41F7E00CFA563C9EAE7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485269921BA1A8ED7DE00D88 /* SettingsView.swift */; };
+		CE2436388631D1E1E6A0EAA5 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD03AE89DB5BE6619EA27376 /* DashboardView.swift */; };
+		DDD4CFE0FD775085A22E2D2D /* TimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDBACB5E75E421635BD00270 /* TimelineView.swift */; };
+		E753B9272B0C95CD24B5E63F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F21F39476ED787B38417E0 /* Models.swift */; };
+		EF8D72C9886CCC4DB3E1D11A /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */; };
+		F89FBC171031504BE8943B68 /* AlertsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5B68A5CD74DCB5AB023DE7C /* AlertsView.swift */; };
+		FFB554A13BF1BB53A3085810 /* HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADACF70FEA64DBA69AC55CE /* HubClient.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EC23C2FE073758DF306B81E8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D8A6A2B39E412B477193CE38 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F0653334DEEDA4FDCB7DB939;
+			remoteInfo = GroundingCareWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		01450B49BC36457533564F43 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				75C12DB4CC17B44321CA1EC2 /* GroundingCareWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0D462055C9AD9D5532E73551 /* CareWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareWidgetBundle.swift; sourceTree = "<group>"; };
+		1E1E93FAF8BBECACF2BF0A8B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		23F21F39476ED787B38417E0 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		485269921BA1A8ED7DE00D88 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		4D2E5A43A7CA34CE554774D5 /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
+		7ADACF70FEA64DBA69AC55CE /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
+		8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GroundingCareWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7D1559F6EE4C01A5B59812E /* GroundingCare.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GroundingCare.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B5B68A5CD74DCB5AB023DE7C /* AlertsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlertsView.swift; sourceTree = "<group>"; };
+		BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroundingCareApp.swift; sourceTree = "<group>"; };
+		BD03AE89DB5BE6619EA27376 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		C658080033E8D98B48955663 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
+		DDBACB5E75E421635BD00270 /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1DBC6DB7D3B35DE6B552E812 /* GroundingCare */ = {
+			isa = PBXGroup;
+			children = (
+				B5B68A5CD74DCB5AB023DE7C /* AlertsView.swift */,
+				BD03AE89DB5BE6619EA27376 /* DashboardView.swift */,
+				BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */,
+				7ADACF70FEA64DBA69AC55CE /* HubClient.swift */,
+				C658080033E8D98B48955663 /* Info.plist */,
+				C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */,
+				4D2E5A43A7CA34CE554774D5 /* Notifier.swift */,
+				485269921BA1A8ED7DE00D88 /* SettingsView.swift */,
+				DDBACB5E75E421635BD00270 /* TimelineView.swift */,
+				B5CEA55819079A171E913B8A /* Shared */,
+			);
+			path = GroundingCare;
+			sourceTree = "<group>";
+		};
+		6B0B3504B7B39698090CC27C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A7D1559F6EE4C01A5B59812E /* GroundingCare.app */,
+				8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		729B57463303788930B13803 /* GroundingCareWidget */ = {
+			isa = PBXGroup;
+			children = (
+				0D462055C9AD9D5532E73551 /* CareWidgetBundle.swift */,
+				1E1E93FAF8BBECACF2BF0A8B /* Info.plist */,
+			);
+			path = GroundingCareWidget;
+			sourceTree = "<group>";
+		};
+		B5CEA55819079A171E913B8A /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				23F21F39476ED787B38417E0 /* Models.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		BBC2C3EFCAB992D465AD8F6A = {
+			isa = PBXGroup;
+			children = (
+				1DBC6DB7D3B35DE6B552E812 /* GroundingCare */,
+				729B57463303788930B13803 /* GroundingCareWidget */,
+				6B0B3504B7B39698090CC27C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		79549E8763C764FA73D33694 /* GroundingCare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7F09D49D65A42B856D8457A6 /* Build configuration list for PBXNativeTarget "GroundingCare" */;
+			buildPhases = (
+				55F7B43D8D70D614FD8306FD /* Sources */,
+				01450B49BC36457533564F43 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E06E773D0B828F326C68387B /* PBXTargetDependency */,
+			);
+			name = GroundingCare;
+			packageProductDependencies = (
+			);
+			productName = GroundingCare;
+			productReference = A7D1559F6EE4C01A5B59812E /* GroundingCare.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F0653334DEEDA4FDCB7DB939 /* GroundingCareWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4BD72DFCA9CB87866159071E /* Build configuration list for PBXNativeTarget "GroundingCareWidget" */;
+			buildPhases = (
+				FACE1C2CCE278EF86884FC49 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GroundingCareWidget;
+			packageProductDependencies = (
+			);
+			productName = GroundingCareWidget;
+			productReference = 8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D8A6A2B39E412B477193CE38 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					79549E8763C764FA73D33694 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					F0653334DEEDA4FDCB7DB939 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 7BF75CE1494C6BDF3A56C5FF /* Build configuration list for PBXProject "GroundingCare" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = BBC2C3EFCAB992D465AD8F6A;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6B0B3504B7B39698090CC27C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				79549E8763C764FA73D33694 /* GroundingCare */,
+				F0653334DEEDA4FDCB7DB939 /* GroundingCareWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		55F7B43D8D70D614FD8306FD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F89FBC171031504BE8943B68 /* AlertsView.swift in Sources */,
+				CE2436388631D1E1E6A0EAA5 /* DashboardView.swift in Sources */,
+				2BA3106713659FF7EC143DB5 /* GroundingCareApp.swift in Sources */,
+				FFB554A13BF1BB53A3085810 /* HubClient.swift in Sources */,
+				EF8D72C9886CCC4DB3E1D11A /* LiveActivityManager.swift in Sources */,
+				ADD3F015587A3B3B09F9B586 /* Models.swift in Sources */,
+				316AA56ED0033E70A0566A35 /* Notifier.swift in Sources */,
+				C12FF41F7E00CFA563C9EAE7 /* SettingsView.swift in Sources */,
+				DDD4CFE0FD775085A22E2D2D /* TimelineView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FACE1C2CCE278EF86884FC49 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				032EF52616847AEDBABD36B7 /* CareWidgetBundle.swift in Sources */,
+				E753B9272B0C95CD24B5E63F /* Models.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E06E773D0B828F326C68387B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F0653334DEEDA4FDCB7DB939 /* GroundingCareWidget */;
+			targetProxy = EC23C2FE073758DF306B81E8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		032767E53D65BB1EB681977A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = GroundingCareWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = kr.ac.pknu.grounding.care.widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5AAD3AF71ED80BCADA5F19AB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = GroundingCareWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = kr.ac.pknu.grounding.care.widget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		67835F5D964609F63F670A5D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = GroundingCare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = kr.ac.pknu.grounding.care;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		9E6366B379B04B01ABD27F8E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Release;
+		};
+		9FE9FAEC7F65F19CB87CE790 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.10;
+			};
+			name = Debug;
+		};
+		B2D73A9D9C9B846B0221822C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = GroundingCare/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = kr.ac.pknu.grounding.care;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4BD72DFCA9CB87866159071E /* Build configuration list for PBXNativeTarget "GroundingCareWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				032767E53D65BB1EB681977A /* Debug */,
+				5AAD3AF71ED80BCADA5F19AB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7BF75CE1494C6BDF3A56C5FF /* Build configuration list for PBXProject "GroundingCare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9FE9FAEC7F65F19CB87CE790 /* Debug */,
+				9E6366B379B04B01ABD27F8E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7F09D49D65A42B856D8457A6 /* Build configuration list for PBXNativeTarget "GroundingCare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				67835F5D964609F63F670A5D /* Debug */,
+				B2D73A9D9C9B846B0221822C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D8A6A2B39E412B477193CE38 /* Project object */;
+}

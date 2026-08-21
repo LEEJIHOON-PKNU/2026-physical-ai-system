@@ -1,0 +1,53 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  firmware:
+    name: firmware (csi-node v0.5 + alert-unit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: esp32 core 3.3.8 + libraries
+        run: |
+          arduino-cli config init --overwrite
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.8
+          arduino-cli lib install "ArduinoJson" "PubSubClient" "Adafruit SSD1306" "Adafruit GFX Library" "Adafruit NeoPixel"
+      - name: host DSP test
+        run: c++ -std=c++17 -O2 -Ifirmware/csi-node firmware/csi-node/hosttest/dsp_test.cpp -o /tmp/dsp_test && /tmp/dsp_test
+      - name: compile csi-node
+        run: |
+          cp firmware/csi-node/secrets.h.example firmware/csi-node/secrets.h
+          arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32C6:PartitionScheme=no_ota --build-path /tmp/build-node firmware/csi-node
+          ls -la /tmp/build-node/csi-node.ino.bin
+      - name: compile alert-unit
+        run: |
+          cp firmware/alert-unit/secrets.h.example firmware/alert-unit/secrets.h 2>/dev/null || true
+          arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32S3 --build-path /tmp/build-alert firmware/alert-unit
+  lab:
+    name: lab station tests + e2e smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: install
+        run: |
+          python -m venv hub/.venv && hub/.venv/bin/pip install -q -e hub
+          python -m venv ml/.venv && ml/.venv/bin/pip install -q -e ml || ml/.venv/bin/pip install -q numpy scikit-learn
+      - name: unit tests
+        run: hub/.venv/bin/python -m pytest -q hub/tests/test_pipeline.py hub/tests/test_protocol.py && ml/.venv/bin/python -m pytest -q ml/tests
+      - name: e2e smoke (simulator + pose + db + train)
+        run: cd hub && .venv/bin/python tests/smoke_e2e.py
+  web:
+    name: web dashboard build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web && npm ci && npm run build

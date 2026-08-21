@@ -1,0 +1,47 @@
+# XcodeGen spec — run `xcodegen generate` in this folder, then open GroundingCare.xcodeproj
+name: GroundingCare
+options:
+  bundleIdPrefix: kr.ac.pknu.grounding
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    DEVELOPMENT_TEAM: ""          # set your Apple ID team in Xcode > Signing
+    CODE_SIGN_STYLE: Automatic
+targets:
+  GroundingCare:
+    type: application
+    platform: iOS
+    sources: [GroundingCare]
+    info:
+      path: GroundingCare/Info.plist
+      properties:
+        CFBundleDisplayName: GroundingCare
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true          # LAN hub over plain http/ws during the hackathon
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [fetch]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    dependencies:
+      - target: GroundingCareWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: kr.ac.pknu.grounding.care
+        TARGETED_DEVICE_FAMILY: "1"
+  GroundingCareWidget:
+    type: app-extension
+    platform: iOS
+    sources: [GroundingCareWidget, GroundingCare/Shared]
+    info:
+      path: GroundingCareWidget/Info.plist
+      properties:
+        CFBundleDisplayName: GroundingCare Live
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: kr.ac.pknu.grounding.care.widget

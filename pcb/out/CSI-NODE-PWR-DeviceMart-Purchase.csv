@@ -1,0 +1,15 @@
+﻿Designator,Qty,품목,디바이스마트 상품번호,"VAT포함 단가(원, 2026-08-14)",평균준비기간,구매 링크,검증 메모
+U1,1,Seeed XIAO ESP32-C6 (Pre-Soldered) [102010636],15782635,12760,[해외] 1주일,https://www.devicemart.co.kr/goods/view?no=15782635,핀헤더 납땜형; 캐리어에 직접 삽입/납땜
+BT1,1,Coms BB521 18650 SMT 홀더,12766763,2090,3~4일,https://www.devicemart.co.kr/goods/view?no=12766763,"77.1x20.7mm 계열, 양 끝 SMT 솔더러그"
+BAT1,1,Samsung SDI 35E 3500mAh 보호회로 볼록형,15669309,9350,3~4일,https://www.devicemart.co.kr/goods/view?no=15669309,"18.5x69mm, PCM 내장, button-top"
+SW1,1,AT1D-2M3 SPDT 토글 스위치,5444,2090,1~2일,https://www.devicemart.co.kr/goods/view?no=5444,"2.54mm pitch, 3핀, 50mA/48V AC/DC"
+ANT1,1,A24-HABUF-P5I 2.4GHz U.FL 안테나,12043,11000,3~4일,https://www.devicemart.co.kr/goods/view?no=12043,"2.1dBi, articulated bulkhead, 5in pigtail"
+W1,1,1.25mm 6핀-6핀 하네스 케이블 10cm [SZH-CAB13],12228791,660,1주일,https://www.devicemart.co.kr/goods/view?no=12228791,28AWG 6가닥 중 2가닥을 잘라 J2-XIAO BAT 배선으로 사용
+CT1,1,케이블타이 100x2.5mm 100개 흑,15933201,550,2~3일,https://www.devicemart.co.kr/goods/view?no=15933201,안테나 고정에 2개 사용; PCB NPTH 3.2mm
+F1,1,Bourns MF-MSMF110-2 PTC 1812,9017109,836,4~5일,https://www.devicemart.co.kr/goods/view?no=9017109,"6V, hold 1.1A, 1개 단위 컷테이프"
+Q1,1,Alpha & Omega AO3401A SOT-23,1279215,165,1~2일,https://www.devicemart.co.kr/goods/view?no=1279215,P-channel 30V 4A
+C1,1,Samsung CL31B226MPHNNNE 22uF 10V X7R 1206,7089455,803,4~5일,https://www.devicemart.co.kr/goods/view?no=7089455,1개 단위 컷테이프
+R1,1,Yageo RC0805FR-074K7L 4.7k 1% 0805,8177608,187,4~5일,https://www.devicemart.co.kr/goods/view?no=8177608,LED 전류 제한
+R2,1,Vishay TNPW0805100KBXEN 100k 0.1% 0805,8237691,1210,4~5일,https://www.devicemart.co.kr/goods/view?no=8237691,"MOSFET 게이트 풀업, 1개 단위 컷테이프"
+D1,1,Lite-On LTST-C171GKT 녹색 LED 0805,15674245,297,4~5일,https://www.devicemart.co.kr/goods/view?no=15674245,캐소드 방향 주의
+TOTAL,,배송비 제외,,41998,,,

@@ -1,0 +1,12 @@
+[project]
+name = "gsense-hub"
+version = "0.3.0"
+description = "GroundingSense hub: Wi-Fi CSI + mmWave collector, inference, API, Claude agent"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi", "uvicorn[standard]", "paho-mqtt>=2", "websockets", "numpy", "pandas",
+  "scikit-learn", "pyserial", "pydantic>=2", "httpx", "pyyaml", "anthropic", "mcp[cli]", "segno", "cryptography",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

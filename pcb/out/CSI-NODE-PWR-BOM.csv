@@ -1,0 +1,15 @@
+﻿Comment,Designator,Footprint,LCSC Part #,Qty,설명
+18650 SMT,BT1,HOLDER-18650-SMT-BB521,,1,Coms BB521 (BeiLaMoo PA18650*1-SMT). 양 끝 솔더러그를 랜드에 납땜
+22uF/10V,C1,C1206,,1,1206 X5R 벌크. 홀더 접촉저항 + Wi-Fi 송신 피크 대응
+GREEN,D1,LED0805,C72043,1,0805 전원표시 LED
+PTC 1.1A,F1,F1812,C70058,1,"리셋터블 퓨즈 1812, hold 1.1A / trip 2.2A"
+B+/B-,J2,HDR-1X2-254,,1,"XIAO 뒷면 배터리패드로 가는 2 가닥 (1=B+, 2=B-). XIAO 밑에 위치"
+AO3401A,Q1,SOT23,C15127,1,"P-ch MOSFET -30V/-4A, Rds(on) 60mR. 하이사이드 로드스위치"
+4.7k,R1,R0805,C17673,1,전원 LED 전류제한 (약 0.36mA). 빼면 LED OFF
+100k,R2,R0805,C17407,1,Q1 게이트 풀업. 스위치 OFF 시 Q1 차단
+AT1D-2M3,SW1,SW-TOGGLE-AT1D-2M3,,1,서브미니어처 토글 SPDT. 게이트 전용(약 37uA). 레버 3번 방향=ON
+XIAO ESP32-C6,U1,XIAO-THT-2X7,,1,핀헤더 납땜형 XIAO를 직접 실장. USB-C 가 보드 왼쪽 끝
+18650 3500mAh,BAT1,-,,1,Samsung SDI 18650 볼록형(button-top). devicemart 15669309
+A24-HABUF-P5I,ANT1,-,,1,2.1dBi U.FL 피그테일 안테나(공식 5in). devicemart 12043. 보드 오른쪽 끝 케이블타이 구멍 2 쌍으로 고정
+28AWG 2가닥,W1,-,,1,10cm 28AWG 6선 하네스에서 2가닥을 잘라 J2와 XIAO BAT 패드에 직납땜. devicemart 12228791
+100x2.5mm 케이블타이 2개,CT1,-,,1,A24-HABUF-P5I 안테나 고정용. devicemart 15933201

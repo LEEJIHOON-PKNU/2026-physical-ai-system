@@ -1,0 +1,50 @@
+# hub/ — 랩 스테이션 (수집 서버 · 추론 · 수집 페이지 · 학습)
+
+노트북에서 돌아가는 파이썬 서버. 평소 운영에는 필요 없고(허브는 ESP 노드가 맡는다), **학습 데이터를 모을 때**와 발표용 대시보드를 띄울 때 쓴다.
+
+```
+UDP 5005  <- 노드들의 원본 CSI(녹화 중에만) · 레이더 10 Hz · 호흡/케이던스 보고 2.5 s
+HTTP 8000 -> /api/*  JSON (대시보드·iPhone 앱과 같은 모양), /ws 푸시, /collect 수집 페이지
+HTTPS 8443 -> 같은 것 + 자체 서명 인증서 (폰 카메라는 https에서만 열림)
+```
+
+## 실행
+```bash
+./start_lab.sh                       # 가상환경 자동 생성 → 인증서 → 서버 → QR 출력
+# 또는
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -e .
+.venv/bin/python main.py
+# 또는 도커
+docker compose up --build            # 데이터는 ./data 에 남음
+```
+환경변수: `GS_MQTT=1`+`MQTT_HOST`(팀 브로커 연동), `GS_HTTPS_PORT=0`(TLS 끄기), `GS_ADVERTISE_IP`(노드가 보낼 IP 강제), `GS_DATA_DIR`, `GS_DB_PATH`.
+
+노드 없이 시험: `.venv/bin/python -m gsense.simulator --scenario mixed` (가짜 노드 3개, 호흡/케이던스 보고 포함).
+전체 자동 점검: `.venv/bin/python tests/smoke_e2e.py` — 서버 + 시뮬레이터 + 카메라 포즈 주입 + 프로토콜 라벨 + SQLite + zip/npz 내보내기 + 학습 + C 헤더 컴파일까지 약 1분.
+
+## 구조
+| 파일 | 역할 |
+|---|---|
+| `gsense/protocol.py` | 펌웨어 `protocol.h`와 바이트 단위로 같은 UDP 포맷 (CSI·레이더·통계·**vital**) |
+| `gsense/store.py` | 링 버퍼 + 세션 원본 기록 (`data/sessions/<id>/csi_raw.bin`, `radar/stats/vitals/labels.jsonl`) |
+| `gsense/features.py` | 2초 창 특징 (노드가 계산하는 것과 같은 정의) |
+| `gsense/inference.py` | 규칙 엔진(노드 `fusion.cpp`와 동일) + 학습 모델(`ml/models/latest.pkl`) + v0.5 호흡/케이던스/정지시간 |
+| `gsense/db.py` | **SQLite** `data/gsense.db`: sessions · labels · pose_frames · windows(특징+라벨) · vitals · states · events |
+| `gsense/collect.py` | 카메라 포즈(MediaPipe 33점 / YOLO 17점) → 자세·활동 라벨, 프로토콜(기본/낙상/호흡/일상), 창 라벨 우선순위 **수동 > 카메라 > 프로토콜** |
+| `gsense/posture.py` | `ml/gsense_ml/posture.py` 심볼릭 링크 (라벨 규칙 한 벌) |
+| `gsense/certs.py` | 자체 서명 인증서, QR (segno) |
+| `gsense/api.py` | FastAPI: 기존 API + `/api/pose`, `/api/collect/*`, `/api/vitals`, `/api/db/*`, `/api/sessions/{id}/export.zip`, `/api/dataset.npz`, `/api/train` |
+| `static/collect.html` | 팀원용 수집 페이지 (폰 브라우저에서 포즈 인식, 영상은 전송·저장 안 함) |
+| `gsense/hub.py` | 이 모든 것을 잇는 오케스트레이터 |
+| `gsense/mqtt_bridge.py`, `gsense/agent.py`, `mcp_server.py` | 선택: 팀 브로커 연동, Claude 에이전트(평가 필수 아님) |
+
+## 수집 → 학습 흐름
+1. `./start_lab.sh` → 폰으로 `https://<노트북IP>:8443/collect` (QR) → 카메라 켜기.
+2. 이름·장소 → 프로토콜 선택 → **녹화 + 프로토콜 시작** → 지시대로 움직임 → 중지. (`docs/COLLECT.md`)
+3. 페이지에서 **DB 파일 받기**(`gsense.db`) 또는 세션 zip, `dataset.npz`.
+4. **모델 학습 시작** 버튼 → `ml/gsense_ml/train.py --db` 실행 → `ml/models/latest.pkl`(랩 스테이션이 즉시 로드) + `firmware/csi-node/model_params.h`(노드용 결정 트리; 펌웨어 재빌드 후 OTA).
+
+## API 요약 (ESP 허브와 같은 모양 + 랩 전용)
+공통: `/api/health state nodes links events timeline thresholds calibrate record/* sessions nodes/{id}/cmd`, `/ws`.
+랩 전용: `/api/vitals` · `/api/pose`(POST 포즈 배치) · `/api/collect/status|protocols|protocol/start|protocol/stop` · `/api/qr` ·
+`/api/db/stats|download` · `/api/sessions/{id}/export.zip|relabel|notes` · `/api/dataset.npz` · `/api/train`, `/api/train/status`, `/api/model`.

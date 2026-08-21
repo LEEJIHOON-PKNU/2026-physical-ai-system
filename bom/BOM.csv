@@ -1,0 +1,14 @@
+구분,품목,수량(3노드 기준),단가(원),구매처,링크,역할,비고
+노드 본체,CSI-NODE-PWR v2.2 PCB (JLCPCB 제작),3 (5장 중),약 1180,JLCPCB,pcb/out/CSI-NODE-PWR-v2.2-JLCPCB-gerber.zip,XIAO + 18650 전원 캐리어,설계 변경 없이 그대로 사용
+노드 본체,Seeed XIAO ESP32-C6 (핀헤더 납땜형),3,12760,디바이스마트 15782635,https://www.devicemart.co.kr/goods/view?no=15782635,Wi-Fi 6 CSI 송수신·레이더 읽기·MQTT/UDP,기구매 가정 (확인 필요)
+노드 본체,18650 SMT 스프링 홀더 (금도금 클립) 10개입,1세트 (3개 사용),10390/세트,쿠팡 9567154497,https://www.coupang.com/vp/products/9567154497,배터리 홀더,"BB521과 동일한 SMT 솔더러그형 → PCB 6×9 mm 랜드에 그대로 납땜"
+노드 본체,18650 보호회로 충전지 3500 mAh (메가캐논) 6개입,1세트 (3개 사용 + 예비 3),44550/세트,쿠팡 5578995934,https://www.coupang.com/vp/products/5578995934,전원,PCM 내장 볼록형
+노드 본체,2.4 GHz 5 dBi RP-SMA 안테나 + SMA/IPEX 케이블 (협신전자 5dbi-RP-SMA),3,1210 + 옵션,네이버 협신전자 3157197712,https://smartstore.naver.com/ic11401/products/3157197712,외장 안테나 (XIAO U.FL → RP-SMA 벌크헤드),인클로저 오른쪽 끝벽 ø6.5 구멍에 체결
+센서,HLK-LD2410C-P 24 GHz 레이더 (핀헤더 포함),3,9900,쿠팡 9518088184,https://www.coupang.com/vp/products/9518088184,정지 재실·거리·게이트 에너지 (UART 256000),"VCC는 보드 VSYS(3.7~4.2 V)에서, 데이터시트 정격 5 V보다 낮음 → 동작 확인 필요"
+PCB 부품,AT1D-2M3 토글 SW / AO3401A / PTC 1.1 A / 22 µF / 4.7k / 100k / 녹색 LED,각 3,~5600/세트,디바이스마트,pcb/out/CSI-NODE-PWR-DeviceMart-Purchase.csv,전원 스위치·보호,기구매 가정 (확인 필요)
+배선,1.25 mm 6핀 하네스 10 cm (28 AWG),3,660,디바이스마트 12228791,https://www.devicemart.co.kr/goods/view?no=12228791,"BAT 2가닥 + 레이더 4가닥 (VCC/GND/TX/RX)",6가닥 전부 사용
+기구,케이블타이 100×2.5 mm,1봉,550,디바이스마트 15933201,https://www.devicemart.co.kr/goods/view?no=15933201,안테나 케이블·하네스 고정,
+기구,PETG 필라멘트 (Bambu Lab A1 mini),약 120 g/노드,-,보유,enclosure/,트레이+커버+스탠드 3D 출력,출력 가이드 docs/PRINTING_A1MINI.md
+허브,노트북 (Mac/Windows) + 팀 공유기,1,-,보유,hub/,UDP 수집·추론·API·MQTT 브로커,브로커 192.168.0.35 (mqtt-grounding)
+수집 카메라,웹캠 또는 iPhone(연속성 카메라),1,-,보유,ml/,YOLO26-pose 자동 라벨링 (학습 때만 사용),
+키트 (선택),HC-SR501 PIR / 수동 부저 / OLED I2C / MPU6050 / 네오픽셀 / DS3231 RTC / SD 모듈 등,-,-,팀 센서 키트,전자부품_리스트.xlsx,재실 기준 센서·로컬 알람·상태 표시,펌웨어에 PIR/부저 옵션 핀 준비됨 (D1/D2)

@@ -1,0 +1,14 @@
+# cd hub && docker compose up --build
+# Data (sessions, gsense.db, certs) persists in ./data on the host.
+services:
+  lab:
+    build:
+      context: ..
+      dockerfile: hub/Dockerfile
+    network_mode: host            # UDP 5005 from the nodes + mDNS; ports 8000/8443 on the host
+    volumes:
+      - ./data:/data
+    environment:
+      GS_MQTT: "0"                # "1" + MQTT_HOST to bridge to the team broker
+      # GS_ADVERTISE_IP: 192.168.0.10   # set if auto-detection picks the wrong interface
+    restart: unless-stopped

@@ -1,0 +1,48 @@
+"""asyncio UDP server: every datagram from a node goes straight into the Store."""
+from __future__ import annotations
+
+import asyncio
+import socket
+
+from .store import Store
+
+
+class _Proto(asyncio.DatagramProtocol):
+    def __init__(self, store: Store):
+        self.store = store
+        self.transport = None
+
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def datagram_received(self, data: bytes, addr):
+        self.store.ingest(data, addr)
+
+    def error_received(self, exc):
+        print(f"[collector] udp error: {exc}")
+
+
+async def start_udp(store: Store, host: str, port: int):
+    loop = asyncio.get_running_loop()
+    transport, proto = await loop.create_datagram_endpoint(lambda: _Proto(store), local_addr=(host, port),
+                                                           reuse_port=True)
+    sock = transport.get_extra_info("socket")
+    if sock is not None:
+        try:
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
+        except OSError:
+            pass
+    print(f"[collector] listening udp://{host}:{port}")
+    return transport
+
+
+def local_ip(probe_host: str = "8.8.8.8") -> str:
+    """The LAN IP nodes can reach (no packets are actually sent)."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect((probe_host, 80))
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()

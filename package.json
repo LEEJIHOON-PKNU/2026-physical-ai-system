@@ -1,0 +1,9 @@
+{
+  "name": "groundingsense",
+  "version": "0.5.0",
+  "private": true,
+  "description": "GroundingSense — Wi-Fi CSI + 24 GHz radar non-contact living/health monitoring (PKNU Team Grounding). `npx github:pukyong-Grounding/GroundingSense` installs the Claude Code setup skill.",
+  "bin": { "groundingsense": "./install.js" },
+  "files": ["install.js", ".claude/skills/grounding-setup/**"],
+  "license": "MIT"
+}

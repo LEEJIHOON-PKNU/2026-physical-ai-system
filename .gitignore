@@ -1,0 +1,35 @@
+# python
+**/.venv/
+**/__pycache__/
+*.pyc
+hub/data/
+hub/data-smoke/
+ml/data/
+ml/models/*.pkl
+*.pt
+# node
+web/node_modules/
+web/.next/
+# arduino
+firmware/*/build/
+firmware/*/secrets.h
+# xcode
+app/ios/*.xcodeproj/xcuserdata/
+app/ios/*.xcodeproj/project.xcworkspace/xcuserdata/
+DerivedData/
+# misc
+.DS_Store
+tmp/dm_*.html
+# scratch / generated
+tmp/
+result.json
+hub/certs/
+hub/data-shot/
+enclosure/print/archive_v24/
+firmware/csi-node/hosttest/*.o
+/tmp_*
+
+# skill runtime
+.claude/skills/grounding-setup/state.json
+.claude/skills/grounding-setup/logs/
+.claude/skills/grounding-setup/repo_path.txt
