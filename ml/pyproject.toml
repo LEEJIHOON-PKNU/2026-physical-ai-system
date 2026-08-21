@@ -1,0 +1,18 @@
+[project]
+name = "gsense-ml"
+version = "0.5.0"
+description = "GroundingSense ML: camera auto-labelling, dataset building, training, edge-tree export"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "scikit-learn", "httpx"]
+
+[project.optional-dependencies]
+camera = ["ultralytics", "opencv-python"]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["gsense_ml"]
+py-modules = ["record_session"]

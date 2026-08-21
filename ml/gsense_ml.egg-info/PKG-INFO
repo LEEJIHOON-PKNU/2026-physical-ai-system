@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: gsense-ml
+Version: 0.5.0
+Summary: GroundingSense ML: camera auto-labelling, dataset building, training, edge-tree export
+Requires-Python: >=3.11
+Requires-Dist: numpy
+Requires-Dist: scipy
+Requires-Dist: scikit-learn
+Requires-Dist: httpx
+Provides-Extra: camera
+Requires-Dist: ultralytics; extra == "camera"
+Requires-Dist: opencv-python; extra == "camera"
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"

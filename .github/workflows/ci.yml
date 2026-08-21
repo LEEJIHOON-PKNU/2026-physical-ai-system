@@ -37,8 +37,8 @@ jobs:
         with: { python-version: "3.12" }
       - name: install
         run: |
-          python -m venv hub/.venv && hub/.venv/bin/pip install -q -e hub
-          python -m venv ml/.venv && ml/.venv/bin/pip install -q -e ml || ml/.venv/bin/pip install -q numpy scikit-learn
+          python -m venv hub/.venv && hub/.venv/bin/pip install -q -e hub pytest
+          python -m venv ml/.venv && ml/.venv/bin/pip install -q -e ml pytest
       - name: unit tests
         run: hub/.venv/bin/python -m pytest -q hub/tests/test_pipeline.py hub/tests/test_protocol.py && ml/.venv/bin/python -m pytest -q ml/tests
       - name: e2e smoke (simulator + pose + db + train)

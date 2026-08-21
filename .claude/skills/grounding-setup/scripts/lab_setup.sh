@@ -15,7 +15,7 @@ step "hub/.venv (collector · API · collection page)"
 mkvenv "$REPO/hub" -e .
 ok "hub ok: $("$REPO/hub/.venv/bin/python" -c 'import fastapi,uvicorn,numpy,sklearn,segno;print("fastapi",fastapi.__version__)')"
 step "ml/.venv (training; ultralytics is only needed for the webcam labeller)"
-if [ -f "$REPO/ml/pyproject.toml" ]; then mkvenv "$REPO/ml" -e .; else mkvenv "$REPO/ml" numpy scipy scikit-learn opencv-python-headless httpx; fi
+mkvenv "$REPO/ml" -e . pytest
 ok "ml ok: $("$REPO/ml/.venv/bin/python" -c 'import sklearn,numpy;print("sklearn",sklearn.__version__)')"
 step "TLS certificate for the phone camera page"
 "$REPO/hub/.venv/bin/python" -c "
