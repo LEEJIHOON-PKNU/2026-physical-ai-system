@@ -6,6 +6,6 @@ python3 - "$STATE" <<'EOF'
 import json,sys
 d=json.load(open(sys.argv[1])); done=set(int(x) for x in d.get("nodes_flashed",[]))
 nid=next(i for i in range(1,9) if i not in done)
-prio=10 if nid==1 else 0          # 첫 노드 = 허브 고정(USB 상시 전원 권장), 나머지 자동 선출 후보
+prio=200 if nid==1 else 0         # v0.6: 1번 = 허브(공유기 접속, USB 상시 전원), 나머지 = 센서 전용(공유기 정보 없음)
 print(nid, prio, {1:"node-a",2:"node-b",3:"node-c"}.get(nid, f"node-{nid}"))
 EOF

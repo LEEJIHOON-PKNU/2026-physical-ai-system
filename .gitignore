@@ -33,3 +33,4 @@ firmware/csi-node/hosttest/*.o
 .claude/skills/grounding-setup/state.json
 .claude/skills/grounding-setup/logs/
 .claude/skills/grounding-setup/repo_path.txt
+firmware/*/secrets.h.bak

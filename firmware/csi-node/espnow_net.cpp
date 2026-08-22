@@ -27,6 +27,16 @@ uint32_t g_first_hello_ms = 0, g_last_hello_ms = 0, g_last_feat_ms = 0, g_last_e
 int8_t   g_hub_idx = -1;          // index into g_peers, or -1 (me or unknown)
 bool     g_hub_is_me = false;
 net::cmd_cb_t g_cmd_cb = nullptr; net::state_cb_t g_state_cb = nullptr; net::peer_cb_t g_peer_cb = nullptr; net::statex_cb_t g_statex_cb = nullptr;
+net::hub_cb_t g_hub_cb = nullptr; net::raw_cb_t g_raw_cb = nullptr;
+// v0.6 sensor-only (no router): channel hunting + relay
+bool     g_sensor_only = false, g_locked = false;
+uint8_t  g_hunt_ch = 1; uint32_t g_hunt_ms = 0;
+constexpr uint32_t HUNT_DWELL_MS = 1300;          // > HELLO period so one dwell cannot miss the hub
+constexpr uint32_t HUB_LOST_MS = 15000;           // no hub HELLO this long -> hunt again
+uint32_t g_last_hub_hello_ms = 0;
+uint8_t  g_my_bssid[6] = {}; uint32_t g_my_epoch = 0;
+volatile uint32_t g_raw_sent = 0, g_raw_dropped = 0;
+bool     g_hub_rate_set = false; uint8_t g_hub_rate_mac[6] = {};
 
 inline bool mac_lt(const uint8_t* a, const uint8_t* b) { return memcmp(a, b, 6) < 0; }
 
@@ -84,6 +94,11 @@ void recv_cb(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
       pe->radar_stat_e = h->radar_stat_e; pe->bat_mv = h->bat_mv; pe->flags = h->flags; pe->fw = h->fw;
       pe->last_ms = millis();
       if (fresh && g_peer_cb) g_peer_cb(mac, h->node_id);
+      if (h->role == ROLE_HUB) {
+        g_last_hub_hello_ms = millis();
+        if (g_sensor_only && !g_locked) { g_locked = true; Serial.printf("[net] hub node %u found on ch %u\n", h->node_id, h->channel); }
+        if (g_hub_cb) g_hub_cb(mac, h->channel, h->bssid, h->epoch);
+      }
       break;
     }
     case EN_FEAT: {
@@ -117,6 +132,14 @@ void recv_cb(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
       if (g_state_cb) g_state_cb(*(const gp_state_t*)data);
       break;
     }
+    case EN_RAW: {
+      if (len < (int)sizeof(gp_raw_t) || !g_hub_is_me) return;
+      const gp_raw_t* r = (const gp_raw_t*)data;
+      if ((int)(sizeof(gp_raw_t) + r->h.payload_len) > len) return;
+      net::Peer* pe = find_peer(mac, true); pe->last_ms = millis(); if (r->h.node_id) pe->node_id = r->h.node_id;
+      if (g_raw_cb) g_raw_cb(data + 2, len - 2);            // gp_header_t + payload, lab wire format
+      break;
+    }
     default: break;
   }
 }
@@ -133,7 +156,7 @@ void restart_timer() {
   if (g_hz > 0) esp_timer_start_periodic(g_timer, 1000000ULL / g_hz);
 }
 
-int alive_peers(uint32_t now) { int n = 0; for (auto& p : g_peers) if (p.used && now - p.last_ms < PEER_TIMEOUT_MS) n++; return n; }
+int alive_peers(uint32_t now) { int n = 0; for (auto& p : g_peers) if (p.used && gp_age_ms(now, p.last_ms) < PEER_TIMEOUT_MS) n++; return n; }
 
 void send_hello(uint32_t now) {
   gp_hello_t h = {};
@@ -142,7 +165,8 @@ void send_hello(uint32_t now) {
   IPAddress ip = WiFi.localIP(); for (int i = 0; i < 4; i++) h.ip[i] = ip[i];
   h.channel = WiFi.channel(); h.uptime_s = now / 1000;
   h.radar_state = g_rstate; h.radar_cm = g_rcm; h.radar_mov_e = g_rmov; h.radar_stat_e = g_rstat;
-  h.bat_mv = g_bat; h.flags = g_flags; h.fw = 5;
+  h.bat_mv = g_bat; h.flags = g_flags | (g_sensor_only ? 0x08 : 0); h.fw = 6;
+  memcpy(h.bssid, g_my_bssid, 6); h.epoch = g_my_epoch;
   esp_now_send(BCAST, (const uint8_t*)&h, sizeof(h));
   if (!g_first_hello_ms) g_first_hello_ms = now;
 }
@@ -158,8 +182,12 @@ void elect(uint32_t now) {
   int best_hub = -1;
   for (int i = 0; i < MAX_PEERS; i++) {
     auto& p = g_peers[i];
-    if (!p.used || now - p.last_ms >= PEER_TIMEOUT_MS || p.role != ROLE_HUB) continue;
+    if (!p.used || gp_age_ms(now, p.last_ms) >= PEER_TIMEOUT_MS || p.role != ROLE_HUB) continue;
     if (best_hub < 0 || better(p.priority, p.mac, g_peers[best_hub].priority, g_peers[best_hub].mac)) best_hub = i;
+  }
+  if (g_sensor_only) {                              // v0.6: a sensor-only node follows whatever hub it hears, never claims
+    g_hub_idx = best_hub; g_hub_is_me = false; g_role = ROLE_SENSOR;
+    return;
   }
   if (best_hub >= 0 && !better(g_priority, g_my_mac, g_peers[best_hub].priority, g_peers[best_hub].mac)) {
     g_hub_idx = best_hub; g_hub_is_me = false;
@@ -171,7 +199,7 @@ void elect(uint32_t now) {
   int cand = -1; bool me_best = true;
   for (int i = 0; i < MAX_PEERS; i++) {
     auto& p = g_peers[i];
-    if (!p.used || now - p.last_ms >= PEER_TIMEOUT_MS) continue;
+    if (!p.used || gp_age_ms(now, p.last_ms) >= PEER_TIMEOUT_MS) continue;
     if (better(p.priority, p.mac, g_priority, g_my_mac)) { me_best = false; if (cand < 0 || better(p.priority, p.mac, g_peers[cand].priority, g_peers[cand].mac)) cand = i; }
   }
   if (me_best) {
@@ -207,13 +235,28 @@ void begin(uint8_t node_id, uint8_t priority, uint16_t hz, bool try_he20) {
   memset(g_peers, 0, sizeof(g_peers));
 }
 
+void hunt(uint32_t now) {                          // sensor-only: walk channels until a hub HELLO arrives
+  if (g_locked && gp_age_ms(now, g_last_hub_hello_ms) > HUB_LOST_MS) { g_locked = false; Serial.println("[net] hub lost, hunting channels"); }
+  if (g_locked) return;
+  if (now - g_hunt_ms < HUNT_DWELL_MS) return;
+  g_hunt_ms = now;
+  g_hunt_ch = g_hunt_ch % 13 + 1;
+  esp_wifi_set_channel(g_hunt_ch, WIFI_SECOND_CHAN_NONE);
+}
+
 void loop(uint32_t now) {
+  if (g_sensor_only) {
+    hunt(now);
+    static uint32_t dbg = 0;                      // 30 s diagnostic: where am I, do I still hear the hub
+    if (now - dbg >= 30000) { dbg = now; uint8_t p = 0; wifi_second_chan_t sc; esp_wifi_get_channel(&p, &sc);
+      Serial.printf("[net] ch=%u locked=%d hub_age=%lus rx=%lu tx=%lu peers=%d\n", p, g_locked, (unsigned long)(gp_age_ms(now, g_last_hub_hello_ms) / 1000), (unsigned long)g_rx, (unsigned long)g_tx, alive_peers(now)); }
+  }
   if (now - g_last_hello_ms >= 1000) { g_last_hello_ms = now; send_hello(now); }
   if (now - g_last_elect_ms >= 1000) { g_last_elect_ms = now; elect(now); }
   if (g_feat_ready && !g_hub_is_me && g_hub_idx >= 0 && now - g_last_feat_ms >= 500) {
     g_last_feat_ms = now;
     auto& h = g_peers[g_hub_idx];
-    if (h.used && now - h.last_ms < PEER_TIMEOUT_MS) {
+    if (h.used && gp_age_ms(now, h.last_ms) < PEER_TIMEOUT_MS) {
       ensure_peer_registered(h.mac);
       esp_now_send(h.mac, (const uint8_t*)&g_feat, sizeof(g_feat));
     }
@@ -221,7 +264,7 @@ void loop(uint32_t now) {
   if (g_vital_ready && !g_hub_is_me && g_hub_idx >= 0 && now - g_last_vital_ms >= VITAL_MS) {
     g_last_vital_ms = now;
     auto& h = g_peers[g_hub_idx];
-    if (h.used && now - h.last_ms < PEER_TIMEOUT_MS) {
+    if (h.used && gp_age_ms(now, h.last_ms) < PEER_TIMEOUT_MS) {
       ensure_peer_registered(h.mac);
       esp_now_send(h.mac, (const uint8_t*)&g_vital, sizeof(g_vital));
     }
@@ -240,7 +283,7 @@ void setVitalPayload(const gp_vital_t& v) { g_vital = v; g_vital_ready = true; }
 void setFlags(uint8_t flags) { g_flags = flags; }
 void setBattery(uint16_t mv) { g_bat = mv; }
 uint8_t role() { return g_role; }
-bool hubKnown() { return g_hub_is_me || (g_hub_idx >= 0 && g_peers[g_hub_idx].used && millis() - g_peers[g_hub_idx].last_ms < PEER_TIMEOUT_MS && g_peers[g_hub_idx].role == ROLE_HUB); }
+bool hubKnown() { return g_hub_is_me || (g_hub_idx >= 0 && g_peers[g_hub_idx].used && gp_age_ms(millis(), g_peers[g_hub_idx].last_ms) < PEER_TIMEOUT_MS && g_peers[g_hub_idx].role == ROLE_HUB); }
 const uint8_t* hubMac() { return g_hub_is_me ? g_my_mac : (g_hub_idx >= 0 ? g_peers[g_hub_idx].mac : nullptr); }
 const uint8_t* hubIp() { static uint8_t ip[4]; if (g_hub_is_me) { IPAddress a = WiFi.localIP(); for (int i = 0; i < 4; i++) ip[i] = a[i]; return ip; } return g_hub_idx >= 0 ? g_peers[g_hub_idx].ip : nullptr; }
 uint8_t hubNode() { return g_hub_is_me ? g_node_id : (g_hub_idx >= 0 ? g_peers[g_hub_idx].node_id : 0); }
@@ -258,5 +301,31 @@ void onCmd(cmd_cb_t cb) { g_cmd_cb = cb; }
 void onState(state_cb_t cb) { g_state_cb = cb; }
 void onStateX(statex_cb_t cb) { g_statex_cb = cb; }
 void onPeer(peer_cb_t cb) { g_peer_cb = cb; }
+void onHubHello(hub_cb_t cb) { g_hub_cb = cb; }
+void onRaw(raw_cb_t cb) { g_raw_cb = cb; }
+
+void setSensorOnly(bool on) { g_sensor_only = on; g_locked = false; g_hunt_ms = 0; }
+bool sensorOnly() { return g_sensor_only; }
+bool channelLocked() { return !g_sensor_only || g_locked; }
+uint8_t channel() { uint8_t p; wifi_second_chan_t s; return esp_wifi_get_channel(&p, &s) == ESP_OK ? p : 0; }
+void setHubInfo(const uint8_t bssid[6], uint32_t epoch) { if (bssid) memcpy(g_my_bssid, bssid, 6); g_my_epoch = epoch; }
+uint32_t rawSent() { return g_raw_sent; }
+uint32_t rawDropped() { return g_raw_dropped; }
+
+// sensor -> hub: one lab datagram.  Unicast at the sounding PHY rate so ~100 CSI frames/s fit.
+bool sendRaw(const uint8_t* datagram, size_t len) {
+  if (g_hub_is_me || g_hub_idx < 0) { g_raw_dropped = g_raw_dropped + 1; return false; }
+  auto& h = g_peers[g_hub_idx];
+  if (!h.used || gp_age_ms(millis(), h.last_ms) >= PEER_TIMEOUT_MS || len + 2 > ESP_NOW_MAX_DATA_LEN_V2) { g_raw_dropped = g_raw_dropped + 1; return false; }
+  ensure_peer_registered(h.mac);
+  if (!g_hub_rate_set || memcmp(g_hub_rate_mac, h.mac, 6) != 0) {
+    esp_now_rate_config_t rc = {}; rc.phymode = (wifi_phy_mode_t)g_phy; rc.rate = WIFI_PHY_RATE_MCS0_LGI;
+    esp_now_set_peer_rate_config(h.mac, &rc); memcpy(g_hub_rate_mac, h.mac, 6); g_hub_rate_set = true;
+  }
+  static uint8_t buf[ESP_NOW_MAX_DATA_LEN_V2];
+  buf[0] = 'G'; buf[1] = EN_RAW; memcpy(buf + 2, datagram, len);
+  if (esp_now_send(h.mac, buf, len + 2) == ESP_OK) { g_raw_sent = g_raw_sent + 1; return true; }
+  g_raw_dropped = g_raw_dropped + 1; return false;
+}
 
 } // namespace net

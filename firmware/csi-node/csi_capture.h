@@ -19,6 +19,12 @@ namespace csi {
   bool     acceptAll();
   void     setPromiscuous(bool on);
 
+  // v0.6: a node without an IP (sensor-only) hands every lab datagram to this
+  // relay instead of UDP; the hub forwards it.  nullptr = send UDP myself.
+  typedef bool (*relay_t)(const uint8_t* datagram, size_t len);
+  void     setRelay(relay_t r);
+  bool     canStream();                                // hub address known (UDP) or a relay is set
+
   void     pump(WiFiUDP& udp, bool stream);            // call from loop(); stream = also UDP to the lab station
   void     sendRadar(WiFiUDP& udp, const gp_radar_t& r);
   void     sendStats(WiFiUDP& udp, const gp_stats_t& s);

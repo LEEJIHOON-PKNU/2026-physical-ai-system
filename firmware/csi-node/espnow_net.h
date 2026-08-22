@@ -28,8 +28,19 @@ namespace net {
   typedef void (*state_cb_t)(const gp_state_t& s);
   typedef void (*statex_cb_t)(const gp_statex_t& s);
   typedef void (*peer_cb_t)(const uint8_t mac[6], uint8_t node_id);
+  typedef void (*hub_cb_t)(const uint8_t mac[6], uint8_t channel, const uint8_t bssid[6], uint32_t epoch);
+  typedef void (*raw_cb_t)(const uint8_t* datagram, size_t len);   // hub: forward to the lab station
 
   void     begin(uint8_t node_id, uint8_t priority, uint16_t probe_hz, bool try_he20);
+  // v0.6 sensor-only mode: this node never joins the router and never becomes hub.
+  // It hops channels 1..13 until it hears a hub HELLO, then stays on that channel.
+  void     setSensorOnly(bool on);
+  bool     sensorOnly();
+  bool     channelLocked();                       // sensor-only: hub found and channel fixed
+  uint8_t  channel();                             // current Wi-Fi channel
+  void     setHubInfo(const uint8_t bssid[6], uint32_t epoch);   // hub fills its HELLO with these
+  bool     sendRaw(const uint8_t* datagram, size_t len);         // sensor -> hub (recording relay)
+  uint32_t rawSent(); uint32_t rawDropped();
   void     loop(uint32_t now_ms);                 // hello tx, election, feat tx, state tx
   void     setProbeHz(uint16_t hz);
   uint16_t probeHz();
@@ -57,4 +68,6 @@ namespace net {
   void     onState(state_cb_t cb);
   void     onStateX(statex_cb_t cb);
   void     onPeer(peer_cb_t cb);                  // new neighbour (for the CSI allow-list)
+  void     onHubHello(hub_cb_t cb);               // sensor: hub heard (channel, BSSID, time)
+  void     onRaw(raw_cb_t cb);                    // hub: relayed lab datagram from a sensor
 }

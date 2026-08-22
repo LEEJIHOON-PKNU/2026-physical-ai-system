@@ -9,6 +9,11 @@
 // ---------------------------------------------------------------------------
 #include <stdint.h>
 
+// Age of a millis() timestamp.  Timestamps written by the Wi-Fi task (recv callbacks)
+// can be a few ms *newer* than the 'now' captured at the top of loop(); an unsigned
+// 'now - t' then wraps to ~4e9 and a fresh peer looks dead.  Clamp at 0 instead.
+static inline uint32_t gp_age_ms(uint32_t now, uint32_t t) { int32_t d = (int32_t)(now - t); return d < 0 ? 0 : (uint32_t)d; }
+
 #define GP_MAGIC0   'G'
 #define GP_MAGIC1   'S'
 #define GP_VERSION  1
@@ -74,7 +79,7 @@ typedef struct __attribute__((packed)) {
 } gp_stats_t;               // 32 bytes
 
 // ----------------------------------------------------------------- ESP-NOW
-enum : uint8_t { EN_PROBE = 'P', EN_HELLO = 'H', EN_FEAT = 'F', EN_CMD = 'C', EN_STATE = 'T', EN_VITAL = 'V', EN_STATEX = 'X' };
+enum : uint8_t { EN_PROBE = 'P', EN_HELLO = 'H', EN_FEAT = 'F', EN_CMD = 'C', EN_STATE = 'T', EN_VITAL = 'V', EN_STATEX = 'X', EN_RAW = 'R' };
 enum : uint8_t { ROLE_SENSOR = 0, ROLE_HUB = 1 };
 
 // 50 Hz broadcast sounding frame; exists to be received (its CSI is the data).
@@ -104,9 +109,20 @@ typedef struct __attribute__((packed)) {
   uint8_t  radar_mov_e;
   uint8_t  radar_stat_e;
   uint16_t bat_mv;
-  uint8_t  flags;           // bit0 recording, bit1 radar ok, bit2 hub web up
+  uint8_t  flags;           // bit0 recording, bit1 radar ok, bit2 hub web up, bit3 sensor-only (no router)
   uint8_t  fw;              // minor version
-} gp_hello_t;               // 24 bytes
+  uint8_t  bssid[6];        // v0.6: router BSSID the hub is on (sensors use it to keep AP-frame CSI)
+  uint32_t epoch;           // v0.6: hub's unix time (0 = unknown); sensors set their clock from it
+} gp_hello_t;               // 34 bytes
+
+// v0.6 sensor -> hub unicast while recording: one lab datagram (gp_header_t + payload)
+// that the sensor cannot send itself because it has no IP.  The hub forwards it
+// verbatim over UDP.  Max 2 + 32 + CSI_MAX_BYTES (612) = 646 B < ESP-NOW v2 1470 B.
+typedef struct __attribute__((packed)) {
+  uint8_t  magic[2];        // 'G','R'
+  gp_header_t h;
+  // payload follows (h.payload_len bytes)
+} gp_raw_t;                 // 34 bytes + payload
 
 typedef struct __attribute__((packed)) {
   uint8_t  src_node;        // transmitter of the sounding frames (0 = AP)
@@ -218,7 +234,8 @@ _Static_assert(sizeof(gp_statex_t) == 20, "gp_statex_t must be 20 bytes");
 _Static_assert(sizeof(gp_radar_t) == 36, "gp_radar_t must be 36 bytes");
 _Static_assert(sizeof(gp_stats_t) == 32, "gp_stats_t must be 32 bytes");
 _Static_assert(sizeof(gp_probe_t) == 15, "gp_probe_t must be 15 bytes");
-_Static_assert(sizeof(gp_hello_t) == 24, "gp_hello_t must be 24 bytes");
+_Static_assert(sizeof(gp_hello_t) == 34, "gp_hello_t must be 34 bytes");
+_Static_assert(sizeof(gp_raw_t) == 34, "gp_raw_t must be 34 bytes");
 _Static_assert(sizeof(gp_linkfeat_t) == 9, "gp_linkfeat_t must be 9 bytes");
 _Static_assert(sizeof(gp_feat_t) == 90, "gp_feat_t must be 90 bytes");
 _Static_assert(sizeof(gp_cmd_t) == 12, "gp_cmd_t must be 12 bytes");

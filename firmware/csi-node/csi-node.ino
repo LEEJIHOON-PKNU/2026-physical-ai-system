@@ -2,8 +2,11 @@
 //  CSI-NODE v0.5  --  Wi-Fi CSI + 24 GHz radar sensing node, self-organising.
 //  Seeed XIAO ESP32-C6 on the CSI-NODE-PWR v2.2 carrier, HLK-LD2410C-P radar.
 //
-//  Every node runs this same firmware and, on the home Wi-Fi:
-//    * broadcasts ESP-NOW sounding frames (Wi-Fi 6 HE20 when possible) and turns
+//  Every node runs this same firmware.  v0.6 topology: only the HUB joins the
+//  home Wi-Fi (router); the other nodes are SENSOR_ONLY -- no router password,
+//  they hunt the hub's channel and talk ESP-NOW only; the hub relays their
+//  recording stream to the laptop.  All nodes:
+//    * broadcast ESP-NOW sounding frames (Wi-Fi 6 HE20 when possible) and turns
 //      every frame it hears from its neighbours / the router into CSI features
 //    * reads the LD2410C (engineering mode) over UART
 //    * elects a HUB among the nodes (no configuration); the hub fuses all
@@ -41,6 +44,9 @@
 
 #ifndef HUB_PRIORITY
 #define HUB_PRIORITY 0
+#endif
+#ifndef SENSOR_ONLY
+#define SENSOR_ONLY 0            // 1: never join the router, follow the hub over ESP-NOW only
 #endif
 #ifndef LAB_IP
 #define LAB_IP ""
@@ -96,10 +102,19 @@ gp_statex_t mirroredX = {}; uint32_t mirroredXMs = 0;
 void setLed(bool on) { ledOn = on; digitalWrite(PIN_LED, on ? LOW : HIGH); }
 void publishLedState() { if (mqtt.connected()) mqtt.publish(tLedState, ledOn ? "on" : "off", true); }
 
+// Battery voltage through the 1:2 divider on D0.  v0.6 validity: a breadboard build
+// has no divider, so D0 floats and the ADC returns noise that differs board to board
+// and second to second.  Reject that (0 = unknown) instead of reporting garbage:
+//   * 8 samples must agree within 150 mV (a real cell through 100k/100k is rock steady)
+//   * the result must be a plausible Li-ion voltage (2.8 .. 4.4 V)
 uint16_t batteryMv() {
 #ifdef PIN_BAT_SENSE
-  uint32_t mv = 0; for (int i = 0; i < 8; i++) mv += analogReadMilliVolts(PIN_BAT_SENSE);
-  return (uint16_t)(mv / 8 * 2);
+  uint32_t sum = 0, lo = 0xFFFFFFFF, hi = 0;
+  for (int i = 0; i < 8; i++) { uint32_t v = analogReadMilliVolts(PIN_BAT_SENSE); sum += v; if (v < lo) lo = v; if (v > hi) hi = v; }
+  if (hi - lo > 150) return 0;                       // floating / noisy pin
+  uint32_t mv = sum / 8 * 2;
+  if (mv < 2800 || mv > 4400) return 0;              // not a Li-ion cell
+  return (uint16_t)mv;
 #else
   return 0;
 #endif
@@ -143,7 +158,7 @@ bool applyLab(const char* s) {
 }
 
 void setRecording(bool on) {
-  recording = on && csi::hubSet();
+  recording = on && csi::canStream();
   hubweb::setRecording(recording, labAddr);
   Serial.printf("[rec] %s%s\n", recording ? "streaming raw CSI to " : "stopped", recording ? labAddr : "");
 }
@@ -241,35 +256,36 @@ void fillNodes(JsonDocument& d) {
   JsonObject nodes = d["nodes"].to<JsonObject>();
   { JsonObject me = nodes[String(NODE_ID)].to<JsonObject>();
     me["node_id"] = NODE_ID; me["name"] = DEVICE_NAME; me["online"] = true; me["age_s"] = 0; me["role"] = net::role() == ROLE_HUB ? "hub" : "sensor";
-    me["ip"] = WiFi.localIP().toString(); me["addr"] = WiFi.localIP().toString();
+    me["ip"] = SENSOR_ONLY ? String("espnow") : WiFi.localIP().toString(); me["addr"] = me["ip"];
     if (radarOk && radarNow.frame_count) fillRadar(me["radar"].to<JsonObject>(), radarNow); else me["radar"] = nullptr;
     if (radarOk) me["radar_age_s"] = (millis() - radar::lastFrameMs()) / 1000.0; else me["radar_age_s"] = nullptr;
     JsonObject st = me["stats"].to<JsonObject>();
     st["uptime_s"] = (millis() - bootMs) / 1000; st["csi_rx_total"] = csi::rxTotal(); st["csi_dropped"] = csi::dropped(); st["udp_sent"] = csi::udpSent();
     st["probe_tx"] = net::probeTx(); st["probe_hz"] = net::probeHz(); st["wifi_rssi"] = WiFi.RSSI(); st["phy_mode"] = net::phyMode();
-    st["bat_mv"] = batteryMv(); st["free_heap_kb"] = ESP.getFreeHeap() / 1024; st["radar_frames"] = radar::frames(); }
+    { uint16_t b = batteryMv(); st["bat_mv"] = b; st["bat_ok"] = b != 0; }
+    st["free_heap_kb"] = ESP.getFreeHeap() / 1024; st["radar_frames"] = radar::frames(); st["raw_relayed"] = net::rawSent(); st["raw_dropped"] = net::rawDropped(); }
   uint32_t now = millis();
   for (int i = 0; i < net::maxPeers(); i++) {
     const net::Peer* p = net::peer(i);
     if (!p || !p->used || !p->node_id) continue;
     JsonObject o = nodes[String(p->node_id)].to<JsonObject>();
-    o["node_id"] = p->node_id; o["name"] = String("node-") + p->node_id; o["online"] = now - p->last_ms < 6000; o["age_s"] = (now - p->last_ms) / 1000.0;
+    o["node_id"] = p->node_id; o["name"] = String("node-") + p->node_id; o["online"] = gp_age_ms(now, p->last_ms) < 6000; o["age_s"] = gp_age_ms(now, p->last_ms) / 1000.0;
     o["role"] = p->role == ROLE_HUB ? "hub" : "sensor";
-    char ip[20]; snprintf(ip, sizeof(ip), "%u.%u.%u.%u", p->ip[0], p->ip[1], p->ip[2], p->ip[3]); o["ip"] = ip; o["addr"] = ip;
-    if (p->feat_valid && now - p->feat_ms < 5000) {
+    char ip[20]; if (p->flags & 0x08) strcpy(ip, "espnow"); else snprintf(ip, sizeof(ip), "%u.%u.%u.%u", p->ip[0], p->ip[1], p->ip[2], p->ip[3]); o["ip"] = ip; o["addr"] = ip;
+    if (p->feat_valid && gp_age_ms(now, p->feat_ms) < 5000) {
       JsonObject r = o["radar"].to<JsonObject>();
       r["state"] = p->feat.radar_state; r["eng"] = p->feat.radar_eng; r["mov_cm"] = p->feat.radar_mov_cm; r["mov_e"] = p->feat.radar_mov_e;
       r["stat_cm"] = p->feat.radar_stat_cm; r["stat_e"] = p->feat.radar_stat_e; r["det_cm"] = p->feat.radar_det_cm; r["light"] = 0; r["out"] = 0; r["n"] = 0;
       JsonArray gm = r["gates_m"].to<JsonArray>(); JsonArray gs = r["gates_s"].to<JsonArray>();
       for (int k = 0; k < 9; k++) { gm.add(p->feat.radar_gm[k]); gs.add(p->feat.radar_gs[k]); }
-      o["radar_age_s"] = (now - p->feat_ms) / 1000.0;
+      o["radar_age_s"] = gp_age_ms(now, p->feat_ms) / 1000.0;
     } else if (p->flags & 0x02) {
       JsonObject r = o["radar"].to<JsonObject>();
       r["state"] = p->radar_state; r["det_cm"] = p->radar_cm; r["mov_e"] = p->radar_mov_e; r["stat_e"] = p->radar_stat_e; r["mov_cm"] = 0; r["stat_cm"] = 0; r["eng"] = 0;
       r["gates_m"].to<JsonArray>(); r["gates_s"].to<JsonArray>();
     } else o["radar"] = nullptr;
     JsonObject st = o["stats"].to<JsonObject>();
-    st["uptime_s"] = p->uptime_s; st["bat_mv"] = p->bat_mv; st["wifi_rssi"] = 0; st["probe_hz"] = 0; st["phy_mode"] = 0; st["csi_rx_total"] = 0; st["csi_dropped"] = 0; st["free_heap_kb"] = 0; st["radar_frames"] = 0; st["udp_sent"] = 0;
+    st["uptime_s"] = p->uptime_s; st["bat_mv"] = p->bat_mv; st["bat_ok"] = p->bat_mv != 0; st["wifi_rssi"] = 0; st["probe_hz"] = 0; st["phy_mode"] = 0; st["csi_rx_total"] = 0; st["csi_dropped"] = 0; st["free_heap_kb"] = 0; st["radar_frames"] = 0; st["udp_sent"] = 0;
     st["peers"] = p->peers; st["priority"] = p->priority;
   }
 }
@@ -281,6 +297,30 @@ void onHubStateX(const gp_statex_t& s) { mirroredX = s; mirroredXMs = millis(); 
 void onPeerDiscovered(const uint8_t mac[6], uint8_t node_id) {
   csi::allowMac(mac, node_id, false);
   Serial.printf("[peer] node %u %02X:%02X:%02X:%02X:%02X:%02X\n", node_id, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+}
+
+// v0.6 sensor-only: the hub's HELLO tells us the router BSSID (keep its frames' CSI too) and the time
+uint8_t knownBssid[6] = {};
+void onHubHello(const uint8_t* /*mac*/, uint8_t /*channel*/, const uint8_t bssid[6], uint32_t epoch) {
+#if CSI_FROM_AP
+  static const uint8_t zero[6] = {};
+  if (memcmp(bssid, zero, 6) != 0 && memcmp(bssid, knownBssid, 6) != 0) {
+    memcpy(knownBssid, bssid, 6); csi::allowMac(bssid, 0, true);
+    Serial.printf("[net] router %02X:%02X:%02X:%02X:%02X:%02X (AP frames accepted for CSI)\n", bssid[0], bssid[1], bssid[2], bssid[3], bssid[4], bssid[5]);
+  }
+#endif
+  if (epoch > 1700000000) {
+    time_t now = time(nullptr);
+    if (now < 1700000000 || (now > (time_t)epoch ? now - epoch : epoch - now) > 5) {
+      struct timeval tv = { (time_t)epoch, 0 }; settimeofday(&tv, nullptr);
+    }
+  }
+}
+
+// v0.6 hub: a sensor without an IP hands us its lab datagrams; forward them to the laptop
+void onRelayedRaw(const uint8_t* datagram, size_t len) {
+  if (!csi::hubSet() || !udp.beginPacket(csi::hubIp(), csi::hubPort())) return;
+  udp.write(datagram, len); udp.endPacket();
 }
 
 // ---------------------------------------------------------------------------
@@ -444,10 +484,19 @@ void setup() {
   selectExternalAntenna();
   radar::begin(Serial1, PIN_RADAR_RX, PIN_RADAR_TX, PIN_RADAR_OUT);
 
+#if SENSOR_ONLY
+  // no router: bring the radio up unassociated; net:: hunts the hub's channel
+  WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setHostname(DEVICE_NAME);
+  esp_wifi_start();
+  Serial.printf("[wifi] sensor-only (no router) mac=%s -- hunting the hub's channel\n", WiFi.macAddress().c_str());
+  net::setSensorOnly(true);
+  csi::setRelay(net::sendRaw);
+#else
   while (!connectWiFi()) { delay(1000); }
+#endif
 
   csi::begin(NODE_ID);
-#if CSI_FROM_AP
+#if CSI_FROM_AP && !SENSOR_ONLY
   csi::allowMac(WiFi.BSSID(), 0, true);
 #endif
   links::begin();
@@ -456,6 +505,8 @@ void setup() {
   udp.begin(LAB_UDP_PORT_DEFAULT);
 
   net::onPeer(onPeerDiscovered);
+  net::onHubHello(onHubHello);
+  net::onRaw(onRelayedRaw);
   net::onCmd(onEspNowCmd);
   net::onState(onHubState);
   net::onStateX(onHubStateX);
@@ -477,18 +528,25 @@ void setup() {
   if (radarOk && !btDone) { radar::restart(); delay(1800); radarOk = radar::configure(false); prefs.putBool("btoff", true); }
   Serial.printf("[radar] %s fw=%s\n", radarOk ? "ok (engineering mode)" : "NOT responding", radar::firmwareVersion());
 
+#if !SENSOR_ONLY
   if (mqttEnabled) { mqtt.setServer(MQTT_HOST, MQTT_PORT); mqtt.setBufferSize(MQTT_BUF_SIZE); mqtt.setCallback(mqttCallback); connectMQTT(); }
 
   ArduinoOTA.setHostname(DEVICE_NAME);
   ArduinoOTA.setPassword(OTA_PASSWORD);
   ArduinoOTA.begin();
+  net::setHubInfo(WiFi.BSSID(), fusion::epochNow());
+#endif
 }
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED) { connectWiFi(); return; }
   uint32_t now = millis();
+#if !SENSOR_ONLY
+  if (WiFi.status() != WL_CONNECTED) { connectWiFi(); return; }
   if (mqttEnabled) { if (!mqtt.connected()) connectMQTT(); mqtt.loop(); }
   ArduinoOTA.handle();
+#else
+  mqttEnabled = false;
+#endif
 
   radar::loop();
   csi::pump(udp, recording);
@@ -523,6 +581,7 @@ void loop() {
   }
   if (now - lastSec >= 1000) {
     lastSec = now;
+    if (!SENSOR_ONLY) net::setHubInfo(WiFi.BSSID(), fusion::epochNow());
     if (role == ROLE_HUB) {
       const fusion::State& s = fusion::state();
       gp_state_t st = {}; st.magic[0] = 'G'; st.magic[1] = EN_STATE; st.hub_node = NODE_ID; st.state = s.state;

@@ -129,8 +129,8 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
   float act_me = 0;
   for (int i = 0; i < links::maxLinks(); i++) {
     const links::Feat* f = links::get(i);
-    if (!f || !f->used || now - f->last_ms > 3000 || f->rate_hz < 2) continue;
-    if (g_nlinks < 16) g_links[g_nlinks++] = {f->src_node, my_id, f->is_ap, f->motion, f->jerk, f->rate_hz, f->rssi, f->bins, f->fmt, now - f->last_ms,
+    if (!f || !f->used || gp_age_ms(now, f->last_ms) > 3000 || f->rate_hz < 2) continue;
+    if (g_nlinks < 16) g_links[g_nlinks++] = {f->src_node, my_id, f->is_ap, f->motion, f->jerk, f->rate_hz, f->rssi, f->bins, f->fmt, gp_age_ms(now, f->last_ms),
                                                f->breath_bpm, f->breath_conf, f->cadence_hz, f->periodicity, (uint8_t)((now - f->still_since_ms) / 1000 > 255 ? 255 : (now - f->still_since_ms) / 1000)};
     if (f->motion > motion) motion = f->motion;
     if (f->jerk > jerk) jerk = f->jerk;
@@ -154,7 +154,7 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
   for (int i = 0; i < net::maxPeers(); i++) {
     const net::Peer* p = net::peer(i);
     if (!p || !p->used) continue;
-    bool alive = now - p->last_ms < 6000;
+    bool alive = gp_age_ms(now, p->last_ms) < 6000;
     if (p->node_id) {
       if (!alive && !g_node_off[p->node_id] && p->last_ms) { g_node_off[p->node_id] = true; push_event(EV_NODE_OFF, 1, p->node_id, now); }
       if (alive && g_node_off[p->node_id]) { g_node_off[p->node_id] = false; push_event(EV_NODE_ON, 0, p->node_id, now); }
@@ -163,14 +163,14 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
     nodes_online++;
     int ps = p->node_id ? slot_for(p->node_id, true) : -1;
     float pa = 0;
-    if (p->feat_valid && now - p->feat_ms < 3000) {
+    if (p->feat_valid && gp_age_ms(now, p->feat_ms) < 3000) {
       for (int k = 0; k < p->feat.n_links && k < GP_MAX_FEAT_LINKS; k++) {
         const gp_linkfeat_t& lf = p->feat.links[k];
         float m = lf.motion_e4 / 10000.0f, j = lf.jerk_e4 / 10000.0f;
         // vitals detail for the same link, if the peer reported them
         float bb = 0, bc = 0, ch = 0, pe = 0; uint8_t ss = 0;
-        if (p->vital_valid && now - p->vital_ms < 3 * VITAL_MS) for (int q = 0; q < p->vital.n && q < GP_MAX_FEAT_LINKS; q++) if (p->vital.links[q].src_node == lf.src_node) { bb = p->vital.links[q].bpm_x2 / 2.0f; bc = p->vital.links[q].conf / 100.0f; ch = p->vital.links[q].cadence_e2 / 100.0f; pe = p->vital.links[q].periodicity / 100.0f; ss = p->vital.links[q].still_s; }
-        if (g_nlinks < 16) g_links[g_nlinks++] = {lf.src_node, p->node_id, lf.src_node == 0, m, j, (float)lf.rate_hz, lf.rssi, (uint16_t)(lf.bins_div4 * 4), lf.fmt, now - p->feat_ms, bb, bc, ch, pe, ss};
+        if (p->vital_valid && gp_age_ms(now, p->vital_ms) < 3 * VITAL_MS) for (int q = 0; q < p->vital.n && q < GP_MAX_FEAT_LINKS; q++) if (p->vital.links[q].src_node == lf.src_node) { bb = p->vital.links[q].bpm_x2 / 2.0f; bc = p->vital.links[q].conf / 100.0f; ch = p->vital.links[q].cadence_e2 / 100.0f; pe = p->vital.links[q].periodicity / 100.0f; ss = p->vital.links[q].still_s; }
+        if (g_nlinks < 16) g_links[g_nlinks++] = {lf.src_node, p->node_id, lf.src_node == 0, m, j, (float)lf.rate_hz, lf.rssi, (uint16_t)(lf.bins_div4 * 4), lf.fmt, gp_age_ms(now, p->feat_ms), bb, bc, ch, pe, ss};
         if (m > motion) motion = m;
         if (j > jerk) jerk = j;
         if (m > pa) pa = m;
@@ -193,7 +193,7 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
       if (ps >= 0) { radar_cm_by_slot[ps] = p->radar_cm; radar_mov_by_slot[ps] = p->radar_mov_e; }
     }
     if (ps >= 0) act_score[ps] = pa;
-    if (p->vital_valid && now - p->vital_ms < 3 * VITAL_MS && g_nvitals < 9) vital_from(p->vital, now - p->vital_ms, g_vitals[g_nvitals++]);
+    if (p->vital_valid && gp_age_ms(now, p->vital_ms) < 3 * VITAL_MS && g_nvitals < 9) vital_from(p->vital, gp_age_ms(now, p->vital_ms), g_vitals[g_nvitals++]);
   }
 
   // ---- rules (mirror of inference.py)

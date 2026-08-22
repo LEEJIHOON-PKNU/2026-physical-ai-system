@@ -4,7 +4,7 @@
 // Everything that is the same on every node lives here; per-node values
 // (name, id, Wi-Fi, broker, hub) live in secrets.h.
 // ---------------------------------------------------------------------------
-#define FW_VERSION            "0.5.0"
+#define FW_VERSION            "0.6.0"
 
 // --- XIAO ESP32-C6 pins -----------------------------------------------------
 #define PIN_LED               15   // built-in LED, active-low

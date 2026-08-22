@@ -21,18 +21,19 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 2. 그 다음 한 가지만 묻는다: **"지금 뭘 할까요?"** (선택지: ① 조립 확인 ② 보드에 프로그램 넣기 ③ 노트북 수집 프로그램 켜고 데이터 모으기 ④ 학습해서 보드에 반영 ⑤ 케이스/대시보드/앱). `state.json`을 보고 자연스러운 다음 단계를 첫 번째로 추천한다 (보드 0개 → ②, 3개 다 됨 → ③ …).
 
 ## 1. 조립 확인 (사용자는 보고 답하기만)
-`docs/WIRING.md`, `docs/PERFBOARD.md`, `bom/BOM.md`를 읽고 **그림을 Read로 열어 보여주며** 순서대로 묻는다: `docs/figures/pcb_radar_taps.png`, `docs/figures/perfboard_radar_adapter.png`, `docs/figures/enclosure_exploded.png`.
+`docs/HARDWARE_GUIDE.md`(기본 경로, 이것부터), `docs/MINIMAL_BUILD.md`, `docs/WIRING.md, `docs/PERFBOARD.md`, `bom/BOM.md`를 읽고 **그림을 Read로 열어 보여주며** 순서대로 묻는다: `docs/figures/build_today.png`, `docs/figures/v22_minimal_build.png`, `docs/figures/pcb_radar_taps.png`, `docs/figures/perfboard_radar_adapter.png`, `docs/figures/enclosure_exploded.png`.
 순서: ① 기판 작은 부품(PTC·MOSFET·C1·R1·R2·LED, 극성) ② 스위치·18650 홀더·XIAO 핀헤더(USB-C가 기판 왼쪽) ③ J2→XIAO BAT 패드 2가닥 ④ **전원 검사**: 배터리 넣고 스위치 ON → 녹색 LED, 멀티미터 VSYS 3.6~4.2 V, 쇼트 없음 ⑤ 만능기판 레이더 어댑터(핀 1·3·5→E2/E3/E4, 2·4→F열, 하네스 A2~A6→ J2.1 B+, U1.GND, U1.D6, U1.D7, U1.D5) ⑥ 배터리 센스 분압→D0 ⑦ 안테나 IPEX '딸깍' + RP-SMA 옆면.
 노드에 붙는 센서는 **레이더 하나뿐**이다(PIR·부저는 쓰지 않는다). 키트의 PIR/부저를 노드에 달라고 하지 않는다.
 안전 문구를 꼭 말한다: 납땜 중엔 배터리 빼기, 셀 극성 반대 금지, 레이더는 3.6 V에서도 동작하는지 나중에 로그로 확인.
 
 ## 2. 보드에 프로그램 넣기 (노드 3개, 완전 자동)
+구조(v0.6): **1번 보드만 공유기에 붙는 허브**, 2·3번은 **공유기 정보 없이** 허브를 ESP-NOW로 따라가는 센서 전용이다. 그래서 Wi-Fi 이름/비밀번호는 1번을 구울 때만 쓴다. 아이폰 핫스팟을 공유기로 쓰면 **호환성 최대화(2.4 GHz)** 를 켜야 하고, 노트북도 같은 핫스팟에 붙어 있어야 허브 페이지가 열린다.
 1. 묻는다(한 번만, 기억해 둔다): 집 Wi-Fi **이름과 비밀번호**(2.4 GHz). 비밀번호는 다시 출력하지 않는다. 선택: 알림 받을 폰이 있으면 ntfy 토픽 이름을 네가 만들어 준다(예 `groundingsense-` + 무작위 4자).
-2. `bash .claude/skills/grounding-setup/scripts/next_node.sh` 로 다음 노드 번호·우선순위·이름을 **자동**으로 정한다 (1번 = 허브 고정, USB 상시 전원 권장).
+2. `bash .claude/skills/grounding-setup/scripts/next_node.sh` 로 다음 노드 번호·우선순위·이름을 **자동**으로 정한다 (1번 = 허브, 우선순위 200, USB 상시 전원 권장; 2·3번 = 센서 전용, `--ssid/--pass` 생략).
 3. "보드 1개를 USB 케이블로 노트북에 꽂아 주세요 (충전 전용 케이블 말고 데이터 케이블)" → 답을 받으면 `arduino-cli board list`로 포트를 **자동 선택**한다. 안 보이면: "보드의 작은 BOOT 버튼을 누른 채 다시 꽂아 주세요" 한 번 더.
 4. 구역 이름만 묻는다("이 보드를 둘 곳은? 거실/침대 옆/현관/기타").
 5. `bash .claude/skills/grounding-setup/scripts/flash_node.sh --port <PORT> --id <ID> --priority <PRIO> --zone "<구역>" --ssid "<SSID>" --pass "<PASS>" [--ntfy <topic>]` 실행 → 빌드·업로드·15초 로그.
-6. 로그에서 `[wifi] ip=`(Wi-Fi 성공), `[radar] ok`(레이더 연결), `[probe] 50 Hz` 를 찾아 "보드가 Wi-Fi에 붙었고 레이더도 살아 있어요"처럼 말한다. `[radar] NOT responding`이면 어댑터 TX/RX 교차 여부를 그림과 함께 확인시킨다(D6↔RX, D7↔TX).
+6. 로그에서 허브는 `[wifi] ip=`(Wi-Fi 성공)·`[net] I am the hub`, 센서는 `[net] hub node 1 found on ch N`(허브 찾음)을, 둘 다 `[radar] ok`(레이더 연결)·`[probe] 50 Hz` 를 찾아 "보드가 허브를 찾았고 레이더도 살아 있어요"처럼 말한다. 센서가 허브를 못 찾으면 **허브(1번)가 먼저 켜져 있어야** 한다(전원·거리 확인, 최대 17초 걸림). `[radar] NOT responding`이면 어댑터 TX/RX 교차 여부를 그림과 함께 확인시킨다(D6↔RX, D7↔TX). 시리얼은 `arduino-cli monitor`가 아니라 스크립트가 pyserial로 보드를 리셋해 읽는다(XIAO C6는 USB-CDC라 리셋 없이는 부팅 로그가 안 보임).
 7. 성공하면 `bash .claude/skills/grounding-setup/scripts/mark_node.sh <ID> --zone "<구역>"` 로 기록 → "다음 보드를 꽂아 주세요" 반복. 3개가 끝나면 `http://groundingsense.local/` 을 열어(curl로 `/api/health` 확인 후 브라우저로) 허브·노드 3개·호흡 표시를 확인시키고, **빈 방 캘리브레이션**(10초 방 비우기) 버튼을 안내한다.
 알림 유닛(XIAO ESP32-S3, 선택 — OLED·부저·네오픽셀로 낙상을 알린다)은 `bash .claude/skills/grounding-setup/scripts/flash_node.sh --alert --port … --ssid … --pass …`.
 
@@ -46,7 +47,7 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 
 ## 4. 학습 → 보드에 반영
 1. `bash .claude/skills/grounding-setup/scripts/train.sh` (또는 수집 페이지의 **모델 학습 시작** 버튼) → 정확도·클래스 수를 쉬운 말로("서기/앉기/걷기/눕기/낙상/빈방을 88% 맞힙니다. 세션이 2개 이상이면 더 정직한 숫자가 나와요").
-2. 허브 페이지 `/api/nodes`에서 노드 IP를 읽어 `bash .claude/skills/grounding-setup/scripts/ota.sh --ip <IP>` 를 노드마다 실행(USB 불필요). 안 되면 USB로 `flash_node.sh`(위와 같은 전체 경로).
+2. 허브는 `/api/nodes`의 IP로 `bash .claude/skills/grounding-setup/scripts/ota.sh --ip <IP>`(USB 불필요). **센서 전용 노드(2·3번)는 IP가 없어 OTA가 안 되므로** USB로 `flash_node.sh --id N --zone …`(SSID 불필요)을 다시 실행한다.
 3. `http://groundingsense.local/api/config` 의 `model`이 `edge-tree-날짜`로 바뀌면 성공.
 
 ## 5. 나머지
@@ -61,7 +62,9 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 |---|---|
 | arduino-cli 없음/코어 없음 | `scripts/firmware_setup.sh` 재실행; Windows는 새 Git Bash |
 | 업로드 `No serial data received` | BOOT 누른 채 꽂기 → 재실행; 포트 이름 바뀜 주의 |
-| `[wifi] FAILED` | 2.4 GHz인지, 비밀번호 오타, 따옴표/특수문자 |
+| `[wifi] FAILED` | 2.4 GHz인지(아이폰 핫스팟은 호환성 최대화), 비밀번호 오타, 따옴표/특수문자. 허브만 해당 |
+| 센서 `허브 미발견` | 1번(허브)이 켜져 있고 Wi-Fi에 붙었는지; 두 보드를 가까이 |
+| 허브 페이지 안 열림(연결 거부) | 허브가 아직 센서 역할 — 옛 펌웨어 보드가 허브를 선점. 1번은 priority 200 |
 | 레이더 `NOT responding` | TX/RX 교차, VCC, 256000 baud |
 | 허브 안 정해짐 | 3대 같은 공유기, 6초 대기 |
 | 폰 카메라 안 켜짐 | https://…:8443 인지 |

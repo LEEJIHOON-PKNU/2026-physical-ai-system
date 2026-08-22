@@ -33,6 +33,21 @@ struct Allowed { uint8_t mac[6]; uint8_t node_id; bool is_ap; bool used; };
 Allowed g_allow[12];
 volatile bool g_accept_all = false;
 bool g_promisc = false;
+csi::relay_t g_relay = nullptr;
+
+// one lab datagram: header + payload, either UDP (have IP) or via the hub (relay)
+bool ship(WiFiUDP& udp, const gp_header_t& h, const void* payload, uint16_t len) {
+  if (g_relay) {
+    static uint8_t buf[sizeof(gp_header_t) + CSI_MAX_BYTES];
+    if (len > CSI_MAX_BYTES) len = CSI_MAX_BYTES;
+    memcpy(buf, &h, sizeof(h)); memcpy(buf + sizeof(h), payload, len);
+    return g_relay(buf, sizeof(h) + len);
+  }
+  if (!g_hub_set || !udp.beginPacket(g_hub_ip, g_hub_port)) return false;
+  udp.write((const uint8_t*)&h, sizeof(gp_header_t));
+  udp.write((const uint8_t*)payload, len);
+  return udp.endPacket() != 0;
+}
 
 inline bool mac_eq(const uint8_t* a, const uint8_t* b) {
   return memcmp(a, b, 6) == 0;
@@ -145,6 +160,8 @@ void allowMac(const uint8_t mac[6], uint8_t node_id, bool is_ap) {
   for (auto& e : g_allow) if (!e.used) { memcpy(e.mac, mac, 6); e.node_id = node_id; e.is_ap = is_ap; e.used = true; return; }
 }
 void setAcceptAll(bool on) { g_accept_all = on; }
+void setRelay(relay_t r) { g_relay = r; }
+bool canStream() { return g_relay != nullptr || g_hub_set; }
 bool acceptAll() { return g_accept_all; }
 void setPromiscuous(bool on) { g_promisc = on; esp_wifi_set_promiscuous(on); }
 
@@ -153,43 +170,27 @@ void pump(WiFiUDP& udp, bool stream) {
   while (budget-- > 0 && xQueueReceive(q_ready, &idx, 0) == pdTRUE) {
     Slot& s = slots[idx];
     links::onPacket(s.h, s.buf, s.h.payload_len);          // on-node features, always
-    if (stream && g_hub_set && udp.beginPacket(g_hub_ip, g_hub_port)) {   // raw CSI to the lab station
-      udp.write((const uint8_t*)&s.h, sizeof(gp_header_t));
-      udp.write((const uint8_t*)s.buf, s.h.payload_len);
-      if (udp.endPacket()) g_udp_sent = g_udp_sent + 1;
-    }
+    if (stream && ship(udp, s.h, s.buf, s.h.payload_len)) g_udp_sent = g_udp_sent + 1;   // raw CSI to the lab station
     xQueueSend(q_free, &idx, 0);
   }
 }
 
 void sendRadar(WiFiUDP& udp, const gp_radar_t& r) {
-  if (!g_hub_set) return;
+  if (!canStream()) return;
   gp_header_t h; fill_header(h, GP_TYPE_RADAR, g_seq_radar++, sizeof(r));
-  if (udp.beginPacket(g_hub_ip, g_hub_port)) {
-    udp.write((const uint8_t*)&h, sizeof(h));
-    udp.write((const uint8_t*)&r, sizeof(r));
-    if (udp.endPacket()) g_udp_sent = g_udp_sent + 1;
-  }
+  if (ship(udp, h, &r, sizeof(r))) g_udp_sent = g_udp_sent + 1;
 }
 
 void sendVital(WiFiUDP& udp, const gp_vital_t& v) {
-  if (!g_hub_set) return;
+  if (!canStream()) return;
   gp_header_t h; fill_header(h, GP_TYPE_VITAL, g_seq_vital++, sizeof(v));
-  if (udp.beginPacket(g_hub_ip, g_hub_port)) {
-    udp.write((const uint8_t*)&h, sizeof(h));
-    udp.write((const uint8_t*)&v, sizeof(v));
-    if (udp.endPacket()) g_udp_sent = g_udp_sent + 1;
-  }
+  if (ship(udp, h, &v, sizeof(v))) g_udp_sent = g_udp_sent + 1;
 }
 
 void sendStats(WiFiUDP& udp, const gp_stats_t& s) {
-  if (!g_hub_set) return;
+  if (!canStream()) return;
   gp_header_t h; fill_header(h, GP_TYPE_STATS, g_seq_stats++, sizeof(s));
-  if (udp.beginPacket(g_hub_ip, g_hub_port)) {
-    udp.write((const uint8_t*)&h, sizeof(h));
-    udp.write((const uint8_t*)&s, sizeof(s));
-    if (udp.endPacket()) g_udp_sent = g_udp_sent + 1;
-  }
+  if (ship(udp, h, &s, sizeof(s))) g_udp_sent = g_udp_sent + 1;
 }
 
 uint32_t rxTotal() { return g_rx_total; }
