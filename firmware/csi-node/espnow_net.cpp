@@ -83,8 +83,12 @@ void recv_cb(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
       break;
     }
     case EN_HELLO: {
-      if (len < (int)sizeof(gp_hello_t)) return;
-      const gp_hello_t* h = (const gp_hello_t*)data;
+      // v0.5 boards send a 24-byte HELLO (no bssid/epoch); accept it, zero-filled, so a mixed
+      // network during an upgrade still shows their id / ip / uptime instead of blanks.
+      gp_hello_t hb = {};
+      if (len < 24) return;
+      memcpy(&hb, data, len < (int)sizeof(gp_hello_t) ? len : (int)sizeof(gp_hello_t));
+      const gp_hello_t* h = &hb;
       net::Peer* pe = find_peer(mac, false);
       bool fresh = (pe == nullptr);
       if (!pe) pe = find_peer(mac, true);
