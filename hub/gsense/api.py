@@ -435,6 +435,15 @@ def root():
     return RedirectResponse("/collect")
 
 
+@app.get("/room")
+def room_page():
+    """Just the current room state, big enough to read across the room."""
+    p = C.STATIC_DIR / "room.html"
+    if not p.exists():
+        raise HTTPException(404, "static/room.html missing")
+    return HTMLResponse(p.read_text(encoding="utf-8"))
+
+
 @app.get("/collect")
 def collect_page():
     p = C.STATIC_DIR / "collect.html"

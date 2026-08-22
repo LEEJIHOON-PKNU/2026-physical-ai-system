@@ -26,6 +26,11 @@ MQTT_ENABLED = os.environ.get("GS_MQTT", "1") != "0"
 # The IP the nodes should stream to.  Auto-detected when empty.
 HUB_ADVERTISE_IP = os.environ.get("GS_ADVERTISE_IP", "")
 
+# MACs whose frames are dropped on arrival: boards from another team's network that
+# announce one of our node ids and would otherwise pollute links, radar and fusion.
+# Comma-separated, case-insensitive.  GS_IGNORE_MACS="58:E6:C5:12:8D:20"
+IGNORE_MACS = {m.strip().lower() for m in os.environ.get("GS_IGNORE_MACS", "").split(",") if m.strip()}
+
 # Inference
 WINDOW_S = float(os.environ.get("GS_WINDOW_S", "2.0"))
 HOP_S = float(os.environ.get("GS_HOP_S", "0.5"))

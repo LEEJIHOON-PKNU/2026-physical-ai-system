@@ -160,7 +160,7 @@ void restart_timer() {
   if (g_hz > 0) esp_timer_start_periodic(g_timer, 1000000ULL / g_hz);
 }
 
-int alive_peers(uint32_t now) { int n = 0; for (auto& p : g_peers) if (p.used && gp_age_ms(now, p.last_ms) < PEER_TIMEOUT_MS) n++; return n; }
+int alive_peers(uint32_t now) { int n = 0; for (auto& p : g_peers) if (p.used && !p.foreign && gp_age_ms(now, p.last_ms) < PEER_TIMEOUT_MS) n++; return n; }
 
 void send_hello(uint32_t now) {
   gp_hello_t h = {};
@@ -181,12 +181,25 @@ bool better(uint8_t pa, const uint8_t* ma, uint8_t pb, const uint8_t* mb) {
   return mac_lt(ma, mb);
 }
 
+// A peer is foreign when it claims an id that is already spoken for: my own id, or the
+// hub's id from a different MAC.  Its frames must not feed CSI links, fusion or the UI.
+void mark_foreign(uint32_t now) {
+  const uint8_t* hub_mac = g_hub_is_me ? g_my_mac : (g_hub_idx >= 0 ? g_peers[g_hub_idx].mac : nullptr);
+  uint8_t hub_id = g_hub_is_me ? g_node_id : (g_hub_idx >= 0 ? g_peers[g_hub_idx].node_id : 0);
+  for (auto& p : g_peers) {
+    if (!p.used || !p.node_id) continue;
+    bool f = (p.node_id == g_node_id) || (hub_mac && hub_id && p.node_id == hub_id && memcmp(p.mac, hub_mac, 6) != 0);
+    if (f && !p.foreign) Serial.printf("[net] ignoring foreign board %02X:%02X:%02X:%02X:%02X:%02X claiming node %u\n", p.mac[0], p.mac[1], p.mac[2], p.mac[3], p.mac[4], p.mac[5], p.node_id);
+    p.foreign = f;
+  }
+}
+
 void elect(uint32_t now) {
   // 1. an alive, announced hub that I cannot beat keeps the role
   int best_hub = -1;
   for (int i = 0; i < MAX_PEERS; i++) {
     auto& p = g_peers[i];
-    if (!p.used || gp_age_ms(now, p.last_ms) >= PEER_TIMEOUT_MS || p.role != ROLE_HUB) continue;
+    if (!p.used || p.foreign || gp_age_ms(now, p.last_ms) >= PEER_TIMEOUT_MS || p.role != ROLE_HUB) continue;
     if (best_hub < 0 || better(p.priority, p.mac, g_peers[best_hub].priority, g_peers[best_hub].mac)) best_hub = i;
   }
   if (g_sensor_only) {                              // v0.6: a sensor-only node follows whatever hub it hears, never claims
@@ -203,7 +216,7 @@ void elect(uint32_t now) {
   int cand = -1; bool me_best = true;
   for (int i = 0; i < MAX_PEERS; i++) {
     auto& p = g_peers[i];
-    if (!p.used || gp_age_ms(now, p.last_ms) >= PEER_TIMEOUT_MS) continue;
+    if (!p.used || p.foreign || gp_age_ms(now, p.last_ms) >= PEER_TIMEOUT_MS) continue;
     if (better(p.priority, p.mac, g_priority, g_my_mac)) { me_best = false; if (cand < 0 || better(p.priority, p.mac, g_peers[cand].priority, g_peers[cand].mac)) cand = i; }
   }
   if (me_best) {
@@ -256,7 +269,7 @@ void loop(uint32_t now) {
       Serial.printf("[net] ch=%u locked=%d hub_age=%lus rx=%lu tx=%lu peers=%d\n", p, g_locked, (unsigned long)(gp_age_ms(now, g_last_hub_hello_ms) / 1000), (unsigned long)g_rx, (unsigned long)g_tx, alive_peers(now)); }
   }
   if (now - g_last_hello_ms >= 1000) { g_last_hello_ms = now; send_hello(now); }
-  if (now - g_last_elect_ms >= 1000) { g_last_elect_ms = now; elect(now); }
+  if (now - g_last_elect_ms >= 1000) { g_last_elect_ms = now; elect(now); mark_foreign(now); }
   if (g_feat_ready && !g_hub_is_me && g_hub_idx >= 0 && now - g_last_feat_ms >= 500) {
     g_last_feat_ms = now;
     auto& h = g_peers[g_hub_idx];
@@ -292,6 +305,7 @@ const uint8_t* hubMac() { return g_hub_is_me ? g_my_mac : (g_hub_idx >= 0 ? g_pe
 const uint8_t* hubIp() { static uint8_t ip[4]; if (g_hub_is_me) { IPAddress a = WiFi.localIP(); for (int i = 0; i < 4; i++) ip[i] = a[i]; return ip; } return g_hub_idx >= 0 ? g_peers[g_hub_idx].ip : nullptr; }
 uint8_t hubNode() { return g_hub_is_me ? g_node_id : (g_hub_idx >= 0 ? g_peers[g_hub_idx].node_id : 0); }
 int peerCount() { return alive_peers(millis()); }
+int foreignCount() { int n = 0; for (auto& p : g_peers) if (p.used && p.foreign) n++; return n; }
 const Peer* peer(int i) { return (i >= 0 && i < MAX_PEERS) ? &g_peers[i] : nullptr; }
 int maxPeers() { return MAX_PEERS; }
 

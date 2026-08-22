@@ -153,7 +153,7 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
 
   for (int i = 0; i < net::maxPeers(); i++) {
     const net::Peer* p = net::peer(i);
-    if (!p || !p->used) continue;
+    if (!p || !p->used || p->foreign) continue;      // somebody else's board claiming one of our ids
     bool alive = gp_age_ms(now, p->last_ms) < 6000;
     if (p->node_id) {
       if (!alive && !g_node_off[p->node_id] && p->last_ms) { g_node_off[p->node_id] = true; push_event(EV_NODE_OFF, 1, p->node_id, now); }

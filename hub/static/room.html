@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강의실 상태</title>
+<style>
+  :root{--bg:#0d1117;--fg:#e6edf3;--dim:#8b949e;--line:#30363d;--ok:#3fb950;--warn:#d29922;--alert:#f85149;--idle:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;
+       background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif}
+  #dot{width:14vmin;height:14vmin;border-radius:50%;background:var(--idle);transition:background .4s;
+       box-shadow:0 0 6vmin -1vmin currentColor}
+  #big{font-size:12vmin;font-weight:700;letter-spacing:-.02em;line-height:1;text-align:center}
+  #sub{font-size:4vmin;color:var(--dim);text-align:center}
+  #meta{display:flex;gap:6vmin;flex-wrap:wrap;justify-content:center;font-size:2.6vmin;color:var(--dim);
+        border-top:1px solid var(--line);padding-top:2.5vh;margin-top:1vh}
+  #meta b{display:block;color:var(--fg);font-size:4vmin;font-weight:600;font-variant-numeric:tabular-nums}
+  #meta div{text-align:center;min-width:22vmin}
+  .stale{opacity:.35}
+</style>
+<div id="dot"></div>
+<div id="big">연결 중…</div>
+<div id="sub"></div>
+<div id="meta">
+  <div>사람 수<b id="people">–</b></div>
+  <div>레이더 감지<b id="dist">–</b></div>
+  <div>움직임<b id="motion">–</b></div>
+  <div>노드<b id="nodes">–</b></div>
+</div>
+<script>
+const S={absent:['비어 있음','','--idle'],present_still:['사람 있음','가만히 있는 중','--ok'],
+         moving:['움직이는 중','','--ok'],fall_suspect:['낙상 의심','확인이 필요합니다','--alert']};
+const A={empty:'',stand:'서 있음',sit:'앉아 있음',lie:'누워 있음',walk:'걷는 중',fall:'넘어짐'};
+const $=i=>document.getElementById(i);
+async function tick(){
+  try{
+    const [s,n]=await Promise.all([fetch('/api/state').then(r=>r.json()),fetch('/api/nodes').then(r=>r.json())]);
+    document.body.classList.remove('stale');
+    const [txt,note,col]=S[s.state]||[s.state,'','--warn'];
+    $('big').textContent=txt;
+    const act=A[s.activity]||'';
+    $('sub').textContent=(s.state==='absent')?'':(act?act+(s.confidence?` (${Math.round(s.confidence*100)}%)`:''):note);
+    $('dot').style.background=`var(${col})`;
+    $('people').textContent=(s.state==='absent')?'0':(s.people??1);
+    // radar_state: 0 아무도 없음 / 1 이동 / 2 정지 / 3 둘 다  (모듈 유무가 아니라 감지 결과)
+    $('dist').textContent = s.n_radars===0 ? '모듈 없음'
+      : (s.radar_state ? `${['','이동','정지','이동+정지'][s.radar_state]} ${(s.radar_distance_cm/100).toFixed(1)}m` : '사람 없음');
+    $('motion').textContent=s.motion_index.toFixed(2);
+    const on=Object.values(n.nodes||{}).filter(x=>x.online).length;
+    $('nodes').textContent=`${on} / ${Object.keys(n.nodes||{}).length}`;
+  }catch(e){ document.body.classList.add('stale'); $('big').textContent='연결 끊김'; $('sub').textContent='랩 스테이션을 확인하세요'; }
+}
+tick(); setInterval(tick,700);
+</script>

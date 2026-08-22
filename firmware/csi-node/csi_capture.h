@@ -15,6 +15,7 @@ namespace csi {
   // Source filtering.  CSI is generated for every frame the radio decodes;
   // only frames from known transmitters are useful, so keep an allow-list.
   void     allowMac(const uint8_t mac[6], uint8_t node_id, bool is_ap);
+  void     denyMac(const uint8_t mac[6]);              // revoke (a board that turned out to be foreign)
   void     setAcceptAll(bool on);
   bool     acceptAll();
   void     setPromiscuous(bool on);

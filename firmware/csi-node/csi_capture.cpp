@@ -159,6 +159,7 @@ void allowMac(const uint8_t mac[6], uint8_t node_id, bool is_ap) {
   for (auto& e : g_allow) if (e.used && mac_eq(e.mac, mac)) { e.node_id = node_id; e.is_ap = is_ap; return; }
   for (auto& e : g_allow) if (!e.used) { memcpy(e.mac, mac, 6); e.node_id = node_id; e.is_ap = is_ap; e.used = true; return; }
 }
+void denyMac(const uint8_t mac[6]) { for (auto& e : g_allow) if (e.used && mac_eq(e.mac, mac)) e.used = false; }
 void setAcceptAll(bool on) { g_accept_all = on; }
 void setRelay(relay_t r) { g_relay = r; }
 bool canStream() { return g_relay != nullptr || g_hub_set; }

@@ -15,6 +15,9 @@
 namespace net {
   struct Peer {
     bool     used;
+    // v0.6: a board that announces an id already taken (my own, or the hub's, with a
+    // different MAC) belongs to somebody else's network -- ignore it everywhere.
+    bool     foreign;
     uint8_t  mac[6];
     uint8_t  node_id, role, priority, peers, channel, flags, fw;
     uint8_t  ip[4];
@@ -58,6 +61,7 @@ namespace net {
   uint8_t  role();                                // ROLE_SENSOR / ROLE_HUB
   bool     hubKnown(); const uint8_t* hubMac(); const uint8_t* hubIp(); uint8_t hubNode();
   int      peerCount(); const Peer* peer(int i); int maxPeers();
+  int      foreignCount();                        // peers rejected as somebody else's node
 
   // hub -> nodes
   bool     sendCmd(const gp_cmd_t& c, const uint8_t* mac /* nullptr = broadcast */);

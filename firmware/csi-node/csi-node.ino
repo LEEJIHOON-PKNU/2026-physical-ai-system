@@ -145,6 +145,13 @@ bool connectWiFi() {
 // ---------------------------------------------------------------------------
 //  Lab station / recording
 // ---------------------------------------------------------------------------
+// v0.6: the lab address and the streaming flag survive a power cycle, so a node that
+// reboots starts forwarding to the laptop / cloud again on its own.
+void saveLab(const char* addr, bool streaming) {
+  prefs.putString("lab", addr ? addr : "");
+  prefs.putBool("stream", streaming);
+}
+
 bool applyLab(const char* s) {
   if (!s || !*s) return false;
   char buf[40]; strncpy(buf, s, sizeof(buf) - 1); buf[sizeof(buf) - 1] = 0;
@@ -161,6 +168,7 @@ void setRecording(bool on) {
   recording = on && csi::canStream();
   hubweb::setRecording(recording, labAddr);
   Serial.printf("[rec] %s%s\n", recording ? "streaming raw CSI to " : "stopped", recording ? labAddr : "");
+  if (prefs.isKey("stream") || recording) saveLab(labAddr, recording);
 }
 
 // ---------------------------------------------------------------------------
@@ -260,7 +268,7 @@ void fillNodes(JsonDocument& d) {
   for (int i = 0; i < net::maxPeers(); i++) {
     const net::Peer* p = net::peer(i);
     if (!p || !p->used || !p->node_id) continue;
-    bool clash = p->node_id == NODE_ID;
+    bool clash = p->foreign;
     String key = String(p->node_id); if (clash) key += "!";
     JsonObject o = nodes[key].to<JsonObject>();
     o["node_id"] = p->node_id; o["name"] = String("node-") + p->node_id; o["online"] = gp_age_ms(now, p->last_ms) < 6000; o["age_s"] = gp_age_ms(now, p->last_ms) / 1000.0;
@@ -301,6 +309,7 @@ void onHubState(const gp_state_t& s) { mirroredState = s.state; mirroredAlert = 
 void onHubStateX(const gp_statex_t& s) { mirroredX = s; mirroredXMs = millis(); }
 
 void onPeerDiscovered(const uint8_t mac[6], uint8_t node_id) {
+  if (node_id == NODE_ID) { Serial.printf("[peer] foreign board claims node %u -- ignored\n", node_id); return; }
   csi::allowMac(mac, node_id, false);
   Serial.printf("[peer] node %u %02X:%02X:%02X:%02X:%02X:%02X\n", node_id, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 }
@@ -526,6 +535,11 @@ void setup() {
   hubweb::setFillNodesCb(fillNodes);
 
   prefs.begin("csinode", false);
+  { String lab = prefs.getString("lab", "");
+    if (lab.length() && applyLab(lab.c_str()) && prefs.getBool("stream", false)) {
+      setRecording(true);
+      Serial.printf("[rec] restored: streaming to %s\n", labAddr);
+    } }
   armedSaved = prefs.getBool("armed", false); if (armedSaved) fusion::setArmed(true, millis());
   fusion::setSleepMode(prefs.getUChar("sleepmode", 0));
   { char key[8]; for (int i = 1; i < 250 && i < 9; i++) { snprintf(key, sizeof(key), "zone%d", i); String nm = prefs.getString(key, ""); if (nm.length()) fusion::setZoneName(i, nm.c_str()); } }
@@ -588,6 +602,16 @@ void loop() {
   if (now - lastSec >= 1000) {
     lastSec = now;
     if (!SENSOR_ONLY) net::setHubInfo(WiFi.BSSID(), fusion::epochNow());
+    // re-announce the lab address every 10 s while streaming: a sensor that reboots
+    // (or joins later) picks it up without anyone pressing a button
+    static uint32_t lastLabAd = 0;
+    if (recording && role == ROLE_HUB && now - lastLabAd >= 10000) {
+      lastLabAd = now;
+      IPAddress ip = csi::hubIp();
+      hubSend(0, CMD_LAB_ADDR, (uint32_t)ip[0] | ((uint32_t)ip[1] << 8) | ((uint32_t)ip[2] << 16) | ((uint32_t)ip[3] << 24), csi::hubPort());
+      hubSend(0, CMD_RECORD, 1, 0);
+    }
+    for (int i = 0; i < net::maxPeers(); i++) { const net::Peer* p = net::peer(i); if (p && p->used && p->foreign) csi::denyMac(p->mac); }
     if (role == ROLE_HUB) {
       const fusion::State& s = fusion::state();
       gp_state_t st = {}; st.magic[0] = 'G'; st.magic[1] = EN_STATE; st.hub_node = NODE_ID; st.state = s.state;

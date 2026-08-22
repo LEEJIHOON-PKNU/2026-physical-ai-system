@@ -21,6 +21,7 @@ from typing import Optional
 
 import numpy as np
 
+from . import config as C
 from . import protocol as P
 from .config import DATA_DIR
 
@@ -97,6 +98,7 @@ class Store:
         self._rec_stats = None
         self.session_id: Optional[str] = None
         self.session_dir: Optional[Path] = None
+        self.ignored = 0                      # datagrams dropped by GS_IGNORE_MACS
         self.session_meta: dict = {}
         self._rec_vitals = None
         self.on_vital = None                  # callback(t, node_id, Vital) set by the hub
@@ -106,6 +108,9 @@ class Store:
         t = t if t is not None else time.time()
         h = P.parse_header(data)
         if h is None:
+            return None
+        if C.IGNORE_MACS and h.src_mac.lower() in C.IGNORE_MACS:
+            self.ignored += 1                      # foreign board claiming one of our node ids
             return None
         payload = data[P.HEADER.size:P.HEADER.size + h.payload_len]
         with self.lock:
