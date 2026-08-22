@@ -254,23 +254,18 @@ void fillRadar(JsonObject o, const gp_radar_t& r) {
 
 void fillNodes(JsonDocument& d) {
   JsonObject nodes = d["nodes"].to<JsonObject>();
-  { JsonObject me = nodes[String(NODE_ID)].to<JsonObject>();
-    me["node_id"] = NODE_ID; me["name"] = DEVICE_NAME; me["online"] = true; me["age_s"] = 0; me["role"] = net::role() == ROLE_HUB ? "hub" : "sensor";
-    me["ip"] = SENSOR_ONLY ? String("espnow") : WiFi.localIP().toString(); me["addr"] = me["ip"];
-    if (radarOk && radarNow.frame_count) fillRadar(me["radar"].to<JsonObject>(), radarNow); else me["radar"] = nullptr;
-    if (radarOk) me["radar_age_s"] = (millis() - radar::lastFrameMs()) / 1000.0; else me["radar_age_s"] = nullptr;
-    JsonObject st = me["stats"].to<JsonObject>();
-    st["uptime_s"] = (millis() - bootMs) / 1000; st["csi_rx_total"] = csi::rxTotal(); st["csi_dropped"] = csi::dropped(); st["udp_sent"] = csi::udpSent();
-    st["probe_tx"] = net::probeTx(); st["probe_hz"] = net::probeHz(); st["wifi_rssi"] = WiFi.RSSI(); st["phy_mode"] = net::phyMode();
-    { uint16_t b = batteryMv(); st["bat_mv"] = b; st["bat_ok"] = b != 0; }
-    st["free_heap_kb"] = ESP.getFreeHeap() / 1024; st["radar_frames"] = radar::frames(); st["raw_relayed"] = net::rawSent(); st["raw_dropped"] = net::rawDropped(); }
   uint32_t now = millis();
+  // neighbours first; my own entry is written last so a stray board announcing MY node id
+  // (e.g. an old firmware still set to 1) cannot hide the hub.  Such a clash is listed as "<id>!".
   for (int i = 0; i < net::maxPeers(); i++) {
     const net::Peer* p = net::peer(i);
     if (!p || !p->used || !p->node_id) continue;
-    JsonObject o = nodes[String(p->node_id)].to<JsonObject>();
+    bool clash = p->node_id == NODE_ID;
+    String key = String(p->node_id); if (clash) key += "!";
+    JsonObject o = nodes[key].to<JsonObject>();
     o["node_id"] = p->node_id; o["name"] = String("node-") + p->node_id; o["online"] = gp_age_ms(now, p->last_ms) < 6000; o["age_s"] = gp_age_ms(now, p->last_ms) / 1000.0;
     o["role"] = p->role == ROLE_HUB ? "hub" : "sensor";
+    if (clash) { char m[20]; snprintf(m, sizeof(m), "%02X:%02X:%02X:%02X:%02X:%02X", p->mac[0], p->mac[1], p->mac[2], p->mac[3], p->mac[4], p->mac[5]); o["id_clash"] = true; o["mac"] = m; }
     char ip[20]; if (p->flags & 0x08) strcpy(ip, "espnow"); else snprintf(ip, sizeof(ip), "%u.%u.%u.%u", p->ip[0], p->ip[1], p->ip[2], p->ip[3]); o["ip"] = ip; o["addr"] = ip;
     if (p->feat_valid && gp_age_ms(now, p->feat_ms) < 5000) {
       JsonObject r = o["radar"].to<JsonObject>();
@@ -288,6 +283,17 @@ void fillNodes(JsonDocument& d) {
     st["uptime_s"] = p->uptime_s; st["bat_mv"] = p->bat_mv; st["bat_ok"] = p->bat_mv != 0; st["wifi_rssi"] = 0; st["probe_hz"] = 0; st["phy_mode"] = 0; st["csi_rx_total"] = 0; st["csi_dropped"] = 0; st["free_heap_kb"] = 0; st["radar_frames"] = 0; st["udp_sent"] = 0;
     st["peers"] = p->peers; st["priority"] = p->priority;
   }
+  { JsonObject me = nodes[String(NODE_ID)].to<JsonObject>();
+    me["node_id"] = NODE_ID; me["name"] = DEVICE_NAME; me["online"] = true; me["age_s"] = 0; me["role"] = net::role() == ROLE_HUB ? "hub" : "sensor";
+    me["ip"] = SENSOR_ONLY ? String("espnow") : WiFi.localIP().toString(); me["addr"] = me["ip"];
+    me["mac"] = WiFi.macAddress();
+    if (radarOk && radarNow.frame_count) fillRadar(me["radar"].to<JsonObject>(), radarNow); else me["radar"] = nullptr;
+    if (radarOk) me["radar_age_s"] = (millis() - radar::lastFrameMs()) / 1000.0; else me["radar_age_s"] = nullptr;
+    JsonObject st = me["stats"].to<JsonObject>();
+    st["uptime_s"] = (millis() - bootMs) / 1000; st["csi_rx_total"] = csi::rxTotal(); st["csi_dropped"] = csi::dropped(); st["udp_sent"] = csi::udpSent();
+    st["probe_tx"] = net::probeTx(); st["probe_hz"] = net::probeHz(); st["wifi_rssi"] = WiFi.RSSI(); st["phy_mode"] = net::phyMode();
+    { uint16_t b = batteryMv(); st["bat_mv"] = b; st["bat_ok"] = b != 0; }
+    st["free_heap_kb"] = ESP.getFreeHeap() / 1024; st["radar_frames"] = radar::frames(); st["raw_relayed"] = net::rawSent(); st["raw_dropped"] = net::rawDropped(); }
 }
 
 // sensors mirror the hub's state for the LED
