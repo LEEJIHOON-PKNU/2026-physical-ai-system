@@ -1,19 +1,21 @@
 # 인클로저 출력 가이드 — Bambu Lab A1 mini · PETG
 
-## 0. 바로 출력하려면 — 한 판에 전부, 버튼만 누르면 됨 (v2.5)
+## 0. 바로 출력하려면 — 프로젝트 하나, 플레이트 2장 (v2.5, 2026-08-22 수정판)
 
-`enclosure/print/CSI-NODE-PWR_v25_A1mini_PETG_all.3mf` 를 Bambu Studio에서 열면 **트레이·커버·스탠드·쿠폰이 한 플레이트**에
-검정 **Bambu PETG Basic** 설정으로 올라와 있다(서포트·배치·객체별 설정 포함, 경고 0건). 「플레이트 슬라이스」→「플레이트 출력하기」.
-microSD로 출력하려면 G-code가 든 `CSI-NODE-PWR_v25_A1mini_PETG_all_SLICED.3mf` 를 복사한다.
+`enclosure/print/CSI-NODE-PWR_v25_2plates.3mf` 를 Bambu Studio에서 열면 **플레이트 1(트레이+쿠폰)**, **플레이트 2(커버+스탠드)** 가
+검정 **Bambu PETG Basic** 설정으로 올라와 있다(서포트·배치·객체별 설정 포함, 경고 0건). 왼쪽 위 플레이트 탭에서 1 → 2 순서로
+「플레이트 슬라이스」→「플레이트 출력하기」. microSD로 출력하려면 G-code가 든 `CSI-NODE-PWR_v25_2plates_SLICED.3mf` 를 복사한다.
 
 | 항목 | 값 |
 |---|---|
-| 예상 시간 / 필라멘트 (Bambu Studio 기준) | **7 h 03 m / 147.7 g** (모델 127 g + 서포트 20 g) |
+| 예상 시간 / 필라멘트 | 플레이트 1 **1 h 56 m / 44.8 g**, 플레이트 2 **4 h 15 m / 105.5 g**(모델 + 서포트) |
 | 필라멘트 · 베드 | Bambu PETG Basic 검정 · Textured PEI 70 °C · 노즐 245 °C |
-| 서포트 | 트리(자동), 빌드 플레이트 위에만 — **커버 안쪽과 쿠폰 지붕에만** 생김. 트레이·스탠드는 객체별로 OFF, 커버 스냅 창은 블로커 페인팅 |
-| 프로세스 프리셋 | `0.20mm PETG GroundingSense v25 @BBL A1M` (`print/petg_overrides.json`; 앱에 없으면 파일 › 가져오기 › 설정 가져오기) |
+| 서포트 | 일반(자동) **격자**, 빌드 플레이트 위에만 — **커버 안쪽에만** 생김. 트레이·스탠드·쿠폰은 객체별로 OFF(쿠폰은 뒤집어 출력), 커버 스냅 창은 블로커 페인팅 |
+| 프리셋 | 프로세스 `0.20mm PETG GroundingSense v25d @BBL A1M`, 필라멘트 `PETG Basic Black GS v25d @BBL A1M` (앱에 설치됨, 프로젝트가 자동 선택) |
 
-그림: `docs/figures/bambu_v25_plate.png` (최종 화면). 자세한 설명·다시 만들기: `enclosure/print/README.md`.
+**8/22에 고친 것**: 플레이트 2의 부품이 오른쪽으로 34 mm 밀려 스탠드가 베드 끝(X 179 mm)에 붙어 있었고(플레이트 병합 스크립트의 간격 오류),
+microSD용 파일에는 A1 mini 시작 G-code(베드 레벨링·퍼지)가 빠져 있었다. 둘 다 고치고 자동 검사를 넣었다 — 그림과 자세한 설명은 `enclosure/print/README.md`,
+첫 층 배치 그림은 `docs/figures/print_plate2_fix.png`, `docs/figures/print_layout_plate1.png`/`plate2.png`.
 
 ## 0-b. 만드는 순서 (Fusion → STL → Bambu Studio)
 
@@ -28,18 +30,18 @@ microSD로 출력하려면 G-code가 든 `CSI-NODE-PWR_v25_A1mini_PETG_all_SLICE
    터미널에서 미리 확인: `python3 enclosure_spec.py` → `clearance check: PASS`.
 3. Bambu Studio에서 STL 열기 → 아래 설정 → 슬라이스 → 출력.
 
-## 1. 출력 방향 (서포트는 커버·쿠폰만, 자동)
+## 1. 출력 방향 (서포트는 커버 안쪽만, 자동)
 
 | 부품 | 놓는 방향 | 이유 |
 |---|---|---|
 | Tray | 바닥면이 베드 | 스냅 암이 수직으로 서야 강하다 |
-| Cover | **열린 테두리가 베드** (모델 기본 자세) | v2.5 스커트가 바깥 면과 같은 면이라 바닥부터 그대로 올라간다. 지붕(38 mm)과 레이더 포켓 리브는 **안쪽 트리 서포트**가 받친다. 레이더 창(1.0 mm)은 지붕 윗면의 얕은 홈 |
-| Coupon | 열린 쪽이 베드 | 지붕 밑 트리 서포트(버리는 부품) |
+| Cover | **열린 테두리가 베드** (모델 기본 자세) | v2.5 스커트가 바깥 면과 같은 면이라 바닥부터 그대로 올라간다. 지붕(38 mm)과 레이더 포켓 리브는 **안쪽 격자 서포트**가 받친다(트리는 PETG에서 노즐에 맞아 실패). 레이더 창(1.0 mm)은 지붕 윗면의 얕은 홈 |
+| Coupon | **지붕이 베드**(뒤집음) | 서포트 없이 찍힌다(버리는 부품이라 윗면 거칠어도 됨) |
 | Stand | 바닥이 베드 | 포켓은 위로 열림 |
 
 A1 mini 베드 180 × 180 mm. Cover는 길이 167 mm라 **대각선 말고 그냥 가로로** 놓으면 들어간다.
 
-## 2. PETG 설정 (Bambu Studio "Bambu PETG Basic" 순정 + 프로세스 수정)
+## 2. PETG 설정 (Bambu Studio "Bambu PETG Basic" 순정 + 프로세스 수정 — 실제 적용값은 `enclosure/print/README.md`)
 
 | 항목 | 값 | 메모 |
 |---|---|---|

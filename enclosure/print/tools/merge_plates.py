@@ -7,12 +7,29 @@ support-blocker painting and transforms are preserved verbatim; only ids, mesh p
 UUIDs are renumbered so nothing collides, and the plate origin is shifted by the printer's
 plate stride so Bambu Studio shows 플레이트 1, 2, ... each sliced and printed separately.
 """
+import json
 import re
 import sys
 import uuid
 import zipfile
 
-STRIDE_X = 250.0        # A1 mini: bed 180 mm + gap; plate N origin = N * STRIDE_X
+# Bambu Studio lays plates out at bed_width * (1 + 1/5) (PartPlate.hpp LOGICAL_PART_PLATE_GAP):
+# A1 mini 180 mm -> 216 mm.  The first version of this script assumed 250 mm, which shifted every
+# plate-2 object 34 mm to the right: the desk stand ended up at X 129..179.4 on a 180 mm bed
+# (confirmed by the GUI's Metadata/plate_2.json bbox and the sliced G-code reaching X 179.2).
+PLATE_GAP = 1.0 / 5.0
+
+
+def plate_stride(z):
+    """Plate N origin = N * stride; stride comes from the project's printable_area."""
+    width = 180.0
+    for f in z.namelist():
+        if f.endswith("project_settings.config"):
+            area = json.loads(z.read(f).decode()).get("printable_area") or []
+            xs = [float(p.split("x")[0]) for p in area]
+            if xs:
+                width = max(xs) - min(xs)
+    return width * (1.0 + PLATE_GAP)
 
 def newuuid():
     return str(uuid.uuid4())
@@ -21,9 +38,12 @@ out, inputs = sys.argv[1], sys.argv[2:]
 mesh_files, res_objs, build_items, ms_objects, plates, extra = {}, [], [], [], [], {}
 ct = rels = None
 oid = 0
+STRIDE_X = None
 
 for pi, path in enumerate(inputs):
     z = zipfile.ZipFile(path)
+    if pi == 0:
+        STRIDE_X = plate_stride(z)
     model = z.read("3D/3dmodel.model").decode()
     ms = z.read("Metadata/model_settings.config").decode()
     if ct is None:
