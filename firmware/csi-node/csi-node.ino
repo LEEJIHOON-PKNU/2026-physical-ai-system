@@ -38,6 +38,7 @@
 #include "fusion.h"
 #include "hub_web.h"
 #include "hub_setup.h"
+#include "hub_prov.h"
 #include "ld2410c.h"
 #include "notify.h"
 #include "edge_model.h"
@@ -433,7 +434,7 @@ void wifiStart() {
   if (setupap::load(s, sizeof(s), p, sizeof(p))) { strcpy(wifiSsid, s); strcpy(wifiPass, p); Serial.printf("[wifi] using the Wi-Fi saved from the setup page: '%s'\n", wifiSsid); }
   WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setHostname(DEVICE_NAME); WiFi.setAutoReconnect(false);
   wifiDownSince = millis();
-  if (!wifiSsid[0]) { Serial.println("[wifi] no credentials -> setup portal"); wifiPin(); setupap::start(); return; }
+  if (!wifiSsid[0]) { Serial.println("[wifi] no credentials -> phone setup (Bluetooth app + setup Wi-Fi)"); wifiPin(); setupap::start(); prov::start(); return; }
   wifiAttempt(millis());
   Serial.printf("[wifi] connecting to '%s'", wifiSsid);
   uint32_t t0 = millis();                              // short wait so the boot log shows the IP; never fatal
@@ -446,7 +447,7 @@ void onWifiUp() {
   wifiUp = true;
   Serial.printf("[wifi] ip=%s ch=%d rssi=%d mac=%s\n", WiFi.localIP().toString().c_str(), WiFi.channel(), WiFi.RSSI(), WiFi.macAddress().c_str());
   configTzTime("KST-9", "pool.ntp.org", "time.google.com");
-  setupap::stop();
+  setupap::stop(); prov::stop();
   hubweb::stop(); hubweb::start(NODE_ID, FW_VERSION);  // fresh mDNS on the (possibly new) IP
   hubweb::setWifiInfo(true, wifiSsid);
   beaconUdp.stop(); beaconUdp.begin(LAB_BEACON_PORT);
@@ -464,6 +465,7 @@ void wifiTick(uint32_t now) {
   if (!up && wifiUp) { wifiUp = false; wifiDownSince = now; wifiLastTry = now; wifiAttempting = false; hubweb::setWifiInfo(false, wifiSsid); wifiPin(); Serial.println("[wifi] lost -- sensing continues, reconnecting in the background"); }
   if (up) return;
   char s[33], p[65];
+  if (prov::takeCredentials(s, sizeof(s), p, sizeof(p))) { setupap::save(s, p); strcpy(wifiSsid, s); strcpy(wifiPass, p); wifiAttempt(now); Serial.printf("[wifi] trying '%s' from the phone app\n", wifiSsid); return; }
   if (setupap::takePending(s, sizeof(s), p, sizeof(p))) {
     strcpy(wifiSsid, s); strcpy(wifiPass, p); wifiAttempt(now);
     Serial.printf("[wifi] trying '%s' from the setup page\n", wifiSsid); return;
@@ -471,7 +473,7 @@ void wifiTick(uint32_t now) {
   if (wifiAttempting) {
     if (now - wifiAttemptMs > 12000) { wifiAttempting = false; wifiPin(); Serial.printf("[wifi] '%s' not reachable (%d); next try in %u s\n", wifiSsid, (int)WiFi.status(), WIFI_RETRY_MS / 1000); }
   } else if (wifiSsid[0] && now - wifiLastTry >= WIFI_RETRY_MS) wifiAttempt(now);
-  if (!setupap::running() && now - wifiDownSince >= 60000) { setupap::setStatus(wifiSsid[0] ? "저장된 Wi-Fi에 연결되지 않아요. 이름/비밀번호를 다시 넣어 주세요." : ""); setupap::start(); }
+  if (!setupap::running() && now - wifiDownSince >= 60000) { setupap::setStatus(wifiSsid[0] ? "저장된 Wi-Fi에 연결되지 않아요. 이름/비밀번호를 다시 넣어 주세요." : ""); setupap::start(); prov::start(); }
 }
 
 // the server (laptop now, cloud gateway later) announces itself: "GSLAB" + port, every 2 s

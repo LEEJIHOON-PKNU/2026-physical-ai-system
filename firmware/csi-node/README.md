@@ -1,7 +1,7 @@
 # csi-node 펌웨어 v0.7 (XIAO ESP32-C6) — 허브 1대 + 센서 3대
 
 > **v0.7 (2026-08-23) — 프로그램은 두 가지, 설정은 0.** 소스는 이 폴더 하나지만 `firmware/build.sh`가 **`hub.bin`**(1대)과 **`sensor.bin`**(나머지 전부, 바이트 단위로 같은 파일)을 만든다.
-> 센서는 Wi-Fi 비밀번호도, 번호도 넣지 않는다 — 켜면 허브 채널을 찾고, **허브가 번호(2·3·4…)를 배정**해 양쪽 NVS에 저장한다. 허브는 서버(노트북 `hub/start_lab.sh`)가 2초마다 보내는 **비콘**으로 주소를 알아내 바로 전송을 시작하고, 1초마다 **요약 패킷(142 B, 모든 노드의 값)**을 보낸다. **빈 방 기준선은 자동**(모든 레이더가 30초 동안 "아무도 없음" → 그동안의 CSI가 기준선, NVS 저장). 공유기가 없거나 틀리면 허브가 **`GroundingSense-Setup`** Wi-Fi를 띄워 폰에서 공유기 정보를 넣게 한다(캡티브 포털). 공유기가 끊겨도 감지는 계속된다(허브는 채널 1에 고정, 30초마다 짧게 재시도).
+> 센서는 Wi-Fi 비밀번호도, 번호도 넣지 않는다 — 켜면 허브 채널을 찾고, **허브가 번호(2·3·4…)를 배정**해 양쪽 NVS에 저장한다. 허브는 서버(노트북 `hub/start_lab.sh`)가 2초마다 보내는 **비콘**으로 주소를 알아내 바로 전송을 시작하고, 1초마다 **요약 패킷(142 B, 모든 노드의 값)**을 보낸다. **빈 방 기준선은 자동**(모든 레이더가 30초 동안 "아무도 없음" → 그동안의 CSI가 기준선, NVS 저장). 공유기가 없거나 틀리면 허브가 **블루투스 프로비저닝**(`PROV_GroundingSense`, Espressif 프로토콜 → 폰 앱 "ESP BLE Provisioning" 또는 ESPProvision SDK를 넣은 우리 앱, `hub_prov.cpp`)과 **`GroundingSense-Setup`** Wi-Fi 설정 화면(캡티브 포털, `hub_setup.cpp`)을 함께 연다 — 폰에서 Wi-Fi 목록 고르고 비밀번호만 넣으면 된다. 공유기가 끊겨도 감지는 계속된다(허브는 채널 1에 고정, 30초마다 짧게 재시도).
 >
 > v0.6 (2026-08-22): 허브만 공유기, 센서는 ESP-NOW 전용·채널 탐색·녹화 중계. v0.5 (2026-08-21): 호흡수·보행 케이던스(`dsp.h`), 온디바이스 활동 분류기(`edge_model.h`), 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 푸시 알림(`notify.cpp`), HA MQTT.
 
@@ -15,7 +15,7 @@ firmware/build.sh sensor --upload /dev/cu.usbmodemXXXX
 firmware/build.sh hub    --upload /dev/cu.usbmodemYYYY    # 허브는 csi-node/secrets.h 의 Wi-Fi 를 씀 (없으면 example 복사)
 ```
 - 역할은 컴파일 플래그 `-DGS_ROLE=1|2`(`config.h`)로 정해진다. `compiler.cpp.extra_flags`로 넘기므로 ESP32 코어의 USB-CDC 플래그는 그대로다. 빌드 폴더는 `build-hub/`, `build-sensor/`.
-- 코어 `esp32:esp32` 3.3.x. 라이브러리: PubSubClient, ArduinoJson 7. `partitions.csv`(앱 1.9 MB × 2, OTA 유지)가 자동 적용되고 **바이너리는 1,966,080 B 미만**이어야 한다 (v0.7: hub 1,367,376 B · sensor 1,055,536 B).
+- 코어 `esp32:esp32` 3.3.x. 라이브러리: PubSubClient, ArduinoJson 7. `partitions.csv`(앱 1.9 MB × 2, OTA 유지)가 자동 적용되고 **바이너리는 1,966,080 B 미만**이어야 한다 (v0.7: hub 1,828,432 B — BLE 포함 · sensor 1,062,672 B).
 - 팀원용 한 줄: `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role hub|sensor --port …` (허브는 `--ssid/--pass`, 센서는 아무것도 없음).
 - 시리얼 로그는 `arduino-cli monitor` 대신 pyserial로 DTR/RTS 리셋 후 읽는다(XIAO C6 USB-CDC). 업로드가 안 되면 BOOT 버튼 누른 채 USB 연결.
 - 호스트 DSP 테스트: `c++ -std=c++17 -O2 -I. hosttest/dsp_test.cpp -o /tmp/dsp_test && /tmp/dsp_test`.

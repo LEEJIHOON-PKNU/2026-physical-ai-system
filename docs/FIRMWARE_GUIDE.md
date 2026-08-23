@@ -18,7 +18,21 @@
 
 왜 이렇게 하나: 사서 쓰는 사람은 Wi-Fi 비밀번호를 보드마다 넣거나 번호를 정하거나 캘리브레이션 버튼을 누를 줄 모른다. 그래서 **센서는 설정 0**, 번호·서버 주소·기준선은 **허브가 알아서** 한다.
 
-## 2. 가장 쉬운 길: 보드 다 꽂고 명령 한 줄
+## 2. 사용자가 하는 일은 이것뿐: 전원 꽂기 → 폰 앱에서 Wi-Fi 고르기
+
+집마다 Wi-Fi가 다르니 **Wi-Fi는 폰 앱으로** 넣는다. 주소 입력 없음, 설정 메뉴 없음.
+
+| 순서 | 사용자가 하는 일 | 장치가 하는 일 |
+|---|---|---|
+| ① | 허브·센서 전원 꽂기 (USB) | 센서는 허브를 찾아 번호를 받음. 허브는 Wi-Fi가 없으면 1분 안에 **블루투스로 "나 설정해 줘"** 광고 |
+| ② | 폰에 무료 앱 **"ESP BLE Provisioning"**(App Store/Play, Espressif) 열기 → **QR 찍기**(아래 스티커) 또는 목록에서 `PROV_GroundingSense` 선택 | 허브가 주변 Wi-Fi 목록을 폰에 보냄 |
+| ③ | 목록에서 집 Wi-Fi 고르고 **비밀번호만** 입력 | 허브가 집 Wi-Fi에 붙고, 노트북/서버를 스스로 찾아 전송 시작. 앱에 "성공" 표시 |
+
+![QR 스티커](figures/prov_qr.png)
+
+QR 내용: `{"ver":"v1","name":"PROV_GroundingSense","pop":"grounding","transport":"ble"}` — 케이스에 붙여 두면 앱이 찍고 바로 진행한다(인증 코드 `grounding`은 QR에 들어 있어 손으로 칠 일 없음). 같은 프로토콜(Espressif 프로비저닝, BLE)을 쓰는 SDK(`ESPProvision` iOS/Android)가 있어 **우리 앱(app/ios)에 같은 화면을 넣을 수 있다** — 팀 앱이 나오기 전까지는 위 공식 앱으로 동일하게 된다. 보조 수단: 폰 Wi-Fi 목록의 `GroundingSense-Setup`에 붙으면 뜨는 설정 화면.
+
+## 2-0. 팀 내부용: 보드 다 꽂고 명령 한 줄
 
 ```bash
 hub/.venv/bin/python firmware/setup_all.py          # 보드 찾기 → 역할 정하기 → 4대 굽기 → Wi-Fi 묻기(USB로 허브에 넣음) → 번호 확인 → 서버 켜기 → 화면 열기
