@@ -243,7 +243,7 @@ void handleCommandJson(JsonDocument& doc) {
   if (doc["arm"].is<bool>())            fusion::setArmed(doc["arm"], millis());
   if (doc["sleep_mode"].is<const char*>()) { const char* v = doc["sleep_mode"]; fusion::setSleepMode(!strcmp(v, "on") ? fusion::SLEEP_ON : (!strcmp(v, "off") ? fusion::SLEEP_OFF : fusion::SLEEP_AUTO)); }
   if (doc["zone_name"].is<const char*>()) fusion::setZoneName(NODE_ID, doc["zone_name"]);
-  if (doc["wifi"].is<JsonObject>())     { setupap::save(doc["wifi"]["ssid"] | "", doc["wifi"]["pass"] | ""); }
+  if (doc["wifi"].is<JsonObject>())     { setupap::setPending(doc["wifi"]["ssid"] | "", doc["wifi"]["pass"] | ""); Serial.printf("[wifi] new credentials for '%s' received\n", doc["wifi"]["ssid"] | ""); }
   if (doc["reboot"].is<bool>() && doc["reboot"]) { delay(100); ESP.restart(); }
 }
 
@@ -798,8 +798,36 @@ void setup() {
 #endif
 }
 
+// USB serial: one JSON object per line.  The laptop setup app uses this to hand the hub
+// its Wi-Fi ({"wifi":{"ssid":"..","pass":".."}}) and to ask {"status":true}; no phone needed.
+void serialTick() {
+  static char line[200]; static size_t n = 0;
+  while (Serial.available()) {
+    char c = (char)Serial.read();
+    if (c == '\n' || c == '\r') {
+      if (n) { line[n] = 0; n = 0;
+        if (line[0] == '{') {
+          JsonDocument doc;
+          if (deserializeJson(doc, line) == DeserializationError::Ok) {
+            if (doc["status"].is<bool>()) {
+              Serial.printf("[status] role=%s id=%u radar=%d wifi=%d ip=%s peers=%d lab=%s streaming=%d fw=%s\n", GS_HUB ? "hub" : "sensor", NODE_ID, radarOk,
+                            WiFi.status() == WL_CONNECTED, WiFi.localIP().toString().c_str(), net::peerCount(), labAddr, recording, FW_VERSION);
+            }
+#if GS_HUB
+            handleCommandJson(doc);
+#else
+            if (doc["reboot"].is<bool>() && doc["reboot"]) { delay(100); ESP.restart(); }
+#endif
+          }
+        }
+      }
+    } else if (n < sizeof(line) - 1) line[n++] = c;
+  }
+}
+
 void loop() {
   uint32_t now = millis();
+  serialTick();
 #if GS_HUB
   wifiTick(now);
   setupap::handle();

@@ -83,6 +83,11 @@ bool takePending(char* ssid, size_t ssid_n, char* pass, size_t pass_n) {
   strncpy(ssid, g_pend_ssid, ssid_n - 1); ssid[ssid_n - 1] = 0; strncpy(pass, g_pend_pass, pass_n - 1); pass[pass_n - 1] = 0;
   return true;
 }
+void setPending(const char* ssid, const char* pass) {
+  if (!ssid || !*ssid) return;
+  strncpy(g_pend_ssid, ssid, sizeof(g_pend_ssid) - 1); strncpy(g_pend_pass, pass ? pass : "", sizeof(g_pend_pass) - 1);
+  save(g_pend_ssid, g_pend_pass); g_pending = true;
+}
 void setStatus(const char* text) { strncpy(g_status, text ? text : "", sizeof(g_status) - 1); }
 const char* apIp() { return g_ap_ip; }
 

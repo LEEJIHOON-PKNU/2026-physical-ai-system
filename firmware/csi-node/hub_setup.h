@@ -16,6 +16,7 @@ namespace setupap {
   bool running();
   void handle();                      // call from loop() while running
   bool takePending(char* ssid, size_t ssid_n, char* pass, size_t pass_n);   // credentials just typed in (once)
+  void setPending(const char* ssid, const char* pass);                      // same, from USB serial / API (saved too)
   void setStatus(const char* text);   // shown on the page ("connecting to X ...", "wrong password?")
   const char* apIp();
 }
