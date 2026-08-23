@@ -12,7 +12,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    DEVELOPMENT_TEAM: ""          # set your Apple ID team in Xcode > Signing
+    DEVELOPMENT_TEAM: "552FV7HW2C"   # 지훈 이 (Personal Team) — 팀원은 Xcode Signing에서 자기 팀으로
     CODE_SIGN_STYLE: Automatic
 targets:
   GroundingCare:
