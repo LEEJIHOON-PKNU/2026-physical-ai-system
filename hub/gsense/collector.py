@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import socket
+import struct
 
 from .store import Store
 
@@ -46,3 +47,33 @@ def local_ip(probe_host: str = "8.8.8.8") -> str:
         return "127.0.0.1"
     finally:
         s.close()
+
+
+def _broadcast_targets(ip: str) -> list[str]:
+    """255.255.255.255 plus the /24 directed broadcast of our LAN IP (some stacks drop one of them)."""
+    targets = ["255.255.255.255"]
+    parts = ip.split(".")
+    if len(parts) == 4 and ip != "127.0.0.1":
+        targets.append(".".join(parts[:3] + ["255"]))
+    return targets
+
+
+async def start_beacon(udp_port: int, beacon_port: int, interval_s: float = 2.0, advertise_ip: str = ""):
+    """v0.7: announce this server to the ESP hub -- "GSLAB" + u16 udp_port, broadcast every
+    interval_s.  The hub adopts the sender's IP:port and starts streaming; nobody types an
+    address.  Runs until cancelled."""
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    sock.setblocking(False)
+    payload = b"GSLAB" + struct.pack("<H", udp_port)
+    print(f"[collector] beacon every {interval_s:g}s on udp/{beacon_port} (hub auto-discovers {advertise_ip or local_ip()}:{udp_port})")
+    try:
+        while True:
+            for target in _broadcast_targets(advertise_ip or local_ip()):
+                try:
+                    sock.sendto(payload, (target, beacon_port))
+                except OSError:
+                    pass
+            await asyncio.sleep(interval_s)
+    finally:
+        sock.close()

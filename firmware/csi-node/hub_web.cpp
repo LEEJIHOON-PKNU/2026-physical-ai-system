@@ -1,4 +1,6 @@
 #include "hub_web.h"
+#include "config.h"
+#if GS_HUB
 #include "fusion.h"
 #include "espnow_net.h"
 #include "edge_model.h"
@@ -16,6 +18,8 @@ bool g_running = false, g_recording = false;
 char g_lab[32] = "";
 uint8_t g_node_id = 0; const char* g_fw = "";
 hubweb::record_cb_t g_record_cb = nullptr; hubweb::node_cmd_cb_t g_cmd_cb = nullptr; hubweb::fill_nodes_cb_t g_fill_nodes = nullptr;
+hubweb::fill_ids_cb_t g_fill_ids = nullptr; hubweb::reset_ids_cb_t g_reset_ids = nullptr; hubweb::lab_cb_t g_lab_cb = nullptr;
+bool g_wifi_up = false; char g_ssid[33] = "";
 
 const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GroundingSense</title><style>
@@ -29,24 +33,25 @@ button{background:#0f8b8d;color:#fff;border:0;border-radius:8px;padding:8px 12px
 </style></head><body><div class="w">
 <div id="st" class="c absent"><div class="m">GroundingSense · 허브 <span id="hub"></span></div><div class="s" id="sn">…</div><div class="m" id="sm"></div><div class="m" id="vt"></div></div>
 <div class="c"><h3>노드</h3><div id="nodes"></div></div>
-<div class="c"><h3>동작</h3><button onclick="post('/api/calibrate')">빈 방 캘리브레이션 (10초 비운 뒤)</button><button onclick="rec(1)">녹화 시작 → 랩 스테이션</button><button class="r" onclick="rec(0)">녹화 중지</button><button id="arm" onclick="arm()">경계 모드</button><button onclick="sleepmode()">수면 추적: <span id="slm">auto</span></button><div class="m" id="rec"></div></div>
+<div class="c"><h3>동작</h3><button onclick="post('/api/calibrate')">빈 방 기준선 지금 잡기 (보통 자동)</button><button onclick="rec(1)">서버 주소 직접 입력</button><button class="r" onclick="rec(0)">서버 전송 중지</button><button id="arm" onclick="arm()">경계 모드</button><button onclick="sleepmode()">수면 추적: <span id="slm">auto</span></button><div class="m" id="rec"></div><div class="m" id="cal"></div></div>
 <div class="c"><h3>이벤트</h3><div id="ev"></div></div>
 <div class="m">링크·타임라인·그래프는 Next.js 대시보드(web/)에서. 이 페이지는 허브 보드가 직접 서비스합니다.</div>
 </div><script>
 const L={absent:'부재',present_still:'재실 · 정지',moving:'활동 중',fall_suspect:'낙상 의심'};
 async function j(u,o){const r=await fetch(u,o);return r.json()}
 function post(u,b){return j(u,{method:'POST',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):'{}'})}
-function rec(on){if(on){const lab=prompt('랩 스테이션 주소 (ip:5005)',localStorage.lab||'');if(!lab)return;localStorage.lab=lab;post('/api/record/start',{lab,name:'hub'})}else post('/api/record/stop')}
+function rec(on){if(on){const lab=prompt('서버(노트북) 주소 ip:5005 — 보통은 노트북에서 start_lab.sh 를 켜면 자동으로 잡힙니다',localStorage.lab||'');if(!lab)return;localStorage.lab=lab;post('/api/record/start',{lab,name:'hub'})}else post('/api/record/stop')}
 async function tick(){try{const s=await j('/api/state');const d=document.getElementById('st');d.className='c '+s.state;document.getElementById('sn').textContent=L[s.state]||s.state;
 document.getElementById('sm').textContent=`모션 ${s.motion_index.toFixed(3)} · 재실 ${Math.round(s.presence_score*100)}% · 레이더 ${['없음','이동','정지','이동+정지'][s.radar_state]} ${s.radar_distance_cm||''}${s.radar_distance_cm?'cm':''} · 링크 ${s.n_links} · 노드 ${s.nodes_online}`;
-document.getElementById('hub').textContent=`node-${s.hub.node_id} (${s.hub.ip})`;document.getElementById('rec').textContent=s.recording?'● 녹화 중 → '+s.lab:'';
+document.getElementById('hub').textContent=`node-${s.hub.node_id} (${s.hub.ip})`;document.getElementById('rec').textContent=s.recording?'● 서버로 보내는 중 → '+s.lab:(s.lab?'서버 주소 '+s.lab+' (전송 꺼짐)':'서버 없음 — 노트북에서 start_lab.sh 를 켜면 자동 연결');
+const C={0:'기본값',1:'버튼으로 설정',2:'자동(레이더가 빈 방 확인)'};document.getElementById('cal').textContent=`빈 방 기준선: ${C[s.calibration.source]||''}${s.calibration.baseline>=0?' · 기준 '+s.calibration.baseline.toFixed(4):''} · 빈 방 ${s.calibration.empty_s}초째 · 움직이는 링크 ${s.n_links_moving}/${s.n_links}`;
 const A={empty:'비어 있음',stand:'서 있음',sit:'앉아 있음',lie:'누워 있음',walk:'걷는 중',fall:'낙상'},SL={awake:'깨어 있음',resting:'휴식',asleep:'수면 중',restless:'뒤척임'};
 document.getElementById('vt').textContent=`활동 ${A[s.activity]||s.activity} · 호흡 ${s.vitals.bpm?s.vitals.bpm.toFixed(1)+'회/분':'—'} · 걸음 ${s.cadence_hz?s.cadence_hz.toFixed(1)+'Hz':'—'} · 구역 ${s.zone.name||'—'} · 인원 ${s.people>=2?'2+':s.people} · 수면 ${SL[s.sleep.state]||''}${s.sleep.minutes?' '+s.sleep.minutes+'분':''}${s.armed?' · 경계 중':''}${s.intrusion?' · 침입 의심!':''}`;
 const ab=document.getElementById('arm');ab.textContent=s.armed?'경계 해제':'경계 모드';ab.className=s.armed?'r':'';document.getElementById('slm').textContent=s.sleep.mode;}catch(e){document.getElementById('sn').textContent='허브 연결 끊김'}}
 async function arm(){const s=await j('/api/state');await post('/api/arm',{armed:!s.armed});tick()}
 async function sleepmode(){const s=await j('/api/state');const m={auto:'on',on:'off',off:'auto'}[s.sleep.mode]||'auto';await post('/api/sleep_mode',{mode:m});tick()}
 async function nodes(){try{const n=await j('/api/nodes');const el=document.getElementById('nodes');el.innerHTML='';Object.values(n.nodes).sort((a,b)=>a.node_id-b.node_id).forEach(x=>{const r=x.radar;const bars=r?`<div class="b">${r.gates_m.map((v,i)=>`<i style="height:${Math.min(100,v)}%"></i><i class="s" style="height:${Math.min(100,r.gates_s[i])}%"></i>`).join('')}</div>`:'';
-el.insertAdjacentHTML('beforeend',`<div class="n"><div><b>${x.name}</b> ${x.role==='hub'?'(허브)':''}<br><span class="m">${x.online?'online':'offline'} · ${x.ip||''} · ${x.stats&&x.stats.bat_mv?(x.stats.bat_mv/1000).toFixed(2)+' V':''}</span></div><div style="min-width:140px">${r?`레이더 ${['없음','이동','정지','이동+정지'][r.state]} ${r.det_cm} cm`:'레이더 -'}${bars}</div></div>`)})}catch(e){}}
+el.insertAdjacentHTML('beforeend',`<div class="n"><div><b>${x.name}</b> ${x.role==='hub'?'(허브)':''}${x.id_clash?' ⚠ 남의 보드':''}<br><span class="m">${x.online?'online':'offline'} · ${x.ip||''} · ${x.mac?'…'+x.mac.slice(-5):''} · ${x.stats&&x.stats.bat_mv?(x.stats.bat_mv/1000).toFixed(2)+' V':'USB'}</span></div><div style="min-width:140px">${r?`레이더 ${['없음','이동','정지','이동+정지'][r.state]} ${r.det_cm} cm`:'레이더 -'}${bars}</div></div>`)})}catch(e){}}
 async function ev(){try{const es=await j('/api/events?limit=20');const el=document.getElementById('ev');el.innerHTML=es.length?'':'<div class="m">이벤트 없음</div>';es.forEach(e=>el.insertAdjacentHTML('beforeend',`<div class="e ${e.severity}">${e.iso.slice(11,19)} ${e.message} ${(!e.ack&&e.severity!=='info')?`<button onclick="post('/api/events/${e.id}/ack')">확인</button>`:''}</div>`))}catch(e){}}
 tick();nodes();ev();setInterval(tick,1000);setInterval(nodes,2000);setInterval(ev,5000);
 </script></body></html>)HTML";
@@ -71,7 +76,7 @@ void h_root() { cors(); g_server->send_P(200, "text/html", PAGE); }
 void h_health() {
   JsonDocument d; d["ok"] = true; d["kind"] = "esp-hub"; d["node_id"] = g_node_id; d["ip"] = WiFi.localIP().toString();
   d["fw"] = g_fw; d["uptime_s"] = millis() / 1000; d["epoch"] = fusion::epochNow(); d["heap_kb"] = ESP.getFreeHeap() / 1024;
-  d["advertise"] = WiFi.localIP().toString() + ":80"; send_json(d);
+  d["advertise"] = WiFi.localIP().toString() + ":80"; d["wifi_up"] = g_wifi_up; d["ssid"] = g_ssid; d["role"] = "hub"; send_json(d);
 }
 
 void fill_state(JsonDocument& d) {
@@ -92,6 +97,9 @@ void fill_state(JsonDocument& d) {
   d["sleep"]["state"] = fusion::sleepName(s.sleep_state); d["sleep"]["minutes"] = s.sleep_min; d["sleep"]["tracking"] = s.sleep_tracking; d["sleep"]["night"] = s.night;
   d["sleep"]["mode"] = fusion::sleepMode() == fusion::SLEEP_ON ? "on" : (fusion::sleepMode() == fusion::SLEEP_OFF ? "off" : "auto"); if (s.sleep_start_epoch) d["sleep"]["since"] = s.sleep_start_epoch;
   d["armed"] = s.armed; d["intrusion"] = s.intrusion; d["fw"] = g_fw;
+  d["n_links_moving"] = s.n_links_moving;                                   // v0.7: how many links agree
+  d["calibration"]["source"] = s.cal_source; d["calibration"]["epoch"] = s.cal_epoch; d["calibration"]["baseline"] = serialized(String(fusion::baseline(), 4)); d["calibration"]["empty_s"] = s.empty_s;
+  d["wifi"]["up"] = g_wifi_up; d["wifi"]["ssid"] = g_ssid;
   JsonObject links = d["links"].to<JsonObject>();
   for (int i = 0; i < fusion::linkCount(); i++) { const fusion::LinkView* l = fusion::link(i); char k[16]; snprintf(k, sizeof(k), "%s->n%u", l->is_ap ? "ap" : (String("n") + l->src_node).c_str(), l->rx_node); links[k] = serialized(String(l->motion, 4)); }
 }
@@ -231,6 +239,15 @@ void h_config() {
   d["features"].to<JsonArray>(); for (const char* f : {"presence", "motion", "fall", "activity_edge_model", "respiration", "gait_cadence", "zone", "people", "sleep", "inactivity", "armed_intrusion", "fall_breathing_check", "daily_summary", "push_notify", "ha_discovery"}) d["features"].add(f);
   send_json(d);
 }
+// v0.7: which board got which number (MAC -> id), and a way to forget it
+void h_ids() { JsonDocument d; d["hub"] = g_node_id; if (g_fill_ids) g_fill_ids(d); send_json(d); }
+void h_ids_reset() { if (g_reset_ids) g_reset_ids(); JsonDocument d; d["ok"] = true; d["note"] = "sensors are re-numbered in the order they are heard"; send_json(d); }
+// v0.7: server address only (the beacon sets this automatically; this is the manual fallback)
+void h_lab_set() {
+  JsonDocument in; deserializeJson(in, g_server->arg("plain")); const char* addr = in["addr"] | in["lab"] | "";
+  bool ok = g_lab_cb ? g_lab_cb(addr) : false;
+  JsonDocument d; d["ok"] = ok; d["lab"] = g_lab; send_json(d, ok ? 200 : 400);
+}
 void h_notfound() {
   if (g_server->method() == HTTP_OPTIONS) { cors(); g_server->send(204); return; }
   cors(); g_server->send(404, "application/json", "{\"error\":\"not found\"}");
@@ -268,6 +285,9 @@ void start(uint8_t node_id, const char* fw) {
   g_server->on("/api/zones", HTTP_GET, h_zones_get);
   g_server->on("/api/zones", HTTP_POST, h_zones_set);
   g_server->on("/api/config", HTTP_GET, h_config);
+  g_server->on("/api/ids", HTTP_GET, h_ids);
+  g_server->on("/api/ids/reset", HTTP_POST, h_ids_reset);
+  g_server->on("/api/lab", HTTP_POST, h_lab_set);
   g_server->onNotFound(h_notfound);
   g_server->begin();
   if (MDNS.begin("groundingsense")) MDNS.addService("http", "tcp", 80);
@@ -288,5 +308,9 @@ void setRecordCb(record_cb_t cb) { g_record_cb = cb; }
 void setNodeCmdCb(node_cmd_cb_t cb) { g_cmd_cb = cb; }
 void setFillNodesCb(fill_nodes_cb_t cb) { g_fill_nodes = cb; }
 void setRecording(bool on, const char* lab) { g_recording = on; if (lab) strncpy(g_lab, lab, sizeof(g_lab) - 1); }
+void setIdsCb(fill_ids_cb_t fill, reset_ids_cb_t reset) { g_fill_ids = fill; g_reset_ids = reset; }
+void setLabCb(lab_cb_t cb) { g_lab_cb = cb; }
+void setWifiInfo(bool up, const char* ssid) { g_wifi_up = up; if (ssid) { strncpy(g_ssid, ssid, sizeof(g_ssid) - 1); g_ssid[sizeof(g_ssid) - 1] = 0; } }
 
 } // namespace hubweb
+#endif // GS_HUB

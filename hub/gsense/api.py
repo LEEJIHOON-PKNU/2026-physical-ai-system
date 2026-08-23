@@ -121,6 +121,14 @@ def nodes():
     return snap
 
 
+@app.get("/api/hub_snapshot")
+def hub_snapshot():
+    """v0.7: the ESP hub's own 1 Hz summary (fused state + every node), as received over UDP type 5."""
+    snap = hub.store.hub_snapshot
+    age = round(time.time() - hub.store.hub_snapshot_time, 1) if snap else None
+    return {"ok": snap is not None, "age_s": age, "received": hub.store.hub_snapshots, "snapshot": snap}
+
+
 @app.get("/api/links")
 def links():
     return hub.store.snapshot()["links"]

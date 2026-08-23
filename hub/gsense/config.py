@@ -25,6 +25,11 @@ MQTT_ENABLED = os.environ.get("GS_MQTT", "1") != "0"
 
 # The IP the nodes should stream to.  Auto-detected when empty.
 HUB_ADVERTISE_IP = os.environ.get("GS_ADVERTISE_IP", "")
+# v0.7 beacon: every 2 s the lab station broadcasts "GSLAB"+port so the ESP hub finds it by
+# itself (no broker, nothing to type).  GS_BEACON=0 turns it off.
+BEACON_ENABLED = os.environ.get("GS_BEACON", "1") != "0"
+BEACON_PORT = int(os.environ.get("GS_BEACON_PORT", "5006"))
+BEACON_INTERVAL_S = float(os.environ.get("GS_BEACON_INTERVAL", "2"))
 
 # MACs whose frames are dropped on arrival: boards from another team's network that
 # announce one of our node ids and would otherwise pollute links, radar and fusion.

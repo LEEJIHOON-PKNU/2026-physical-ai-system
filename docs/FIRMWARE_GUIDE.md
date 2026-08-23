@@ -1,0 +1,77 @@
+# 보드에 프로그램 넣기 — 허브 1대 + 센서 3대 (v0.7)
+
+> 이 문서 하나만 따라 하면 된다. **보드 4개는 하드웨어가 똑같고, 프로그램(펌웨어)은 두 가지뿐이다.**
+> - `hub.bin` → **딱 1대** (집 공유기에 붙는 대표 보드, 서버로 값을 보냄)
+> - `sensor.bin` → **나머지 3대 전부, 똑같은 파일** (설정할 것이 하나도 없음)
+>
+> 2026-08-23 현재: 허브 1 + 센서 1을 꽂아 검증했고, **남은 센서 2대는 같은 `sensor.bin`을 굽기만 하면 된다.**
+
+![구조](figures/firmware_topology.png)
+
+## 1. 한눈에: 누가 무엇을 하나
+
+| 보드 | 몇 대 | 하는 일 | 사람이 할 일 |
+|---|---|---|---|
+| **허브** (`hub.bin`) | 1 | 공유기 접속 · 센서에게 번호 나눠주기 · 자기 레이더·CSI + 센서 3대 값 합치기 · 빈 방 기준선 자동 보정 · 폰 페이지 `http://groundingsense.local` · 서버를 찾아 1초마다 값 전송 | USB 전원 꽂기, (처음 한 번) 집 Wi-Fi 알려주기 |
+| **센서** (`sensor.bin`) | 3 | 켜지면 허브를 찾아 붙고 번호(2·3·4)를 받음 · 레이더 + CSI 특징 + 호흡을 허브로 | 전원 꽂기. 끝. |
+| **서버** (노트북, 나중엔 클라우드) | 1 | `hub/start_lab.sh` 한 줄 → 허브가 알아서 찾아와 값을 보냄 · 저장 · 판정 · 학습 | 허브와 **같은 Wi-Fi**에 두기 |
+
+왜 이렇게 하나: 사서 쓰는 사람은 Wi-Fi 비밀번호를 보드마다 넣거나 번호를 정하거나 캘리브레이션 버튼을 누를 줄 모른다. 그래서 **센서는 설정 0**, 번호·서버 주소·기준선은 **허브가 알아서** 한다.
+
+## 2. 굽기 (보드 1대당 2분)
+
+준비: 노트북에 레포 + `claude` → `/grounding-setup` 이 도구를 깔아 둔 상태(이미 됨). 데이터용 USB-C 케이블.
+
+| 순서 | 무엇을 | 명령 (레포 루트에서) | 이렇게 나오면 성공 |
+|---|---|---|---|
+| ① | **허브 1대** — 집 Wi-Fi 이름/비밀번호와 함께 | `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role hub --port /dev/cu.usbmodemXXXX --ssid "집와이파이" --pass "비밀번호"` | `[wifi] ip=…` · `[radar] ok` · `[web] hub API on http://…` |
+| ② | **센서 3대** — 아무 정보 없이, 한 대씩 꽂고 같은 명령 | `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role sensor --port /dev/cu.usbmodemXXXX` | `[radar] ok` · `[net] hub node 1 found on ch N` · `[id] hub assigned node 2 (saved)` |
+| ③ | 확인 | 폰/노트북 브라우저 `http://groundingsense.local/` | 노드 카드에 허브 + 센서가 보이고 레이더 막대가 움직임 |
+
+- 포트 이름은 `arduino-cli board list`로 본다. 스크립트가 굽기 전에 보드의 MAC을 읽어 **허브 보드에 센서를 덮어쓰지 않게 막는다.**
+- Wi-Fi를 모르거나 나중에 바뀌면(발표장!) 허브를 그냥 켠다 → 60초 뒤 폰 Wi-Fi 목록에 **`GroundingSense-Setup`** 이 뜬다 → 붙으면 설정 페이지가 열림 → 집 Wi-Fi 입력 → 끝. 노트북·코드 필요 없음.
+- 도구 없이 파일만 받아 굽는 사람: `firmware/out/hub_merged.bin` / `sensor_merged.bin` 을 주소 `0x0`에 쓰면 된다(`esptool --chip esp32c6 write-flash 0x0 sensor_merged.bin`).
+
+## 3. 켜는 순서 (매일)
+
+1. **허브 먼저** 전원 → LED가 2초에 두 번 깜빡이면 준비됨.
+2. 센서들 전원 → 각자 20초 안에 허브를 찾는다. LED가 **1초 켜짐/1초 꺼짐**이면 "아직 번호를 못 받았다"(허브가 안 들림).
+3. 노트북에서 `cd hub && ./start_lab.sh` → 허브 시리얼/페이지에 **서버 주소가 자동으로** 잡히고 전송 시작.
+4. 방을 30초 비우면 허브가 **빈 방 기준선을 스스로 잡는다**(레이더가 "아무도 없음"이라고 하는 동안의 CSI). 페이지 "빈 방 기준선: 자동".
+
+> 확인: `curl http://groundingsense.local/api/nodes` 에 번호 1·2·3·4가 모두 `online: true`, `curl http://<노트북IP>:8000/api/hub_snapshot` 의 `age_s`가 1~2초.
+
+## 4. 자동으로 되는 것 (그래서 팀원이 안 해도 되는 것)
+
+| 자동 | 어떻게 | 확인 |
+|---|---|---|
+| 센서 번호 배정 | 허브가 센서의 MAC을 보고 2·3·4를 주고 양쪽에 저장. 전원을 껐다 켜도 같은 번호 | 허브 로그 `[id] node 2 confirmed`, `GET /api/ids` |
+| 서버 찾기 | 서버가 2초마다 "나 여기 있어"(UDP 5006 비콘) → 허브가 주소를 저장하고 전송 시작 | 허브 로그 `[lab] server found by beacon …` |
+| 빈 방 보정 | 모든 레이더가 30초 동안 "아무도 없음" → 그동안의 CSI 흔들림을 기준선으로. 10분마다 갱신, NVS 저장 | `[fusion] auto calibration: baseline …`, 페이지 "빈 방 기준선: 자동" |
+| 공유기 장애 | 허브는 공유기가 없어도 채널 1에 고정해 센서와 계속 통신, 30초마다 짧게 재접속 시도 | `[wifi] not yet -- sensing continues on ch 1` |
+| Wi-Fi 설정 | 60초간 공유기에 못 붙으면 `GroundingSense-Setup` Wi-Fi + 설정 페이지(캡티브 포털) | 폰 Wi-Fi 목록 |
+| 전원 껐다 켜기 | 번호·서버 주소·전송 여부·기준선·구역 이름 모두 NVS에서 복원 | 재부팅 후 로그 `restored` |
+
+## 5. 남의 예제와 무엇이 다른가 (발표용 한 줄)
+
+| 공개 예제 (GitHub) | 거기선 | 우리 v0.7 |
+|---|---|---|
+| [limengdu/XIAO_esp-csi room_presence_detection](https://github.com/limengdu/XIAO_esp-csi/tree/master/examples/room_presence_detection) — XIAO 4대 | 송신 전용 1대 + 수신 3대, **번호를 코드에 직접 적고 굽기**, 채널 고정, 레이더 없음, 2/3 투표 | 4대가 모두 송·수신(방향성 링크 12개), **번호 자동**, 레이더 융합, 공유기·서버 연결 |
+| [PeterkoCZ91/esphome-wifi-csi (ESPectre)](https://github.com/PeterkoCZ91/esphome-wifi-csi) | C6는 옛 ESP-NOW 프레임의 CSI를 못 받아 **UDP 우회**, 호흡 0.08–0.6 Hz/30초, 서버에서 MLP 판정 | ESP-NOW를 **Wi-Fi 6 HE20 레이트로** 보내 C6에서 50 Hz·242톤 CSI, 호흡은 **보드 안에서**(0.1–0.6 Hz/32초) |
+| [espressif/esp-csi](https://github.com/espressif/esp-csi) | 공유기 핑으로 CSI(보드 1대), 콘솔 도구 | 다중 노드 메시 + 서버 자동 발견 + 요약 패킷(클라우드 준비) |
+| [heyfinal/wifi-ghost](https://github.com/heyfinal/wifi-ghost) | 송신 비콘 1대 + 수신 여러 대 → 파이썬 집계 | 허브가 보드 안에서 먼저 판정하고, 서버는 값만 받아 저장·학습 |
+
+공통적으로 **"꽂으면 끝"은 어디에도 없다** — 번호 자동 배정 · 서버 자동 발견 · 레이더 기반 자동 보정 · 폰으로 Wi-Fi 설정 · 공유기 끊겨도 감지 지속, 이 다섯이 우리 차별점이다.
+
+## 6. 막혔을 때
+
+| 증상 | 먼저 볼 것 |
+|---|---|
+| 센서 LED 1초 켜짐/꺼짐 반복 | 허브가 꺼져 있거나 멀다. 허브 먼저, 3 m 안에서 시험 |
+| 페이지가 안 열림 | 폰이 허브와 같은 Wi-Fi인지. 허브 로그에 `[setup]`이면 Wi-Fi 설정부터 |
+| 서버(노트북)에 값이 안 옴 | 노트북이 허브와 **같은 Wi-Fi**인지(아이폰 핫스팟이면 노트북도 핫스팟에). 급하면 허브 페이지 "서버 주소 직접 입력"에 `노트북IP:5005` |
+| 같은 보드가 번호를 두 개 받음 | `curl -X POST http://groundingsense.local/api/ids/reset` 후 센서들 재부팅 |
+| 빈 방인데 "재실" | 레이더 앞 움직이는 물체(선풍기·커튼) 치우고 30초. 또는 페이지 "빈 방 기준선 지금 잡기" |
+| `radar NOT responding` | 레이더 선 TX/RX 바뀜(`docs/HARDWARE_GUIDE.md`) |
+
+용어 3개: **허브** = 대표 보드 1대 · **센서** = 나머지 보드 · **서버** = 노트북의 `start_lab.sh`(나중에 클라우드). 자세한 기술 내용은 `firmware/csi-node/README.md`.

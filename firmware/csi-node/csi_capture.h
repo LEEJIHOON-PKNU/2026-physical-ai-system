@@ -7,6 +7,7 @@
 // in a pre-allocated ring and ships it to the hub as one UDP datagram each.
 namespace csi {
   void     begin(uint8_t node_id);
+  void     setNodeId(uint8_t node_id);                 // v0.7 sensor: id assigned by the hub later
   void     setHub(IPAddress ip, uint16_t port);
   bool     hubSet();
   IPAddress hubIp();
@@ -30,6 +31,7 @@ namespace csi {
   void     sendRadar(WiFiUDP& udp, const gp_radar_t& r);
   void     sendStats(WiFiUDP& udp, const gp_stats_t& s);
   void     sendVital(WiFiUDP& udp, const gp_vital_t& v);     // v0.5: respiration / cadence report (type 4)
+  void     sendSnapshot(WiFiUDP& udp, const gp_snapshot_t& s); // v0.7 hub: whole-installation summary (type 5)
 
   uint32_t rxTotal();
   uint32_t dropped();

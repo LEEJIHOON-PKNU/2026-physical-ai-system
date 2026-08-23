@@ -56,6 +56,11 @@ namespace fusion {
     bool     armed = false, intrusion = false, night = false, sleep_tracking = false;
     uint32_t still_s = 0;           // seconds since the room last moved (0 while moving)
     uint16_t inactivity_min = 0;    // minutes present without moving
+    // v0.7
+    uint8_t  n_links_moving = 0;    // links whose motion index is above motion_on (agreement count)
+    uint8_t  cal_source = 0;        // 0 defaults, 1 button/API, 2 automatic (radar saw nobody)
+    uint32_t cal_epoch = 0;         // when the baseline was last set (unix s, 0 = uptime only)
+    uint16_t empty_s = 0;           // seconds every radar has reported "nobody" (auto-calibration progress)
   };
   struct Event { uint16_t id; uint32_t epoch; uint32_t ms; uint8_t kind; uint8_t severity; uint8_t node; bool ack; uint16_t value; };
   struct Minute { uint8_t absent, still, moving, fall; };
@@ -69,8 +74,13 @@ namespace fusion {
   void          setMyVital(const gp_vital_t& v, uint32_t now_ms);     // the hub's own links (links::fillVital)
   const State&  state();
   Thresholds&   th();
-  bool          calibrate();                        // empty-room baseline from the last 10 s
+  bool          calibrate();                        // empty-room baseline from the last 10 s (button / API)
   float         baseline();
+  // v0.7 radar-guided auto-calibration (runs inside step()): while every radar reports
+  // "nobody" for AUTOCAL_EMPTY_S, the CSI motion seen meanwhile becomes the baseline.
+  typedef void (*cal_cb_t)(float motion_on, float motion_off, float baseline, bool automatic);
+  void          onCalibrated(cal_cb_t cb);          // hub saves the numbers (NVS) so they survive a reboot
+  void          setThresholds(float motion_on, float motion_off, float baseline, uint8_t source);   // restore at boot
   int           linkCount(); const LinkView* link(int i);
   int           vitalCount(); const NodeVital* vital(int i);
   float         nodeActivity(uint8_t node);         // 0..~3, for the zone view

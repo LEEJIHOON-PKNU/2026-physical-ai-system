@@ -1,4 +1,6 @@
 #include "notify.h"
+#include "config.h"
+#if GS_HUB
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
@@ -83,3 +85,4 @@ bool send(uint8_t severity, uint8_t kind, const char* title, const char* message
 }
 
 } // namespace notify
+#endif // GS_HUB

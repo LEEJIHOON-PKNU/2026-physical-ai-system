@@ -101,7 +101,11 @@ class Store:
         self.ignored = 0                      # datagrams dropped by GS_IGNORE_MACS
         self.session_meta: dict = {}
         self._rec_vitals = None
+        self._rec_snap = None
         self.on_vital = None                  # callback(t, node_id, Vital) set by the hub
+        self.hub_snapshot: Optional[dict] = None   # v0.7: the ESP hub's own 1 Hz summary of every node
+        self.hub_snapshot_time = 0.0
+        self.hub_snapshots = 0
 
     # ------------------------------------------------------------------ ingest
     def ingest(self, data: bytes, addr: tuple, t: Optional[float] = None) -> Optional[P.Header]:
@@ -127,10 +131,18 @@ class Store:
                 lb.push(t, h, amp)
             elif h.type == P.TYPE_RADAR:
                 r = P.parse_radar(payload)
-                node.radar = r; node.radar_time = t
-                node.radar_hist.append((t, r))
+                if r is not None:
+                    node.radar = r; node.radar_time = t
+                    node.radar_hist.append((t, r))
             elif h.type == P.TYPE_STATS:
-                node.stats = P.parse_stats(payload); node.stats_time = t
+                st = P.parse_stats(payload)
+                if st is not None:
+                    node.stats = st; node.stats_time = t
+            elif h.type == P.TYPE_SNAPSHOT:
+                snap = P.parse_snapshot(payload)
+                if snap is not None:
+                    snap["t"] = t; snap["hub_node"] = h.node_id; snap["hub_addr"] = addr[0] if addr else None
+                    self.hub_snapshot = snap; self.hub_snapshot_time = t; self.hub_snapshots += 1
             elif h.type == P.TYPE_VITAL:
                 v = P.parse_vital(payload)
                 if v is not None:
@@ -155,6 +167,7 @@ class Store:
             self._rec_radar = open(d / "radar.jsonl", "a", buffering=1 << 14)
             self._rec_stats = open(d / "stats.jsonl", "a", buffering=1 << 12)
             self._rec_vitals = open(d / "vitals.jsonl", "a", buffering=1 << 12)
+            self._rec_snap = open(d / "snapshots.jsonl", "a", buffering=1 << 12)
             self.session_id, self.session_dir = sid, d
             self.session_meta = {"session_id": sid, "name": name, "started": time.time(),
                                  "started_iso": time.strftime("%Y-%m-%dT%H:%M:%S"), **(meta or {})}
@@ -165,12 +178,12 @@ class Store:
         with self._rec_lock:
             if not self._rec_file:
                 return None
-            for f in (self._rec_file, self._rec_radar, self._rec_stats, self._rec_vitals):
+            for f in (self._rec_file, self._rec_radar, self._rec_stats, self._rec_vitals, self._rec_snap):
                 try:
                     f.close()
                 except Exception:
                     pass
-            self._rec_file = self._rec_radar = self._rec_stats = self._rec_vitals = None
+            self._rec_file = self._rec_radar = self._rec_stats = self._rec_vitals = self._rec_snap = None
             meta = dict(self.session_meta)
             meta["stopped"] = time.time()
             meta["duration_s"] = round(meta["stopped"] - meta["started"], 1)
@@ -191,11 +204,20 @@ class Store:
             if h.type == P.TYPE_CSI:
                 self._rec_file.write(REC.pack(t, len(data))); self._rec_file.write(data)
             elif h.type == P.TYPE_RADAR:
-                r = P.parse_radar(payload).as_dict(); r["t"] = t; r["node"] = h.node_id
-                self._rec_radar.write(json.dumps(r, separators=(",", ":")) + "\n")
+                rr = P.parse_radar(payload)
+                if rr is not None:
+                    r = rr.as_dict(); r["t"] = t; r["node"] = h.node_id
+                    self._rec_radar.write(json.dumps(r, separators=(",", ":")) + "\n")
             elif h.type == P.TYPE_STATS:
-                s = P.parse_stats(payload).as_dict(); s["t"] = t; s["node"] = h.node_id
-                self._rec_stats.write(json.dumps(s, separators=(",", ":")) + "\n")
+                ss = P.parse_stats(payload)
+                if ss is not None:
+                    s = ss.as_dict(); s["t"] = t; s["node"] = h.node_id
+                    self._rec_stats.write(json.dumps(s, separators=(",", ":")) + "\n")
+            elif h.type == P.TYPE_SNAPSHOT and self._rec_snap:
+                snap = P.parse_snapshot(payload)
+                if snap is not None:
+                    snap["t"] = t
+                    self._rec_snap.write(json.dumps(snap, separators=(",", ":")) + "\n")
             elif h.type == P.TYPE_VITAL and self._rec_vitals:
                 v = P.parse_vital(payload)
                 if v is not None:

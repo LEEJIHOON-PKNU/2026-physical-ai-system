@@ -48,3 +48,8 @@ docker compose up --build            # 데이터는 ./data 에 남음
 공통: `/api/health state nodes links events timeline thresholds calibrate record/* sessions nodes/{id}/cmd`, `/ws`.
 랩 전용: `/api/vitals` · `/api/pose`(POST 포즈 배치) · `/api/collect/status|protocols|protocol/start|protocol/stop` · `/api/qr` ·
 `/api/db/stats|download` · `/api/sessions/{id}/export.zip|relabel|notes` · `/api/dataset.npz` · `/api/train`, `/api/train/status`, `/api/model`.
+
+## v0.7 — 허브가 서버를 스스로 찾는다 (비콘) + 1 Hz 요약 패킷
+
+- 랩 스테이션은 2초마다 `"GSLAB"+<u16 udp_port>`를 브로드캐스트한다(UDP 5006, `GS_BEACON=0`으로 끔, `GS_BEACON_PORT`). ESP 허브는 이를 듣고 보낸 쪽 IP:port를 서버 주소로 저장한 뒤 원본 스트림을 시작한다 — MQTT 브로커도, 주소 입력도 필요 없다. 조건: 노트북과 허브가 **같은 네트워크**.
+- 허브는 1초마다 UDP 타입 5 `gp_snapshot_t`(142 B: 융합 상태 + 노드별 레이더·모션·호흡·배터리)를 보낸다. `GET /api/hub_snapshot` 으로 최신 값을 본다(`age_s`가 1~2초면 정상). 세션 녹화 중에는 `snapshots.jsonl`에도 쌓인다. 나중에 클라우드로 보낼 때는 이 패킷만 올리면 된다.

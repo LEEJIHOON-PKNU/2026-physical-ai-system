@@ -12,7 +12,7 @@ from typing import Optional
 
 from . import config as C
 from .collect import Collector
-from .collector import start_udp, local_ip
+from .collector import local_ip, start_beacon, start_udp
 from .db import DB
 from .inference import Engine, RoomState
 from .mqtt_bridge import Bridge
@@ -51,11 +51,14 @@ class Hub:
             self.bridge.on_command = self._on_mqtt_command
             self.bridge.start()
         self._task = asyncio.create_task(self._loop())
+        self._beacon = asyncio.create_task(start_beacon(C.UDP_PORT, C.BEACON_PORT, C.BEACON_INTERVAL_S, C.HUB_ADVERTISE_IP)) if C.BEACON_ENABLED else None
         print(f"[hub] advertising {self.advertise}; api on :{C.API_PORT}" + (f" + https :{C.HTTPS_PORT}" if C.HTTPS_PORT else "") + f"; db {C.DB_PATH}")
 
     async def stop(self) -> None:
         if self._task:
             self._task.cancel()
+        if getattr(self, "_beacon", None):
+            self._beacon.cancel()
         if self.bridge:
             self.bridge.stop()
         if self._udp:

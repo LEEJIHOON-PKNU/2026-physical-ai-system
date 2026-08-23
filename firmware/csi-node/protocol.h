@@ -18,7 +18,7 @@ static inline uint32_t gp_age_ms(uint32_t now, uint32_t t) { int32_t d = (int32_
 #define GP_MAGIC1   'S'
 #define GP_VERSION  1
 
-enum : uint8_t { GP_TYPE_CSI = 1, GP_TYPE_RADAR = 2, GP_TYPE_STATS = 3, GP_TYPE_VITAL = 4 };
+enum : uint8_t { GP_TYPE_CSI = 1, GP_TYPE_RADAR = 2, GP_TYPE_STATS = 3, GP_TYPE_VITAL = 4, GP_TYPE_SNAPSHOT = 5 };
 
 enum : uint8_t {
   GP_FLAG_FIRST_WORD_INVALID = 0x01,
@@ -99,7 +99,7 @@ typedef struct __attribute__((packed)) {
   uint8_t  magic[2];        // 'G','H'
   uint8_t  node_id;
   uint8_t  role;            // ROLE_*
-  uint8_t  priority;        // HUB_PRIORITY from secrets (higher wins)
+  uint8_t  priority;        // v0.7: always 0 (no election; kept for wire compatibility)
   uint8_t  peers;           // peers this node currently hears
   uint8_t  ip[4];
   uint8_t  channel;
@@ -109,7 +109,7 @@ typedef struct __attribute__((packed)) {
   uint8_t  radar_mov_e;
   uint8_t  radar_stat_e;
   uint16_t bat_mv;
-  uint8_t  flags;           // bit0 recording, bit1 radar ok, bit2 hub web up, bit3 sensor-only (no router)
+  uint8_t  flags;           // bit0 recording, bit1 radar ok, bit2 hub web up, bit3 sensor (no router; v0.7: all sensors)
   uint8_t  fw;              // minor version
   uint8_t  bssid[6];        // v0.6: router BSSID the hub is on (sensors use it to keep AP-frame CSI)
   uint32_t epoch;           // v0.6: hub's unix time (0 = unknown); sensors set their clock from it
@@ -154,7 +154,8 @@ typedef struct __attribute__((packed)) {
 } gp_feat_t;                // 90 bytes
 
 enum : uint8_t { CMD_PROBE_HZ = 1, CMD_LAB_ADDR = 2, CMD_RECORD = 3, CMD_LED = 4, CMD_BUZZER = 5,
-                 CMD_REBOOT = 6, CMD_ACCEPT_ALL = 7, CMD_ARM = 8, CMD_SLEEP_MODE = 9 };
+                 CMD_REBOOT = 6, CMD_ACCEPT_ALL = 7, CMD_ARM = 8, CMD_SLEEP_MODE = 9,
+                 CMD_SET_ID = 10 };        // v0.7 hub -> one sensor (unicast): arg0 = the node id it must use
 // hub -> node(s).  target 0 = everyone.
 typedef struct __attribute__((packed)) {
   uint8_t  magic[2];        // 'G','C'
@@ -227,7 +228,52 @@ typedef struct __attribute__((packed)) {
   uint16_t inactivity_min;  // minutes since the last 'moving' while present
 } gp_statex_t;              // 20 bytes
 
+// ------------------------------------------------------------ v0.7 snapshot
+// 1 Hz hub -> server (UDP type 5, after gp_header_t): the whole installation in one
+// small datagram -- fused room state + one line per node (the hub itself first).
+// Small enough (142 B) to forward to a cloud endpoint later; the raw CSI stream
+// stays a separate, optional, LAN-only thing for training.
+typedef struct __attribute__((packed)) {
+  uint8_t  node_id;
+  uint8_t  online;          // 1 = heard < 6 s ago
+  uint8_t  radar_state;     // 0 none, 1 moving, 2 static, 3 both
+  uint8_t  radar_mov_e;
+  uint8_t  radar_stat_e;
+  uint8_t  bpm_x2;          // this node's respiration estimate x2 (0 = none)
+  uint8_t  age_s;           // seconds since last report (saturates)
+  uint8_t  flags;           // bit0 hub, bit1 espnow-only sensor, bit2 radar ok, bit3 streaming raw
+  uint16_t radar_det_cm;
+  uint16_t motion_e4;       // max CSI motion index over this node's links x 10000
+  uint16_t bat_mv;          // 0 = unknown (USB / no divider)
+} gp_snapnode_t;            // 14 bytes
+
+#define GP_SNAP_MAX_NODES 8
+typedef struct __attribute__((packed)) {
+  uint8_t  state;           // fusion::ST_* (0 absent, 1 still, 2 moving, 3 fall)
+  uint8_t  activity;        // edge::CLS_*
+  uint8_t  activity_conf;   // 0..100
+  uint8_t  presence_pct;
+  uint8_t  bpm_x2;          // room respiration x2
+  uint8_t  breath_conf;     // 0..100
+  uint8_t  zone_node;
+  uint8_t  people;
+  uint8_t  sleep_state;
+  uint8_t  nodes_online;
+  uint8_t  n_nodes;         // valid entries in nodes[]
+  uint8_t  flags;           // bit0 alert, bit1 armed, bit2 intrusion, bit3 raw streaming, bit4 calibrated, bit5 wifi up
+  uint16_t motion_e4;
+  uint16_t jerk_e4;
+  uint16_t cadence_e2;
+  uint16_t still_s;
+  uint16_t radar_det_cm;
+  uint32_t epoch;           // unix time (0 = no NTP yet)
+  uint32_t uptime_s;
+  gp_snapnode_t nodes[GP_SNAP_MAX_NODES];
+} gp_snapshot_t;            // 30 + 8*14 = 142 bytes
+
 _Static_assert(sizeof(gp_header_t) == 32, "gp_header_t must be 32 bytes");
+_Static_assert(sizeof(gp_snapnode_t) == 14, "gp_snapnode_t must be 14 bytes");
+_Static_assert(sizeof(gp_snapshot_t) == 142, "gp_snapshot_t must be 142 bytes");
 _Static_assert(sizeof(gp_linkvital_t) == 8, "gp_linkvital_t must be 8 bytes");
 _Static_assert(sizeof(gp_vital_t) == 64, "gp_vital_t must be 64 bytes");
 _Static_assert(sizeof(gp_statex_t) == 20, "gp_statex_t must be 20 bytes");

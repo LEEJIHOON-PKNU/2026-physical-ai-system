@@ -8,7 +8,7 @@ claude                      # Claude Code 실행 (https://claude.com/claude-code
 /grounding-setup            # → 도구 설치 → 보드에 프로그램 넣기 → 수집 프로그램 → 학습까지 안내
 ```
 다른 폴더에서 쓰려면 `npx github:pukyong-Grounding/GroundingSense` 가 스킬을 설치하고 레포를 클론합니다.
-프로젝트 전체 그림은 **[docs/PLAYBOOK.md](docs/PLAYBOOK.md)** (GitHub에서 바로 읽힘). 단계가 끝날 때마다 **팀 공유 채널**에 자동 보고됩니다 — 레포의 GitHub 이슈 "설치 진행 로그"(팀원 모두 열람) + ntfy 푸시(원하는 사람은 누구나 구독, `progress.json`). 누가 어디까지 했는지 서로 볼 수 있습니다.
+프로젝트 전체 그림은 **[docs/PLAYBOOK.md](docs/PLAYBOOK.md)** (GitHub에서 바로 읽힘). 보드에 프로그램 넣기는 **[docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md)** (허브 1대 + 센서 3대, 센서는 설정 없음). 단계가 끝날 때마다 **팀 공유 채널**에 자동 보고됩니다 — 레포의 GitHub 이슈 "설치 진행 로그"(팀원 모두 열람) + ntfy 푸시(원하는 사람은 누구나 구독, `progress.json`). 누가 어디까지 했는지 서로 볼 수 있습니다.
 
 
 PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
@@ -16,15 +16,15 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 > 처음 보는 사람은 **`docs/playbook.html`** (브라우저로 열기)부터. 그림으로 전체를 설명한다.
 
 ```
- 집 (가정용 공유기)                                   허브 = 노드 중 하나 (자동 선출, 장애 시 승계)
- [node-a HUB] ◀─ESP-NOW 특징 2 Hz─ [node-b] [node-c]   http://groundingsense.local  ─▶ 폰 브라우저 · iPhone 앱(app/ios) · web/ 대시보드
-   ▲ 사운딩 50 Hz (Wi-Fi 6 HE20) · 6개 방향성 CSI 링크   1 Hz 상태 방송 ─▶ 알림 유닛(OLED·부저, 선택)      
- 학습 때만: 노트북 = 랩 스테이션(hub/) ◀─ 원본 CSI UDP ─ 노드들,  ◀─ 카메라 자동 라벨(ml/, YOLO26-pose)
+ 집 공유기 ── Wi-Fi ── [허브 · hub.bin · 1대] ◀─ ESP-NOW(특징 2 Hz·호흡·원본 CSI) ─ [센서 2] [센서 3] [센서 4]  ← sensor.bin 3대 똑같이, 설정 0
+                          │  번호 자동 배정 · 빈 방 자동 보정 · http://groundingsense.local · 폰으로 Wi-Fi 설정(GroundingSense-Setup)
+                          ▼  요약 1 Hz(142 B) + 원본 CSI (UDP)   ▲ 비콘 2초마다 "나 여기 있어" (서버 자동 발견)
+ 서버 = 노트북 hub/start_lab.sh (나중에 클라우드): 저장 · 판정 · 학습(카메라 자동 라벨, ml/)      4대 모두 송·수신 → 방향성 CSI 링크 12개 (Wi-Fi 6 HE20, 50 Hz)
 ```
 
 | 폴더 | 무엇 | 상태 | 시작 문서 |
 |---|---|---|---|
-| `firmware/csi-node/` | 노드 펌웨어 **v0.5**: CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 허브 자동 선출 + 웹 API, **온디바이스 활동 분류기(결정 트리)**, 구역/인원 추정, 수면 추적, 경계 모드, 낙상 후 호흡 확인, 푸시 알림(ntfy/Telegram/웹훅), Home Assistant 자동 검색, MQTT(선택), OTA | 컴파일 OK 1,336,722 B (OTA 유지) · DSP 호스트 테스트 10/10 | `firmware/csi-node/README.md` |
+| `firmware/csi-node/` | 노드 펌웨어 **v0.7**: 한 소스 → **`hub.bin`(1대) + `sensor.bin`(3대 동일, 설정 0)**. 허브가 센서 번호 자동 배정, 서버 자동 발견(비콘) + 1 Hz 요약 패킷, **레이더 기반 빈 방 자동 보정**, 폰으로 Wi-Fi 설정(캡티브 포털), 공유기 끊겨도 감지 지속 · CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 웹 API, 온디바이스 활동 분류기, 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 푸시 알림, HA MQTT, OTA(허브) | 컴파일 OK hub 1,367,376 B · sensor 1,055,536 B (OTA 슬롯 안) · DSP 호스트 테스트 OK · **보드 2대(허브+센서)에서 검증** | **`docs/FIRMWARE_GUIDE.md`** → `firmware/csi-node/README.md` |
 | `firmware/alert-unit/` | **(선택)** 키트 보드(XIAO ESP32S3) OLED·부저·네오픽셀 알림 유닛 — 허브 ESP-NOW 상태(+호흡·수면·경계) 방송 수신 | 컴파일 OK 941 KB | 스케치 상단 주석 |
 | `hub/` | **랩 스테이션**(노트북): 원본 CSI 기록 · 룰/ML 추론 · FastAPI/WS · MQTT · 시뮬레이터 (LLM 에이전트는 선택) | 단위 7 + E2E 스모크 통과 | `hub/README.md` |
 | `ml/` | 카메라 자동 라벨링(YOLO26-pose, YOLOE 장면) · 데이터셋 · 학습 | 라벨러 실행 확인, 규칙 테스트 5 통과 | `ml/README.md` |

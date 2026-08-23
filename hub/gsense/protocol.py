@@ -17,6 +17,7 @@ TYPE_CSI = 1
 TYPE_RADAR = 2
 TYPE_STATS = 3
 TYPE_VITAL = 4          # v0.5: gp_vital_t (respiration / cadence report), 64 bytes
+TYPE_SNAPSHOT = 5       # v0.7: gp_snapshot_t, 1 Hz from the hub: fused state + one line per node, 142 bytes
 
 FLAG_FIRST_WORD_INVALID = 0x01
 FLAG_PROMISC = 0x02
@@ -40,6 +41,20 @@ VITAL_HEAD = struct.Struct("<2sBBBBBBHBBI")
 assert VITAL_HEAD.size == 16
 VITAL_SIZE = VITAL_HEAD.size + 6 * LINKVITAL.size
 assert VITAL_SIZE == 64
+
+# v0.7 gp_snapnode_t: node online radar_state mov_e stat_e bpm_x2 age_s flags det_cm(u16) motion_e4(u16) bat_mv(u16)
+SNAPNODE = struct.Struct("<BBBBBBBBHHH")
+assert SNAPNODE.size == 14
+# gp_snapshot_t head: state activity activity_conf presence_pct bpm_x2 breath_conf zone_node people sleep_state
+#                     nodes_online n_nodes flags motion_e4 jerk_e4 cadence_e2 still_s radar_det_cm epoch(u32) uptime_s(u32)
+SNAPSHOT_HEAD = struct.Struct("<BBBBBBBBBBBBHHHHHII")
+assert SNAPSHOT_HEAD.size == 30
+SNAP_MAX_NODES = 8
+SNAPSHOT_SIZE = SNAPSHOT_HEAD.size + SNAP_MAX_NODES * SNAPNODE.size
+assert SNAPSHOT_SIZE == 142
+STATE_NAMES = {0: "absent", 1: "present_still", 2: "moving", 3: "fall_suspect"}
+ACTIVITY_NAMES = {0: "empty", 1: "stand", 2: "sit", 3: "lie", 4: "walk", 5: "fall"}
+SLEEP_NAMES = {0: "awake", 1: "resting", 2: "asleep", 3: "restless"}
 
 BB_FORMAT_NAMES = {0: "11b", 1: "11g", 2: "HT", 3: "VHT", 4: "HE_SU", 5: "HE_MU", 6: "HE_ERSU", 7: "HE_TB"}
 
@@ -173,6 +188,49 @@ def pack_vital(v: Vital) -> bytes:
     return head + body
 
 
+def parse_snapshot(payload: bytes) -> Optional[dict]:
+    """gp_snapshot_t -> plain dict (JSON-ready).  None if too short."""
+    if len(payload) < SNAPSHOT_SIZE:
+        return None
+    (state, act, act_conf, pres, bpm2, bconf, zone, people, sleep, online, n, flags,
+     motion, jerk, cad, still, det_cm, epoch, uptime) = SNAPSHOT_HEAD.unpack_from(payload, 0)
+    nodes = []
+    for i in range(min(n, SNAP_MAX_NODES)):
+        (nid, on, rs, me, se, nb, age, nf, ncm, nm, bat) = SNAPNODE.unpack_from(payload, SNAPSHOT_HEAD.size + i * SNAPNODE.size)
+        nodes.append({"node_id": nid, "online": bool(on), "radar_state": rs, "radar_mov_e": me, "radar_stat_e": se,
+                      "radar_det_cm": ncm, "breath_bpm": nb / 2.0, "age_s": age, "motion": nm / 10000.0, "bat_mv": bat,
+                      "hub": bool(nf & 1), "espnow": bool(nf & 2), "radar_ok": bool(nf & 4), "streaming": bool(nf & 8)})
+    return {"state": STATE_NAMES.get(state, str(state)), "activity": ACTIVITY_NAMES.get(act, str(act)), "activity_conf": act_conf / 100.0,
+            "presence_score": pres / 100.0, "breath_bpm": bpm2 / 2.0, "breath_conf": bconf / 100.0, "zone_node": zone, "people": people,
+            "sleep": SLEEP_NAMES.get(sleep, str(sleep)), "nodes_online": online, "motion_index": motion / 10000.0, "jerk": jerk / 10000.0,
+            "cadence_hz": cad / 100.0, "still_s": still, "radar_distance_cm": det_cm, "epoch": epoch, "uptime_s": uptime,
+            "alert": bool(flags & 1), "armed": bool(flags & 2), "intrusion": bool(flags & 4), "raw_streaming": bool(flags & 8),
+            "calibrated": bool(flags & 16), "wifi_up": bool(flags & 32), "nodes": nodes}
+
+
+def pack_snapshot(d: dict) -> bytes:
+    """Inverse of parse_snapshot (simulator / tests).  Names as in parse_snapshot's output."""
+    inv_state = {v: k for k, v in STATE_NAMES.items()}; inv_act = {v: k for k, v in ACTIVITY_NAMES.items()}; inv_sleep = {v: k for k, v in SLEEP_NAMES.items()}
+    flags = (1 if d.get("alert") else 0) | (2 if d.get("armed") else 0) | (4 if d.get("intrusion") else 0) | (8 if d.get("raw_streaming") else 0) \
+        | (16 if d.get("calibrated") else 0) | (32 if d.get("wifi_up") else 0)
+    nodes = d.get("nodes", [])[:SNAP_MAX_NODES]
+    head = SNAPSHOT_HEAD.pack(inv_state.get(d.get("state", "absent"), 0), inv_act.get(d.get("activity", "empty"), 0),
+                              int(d.get("activity_conf", 0) * 100) & 0xFF, int(d.get("presence_score", 0) * 100) & 0xFF,
+                              int(d.get("breath_bpm", 0) * 2) & 0xFF, int(d.get("breath_conf", 0) * 100) & 0xFF,
+                              d.get("zone_node", 0), d.get("people", 0), inv_sleep.get(d.get("sleep", "awake"), 0),
+                              d.get("nodes_online", len(nodes)), len(nodes), flags,
+                              int(d.get("motion_index", 0) * 10000) & 0xFFFF, int(d.get("jerk", 0) * 10000) & 0xFFFF,
+                              int(d.get("cadence_hz", 0) * 100) & 0xFFFF, int(d.get("still_s", 0)) & 0xFFFF,
+                              int(d.get("radar_distance_cm", 0)) & 0xFFFF, int(d.get("epoch", 0)) & 0xFFFFFFFF, int(d.get("uptime_s", 0)) & 0xFFFFFFFF)
+    body = b""
+    for nd in nodes:
+        nf = (1 if nd.get("hub") else 0) | (2 if nd.get("espnow") else 0) | (4 if nd.get("radar_ok") else 0) | (8 if nd.get("streaming") else 0)
+        body += SNAPNODE.pack(nd.get("node_id", 0), 1 if nd.get("online", True) else 0, nd.get("radar_state", 0), nd.get("radar_mov_e", 0),
+                              nd.get("radar_stat_e", 0), int(nd.get("breath_bpm", 0) * 2) & 0xFF, min(255, int(nd.get("age_s", 0))), nf,
+                              int(nd.get("radar_det_cm", 0)) & 0xFFFF, int(nd.get("motion", 0) * 10000) & 0xFFFF, int(nd.get("bat_mv", 0)) & 0xFFFF)
+    return head + body.ljust(SNAP_MAX_NODES * SNAPNODE.size, b"\0")
+
+
 def mac_str(b: bytes) -> str:
     return ":".join(f"{x:02X}" for x in b)
 
@@ -190,12 +248,16 @@ def parse_header(data: bytes) -> Optional[Header]:
                   src_node, rx_seq, rx_ts, plen)
 
 
-def parse_radar(payload: bytes) -> Radar:
+def parse_radar(payload: bytes) -> Optional[Radar]:
+    if len(payload) < RADAR.size:
+        return None
     (state, eng, mov_cm, mov_e, stat_cm, stat_e, det_cm, max_m, max_s, gm, gs, light, out, n) = RADAR.unpack_from(payload, 0)
     return Radar(state, eng, mov_cm, mov_e, stat_cm, stat_e, det_cm, max_m, max_s, list(gm), list(gs), light, out, n)
 
 
-def parse_stats(payload: bytes) -> Stats:
+def parse_stats(payload: bytes) -> Optional[Stats]:
+    if len(payload) < STATS.size:
+        return None
     return Stats(*STATS.unpack_from(payload, 0))
 
 

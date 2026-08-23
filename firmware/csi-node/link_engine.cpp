@@ -134,6 +134,10 @@ int maxLinks() { return MAX_LINKS; }
 void onPacket(const gp_header_t& h, const int8_t* iq, uint16_t len) {
   uint32_t now = millis();
   Link* Lp = find_or_alloc(h, now);
+  if (Lp) {                                        // v0.7: a sensor's id can be assigned after its link exists
+    Lp->f.src_node = h.src_node_id;
+    Lp->f.is_ap = (h.flags & GP_FLAG_SRC_IS_AP) != 0;
+  }
   if (!Lp) return;
   Link& L = *Lp;
   uint16_t bins = len / 2; if (bins > MAX_BINS) bins = MAX_BINS;

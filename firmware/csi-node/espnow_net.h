@@ -2,21 +2,20 @@
 #include <Arduino.h>
 #include "protocol.h"
 
-// ESP-NOW side of the node: sounding probes, neighbour table, hub election,
-// feature reports to the hub, commands from the hub, hub state broadcast.
+// ESP-NOW side of the node: sounding probes, neighbour table, feature reports to
+// the hub, commands from the hub, hub state broadcast.
 //
-// Election rule (deterministic, no configuration needed):
-//   1. a node that already announces ROLE_HUB keeps it unless a node with a
-//      strictly higher HUB_PRIORITY (or same priority and lower MAC) is alive;
-//   2. with no hub alive, after a 6 s listening grace, the best of
-//      (priority desc, MAC asc) among {me + alive peers} claims ROLE_HUB;
-//   3. a peer is alive while its HELLO is < 6 s old, so a dead hub is replaced
-//      within ~8 s and a returning hub does not steal the role back.
+// v0.7 roles are fixed at build time (config.h GS_ROLE) -- there is no election:
+//   * the HUB (node 1) announces ROLE_HUB from the first HELLO, sits on the
+//     router's channel and assigns node ids to sensors (CMD_SET_ID, unicast);
+//   * a SENSOR never joins the router: it hops channels 1..13 until it hears a
+//     hub HELLO, locks that channel, follows that hub, and starts sounding only
+//     once it has a node id (0 = not assigned yet).
 namespace net {
   struct Peer {
     bool     used;
-    // v0.6: a board that announces an id already taken (my own, or the hub's, with a
-    // different MAC) belongs to somebody else's network -- ignore it everywhere.
+    // a board that announces an id already taken (my own id, or ROLE_HUB seen by the
+    // hub itself) belongs to somebody else's network -- ignore it everywhere.
     bool     foreign;
     uint8_t  mac[6];
     uint8_t  node_id, role, priority, peers, channel, flags, fw;
@@ -26,6 +25,7 @@ namespace net {
     uint16_t radar_cm, bat_mv;
     bool     feat_valid; uint32_t feat_ms; gp_feat_t feat;
     bool     vital_valid; uint32_t vital_ms; gp_vital_t vital;     // v0.5 respiration / cadence report
+    bool     sensor() const { return (flags & 0x08) != 0; }        // ESP-NOW-only sensor (no IP)
   };
   typedef void (*cmd_cb_t)(const gp_cmd_t& c);
   typedef void (*state_cb_t)(const gp_state_t& s);
@@ -34,17 +34,16 @@ namespace net {
   typedef void (*hub_cb_t)(const uint8_t mac[6], uint8_t channel, const uint8_t bssid[6], uint32_t epoch);
   typedef void (*raw_cb_t)(const uint8_t* datagram, size_t len);   // hub: forward to the lab station
 
-  void     begin(uint8_t node_id, uint8_t priority, uint16_t probe_hz, bool try_he20);
-  // v0.6 sensor-only mode: this node never joins the router and never becomes hub.
-  // It hops channels 1..13 until it hears a hub HELLO, then stays on that channel.
-  void     setSensorOnly(bool on);
+  void     begin(uint8_t node_id, uint8_t role, uint16_t probe_hz, bool try_he20);
+  void     setNodeId(uint8_t id);                 // sensor: id assigned by the hub (starts sounding)
+  uint8_t  nodeId();
   bool     sensorOnly();
-  bool     channelLocked();                       // sensor-only: hub found and channel fixed
+  bool     channelLocked();                       // sensor: hub found and channel fixed
   uint8_t  channel();                             // current Wi-Fi channel
   void     setHubInfo(const uint8_t bssid[6], uint32_t epoch);   // hub fills its HELLO with these
   bool     sendRaw(const uint8_t* datagram, size_t len);         // sensor -> hub (recording relay)
   uint32_t rawSent(); uint32_t rawDropped();
-  void     loop(uint32_t now_ms);                 // hello tx, election, feat tx, state tx
+  void     loop(uint32_t now_ms);                 // hello tx, hub follow, feat tx
   void     setProbeHz(uint16_t hz);
   uint16_t probeHz();
   uint8_t  phyMode(); const char* phyModeName();
@@ -58,7 +57,7 @@ namespace net {
   void     setBattery(uint16_t mv);
 
   // role
-  uint8_t  role();                                // ROLE_SENSOR / ROLE_HUB
+  uint8_t  role();                                // ROLE_SENSOR / ROLE_HUB (fixed)
   bool     hubKnown(); const uint8_t* hubMac(); const uint8_t* hubIp(); uint8_t hubNode();
   int      peerCount(); const Peer* peer(int i); int maxPeers();
   int      foreignCount();                        // peers rejected as somebody else's node

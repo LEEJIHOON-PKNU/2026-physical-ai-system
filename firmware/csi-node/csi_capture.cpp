@@ -27,7 +27,7 @@ bool      g_hub_set  = false;
 volatile uint32_t g_rx_total = 0, g_dropped = 0, g_udp_sent = 0;
 volatile uint16_t g_last_len = 0;
 volatile uint8_t  g_last_fmt = 0;
-uint16_t g_seq_csi = 0, g_seq_radar = 0, g_seq_stats = 0, g_seq_vital = 0;
+uint16_t g_seq_csi = 0, g_seq_radar = 0, g_seq_stats = 0, g_seq_vital = 0, g_seq_snap = 0;
 
 struct Allowed { uint8_t mac[6]; uint8_t node_id; bool is_ap; bool used; };
 Allowed g_allow[12];
@@ -150,6 +150,8 @@ void begin(uint8_t node_id) {
   ESP_ERROR_CHECK(esp_wifi_set_csi(true));
 }
 
+void setNodeId(uint8_t node_id) { g_node_id = node_id; }
+
 void setHub(IPAddress ip, uint16_t port) { g_hub_ip = ip; g_hub_port = port; g_hub_set = (port != 0 && ip != IPAddress(0,0,0,0)); }
 bool hubSet() { return g_hub_set; }
 IPAddress hubIp() { return g_hub_ip; }
@@ -186,6 +188,12 @@ void sendVital(WiFiUDP& udp, const gp_vital_t& v) {
   if (!canStream()) return;
   gp_header_t h; fill_header(h, GP_TYPE_VITAL, g_seq_vital++, sizeof(v));
   if (ship(udp, h, &v, sizeof(v))) g_udp_sent = g_udp_sent + 1;
+}
+
+void sendSnapshot(WiFiUDP& udp, const gp_snapshot_t& snap) {
+  if (!canStream()) return;
+  gp_header_t h; fill_header(h, GP_TYPE_SNAPSHOT, g_seq_snap++, sizeof(snap));
+  if (ship(udp, h, &snap, sizeof(snap))) g_udp_sent = g_udp_sent + 1;
 }
 
 void sendStats(WiFiUDP& udp, const gp_stats_t& s) {

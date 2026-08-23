@@ -1,5 +1,6 @@
 #include "fusion.h"
 #include "config.h"
+#if GS_HUB        // the sensor binary carries none of this (the hub fuses; sensors only mirror its state)
 #include "link_engine.h"
 #include "espnow_net.h"
 #include "edge_model.h"
@@ -31,6 +32,9 @@ uint32_t g_present_since_ms = 0;
 bool g_inactivity_fired = false;
 float g_baseline = -1;
 bool g_node_off[256];
+// v0.7 auto-calibration
+uint32_t g_empty_since_ms = 0, g_last_autocal_ms = 0; uint8_t g_cal_source = 0; uint32_t g_cal_epoch = 0;
+fusion::cal_cb_t g_cal_cb = nullptr;
 
 // per-node activity (zones / people): slot table by node id
 constexpr int MAX_NODES = 8, MH = 20;             // 10 s of hops
@@ -100,6 +104,8 @@ void vital_from(const gp_vital_t& v, uint32_t age_ms, fusion::NodeVital& out) {
 } // namespace
 
 namespace fusion {
+
+bool calibrate_window(uint32_t now, uint32_t window_ms, bool automatic);   // below
 
 void begin() {
   memset(g_tl, 0, sizeof(g_tl)); memset(g_tl_epoch, 0, sizeof(g_tl_epoch)); memset(g_node_off, 0, sizeof(g_node_off));
@@ -194,6 +200,15 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
     }
     if (ps >= 0) act_score[ps] = pa;
     if (p->vital_valid && gp_age_ms(now, p->vital_ms) < 3 * VITAL_MS && g_nvitals < 9) vital_from(p->vital, gp_age_ms(now, p->vital_ms), g_vitals[g_nvitals++]);
+  }
+
+  // ---- v0.7 auto-calibration: every radar says "nobody" -> the CSI we see is the empty room
+  bool radar_empty = n_radars > 0 && r_state == 0 && r_mov < 10;
+  if (radar_empty) { if (!g_empty_since_ms) g_empty_since_ms = now; } else g_empty_since_ms = 0;
+  uint32_t empty_ms = g_empty_since_ms ? now - g_empty_since_ms : 0;
+  if (empty_ms >= (uint32_t)AUTOCAL_EMPTY_S * 1000 && (!g_last_autocal_ms || now - g_last_autocal_ms >= (uint32_t)AUTOCAL_REPEAT_S * 1000)) {
+    g_last_autocal_ms = now;                         // try again later even if this window was rejected
+    calibrate_window(now, 20000, true);
   }
 
   // ---- rules (mirror of inference.py)
@@ -323,21 +338,35 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
   g_st.sleep_state = sleep; g_st.sleep_min = (uint16_t)(g_sleep_s / 60); g_st.sleep_start_epoch = sleep >= SL_ASLEEP ? g_sleep_start_epoch : 0;
   g_st.armed = g_armed; g_st.intrusion = g_intrusion; g_st.night = night; g_st.sleep_tracking = tracking;
   g_st.still_s = still_s; g_st.inactivity_min = (uint16_t)((present && st != ST_MOVING) ? still_s / 60 : 0);
+  { int nm = 0; for (int i = 0; i < g_nlinks; i++) if (g_links[i].motion >= g_th.motion_on) nm++; g_st.n_links_moving = (uint8_t)nm; }
+  g_st.cal_source = g_cal_source; g_st.cal_epoch = g_cal_epoch; g_st.empty_s = (uint16_t)(empty_ms / 1000 > 65535 ? 65535 : empty_ms / 1000);
   timeline_add(st, now);
 }
 
-bool calibrate() {
-  uint32_t now = millis(); float vals[HIST]; int n = 0;
-  for (int i = 0; i < g_hist_n; i++) if (now - g_hist[i].ms <= 10000) vals[n++] = g_hist[i].motion;
+// Empty-room baseline = 90th percentile of the motion index over the last window_ms.
+// Thresholds follow the baseline (x2.2 on, x1.4 off) with floors so a very quiet room
+// does not become hypersensitive, and a ceiling so a person the radar missed cannot
+// push the thresholds out of reach.
+bool calibrate_window(uint32_t now, uint32_t window_ms, bool automatic) {
+  float vals[HIST]; int n = 0;
+  for (int i = 0; i < g_hist_n; i++) if (now - g_hist[i].ms <= window_ms) vals[n++] = g_hist[i].motion;
   if (n < 5) return false;
   for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) if (vals[j] < vals[i]) { float t = vals[i]; vals[i] = vals[j]; vals[j] = t; }
   float base = vals[(int)(0.9f * (n - 1))];
+  if (automatic && base > 0.06f) return false;      // too much motion for an "empty" room: somebody is there, radar or not
   g_baseline = base;
-  g_th.motion_on = fmaxf(0.02f, base * 2.2f);
-  g_th.motion_off = fmaxf(0.012f, base * 1.4f);
-  push_event(EV_CALIBRATED, 0, 0, now);
+  g_th.motion_on = fminf(0.12f, fmaxf(0.02f, base * 2.2f));
+  g_th.motion_off = fminf(0.08f, fmaxf(0.012f, base * 1.4f));
+  g_cal_source = automatic ? 2 : 1; g_cal_epoch = epoch_now();
+  push_event(EV_CALIBRATED, 0, 0, now, (uint16_t)(base * 10000));
+  Serial.printf("[fusion] %s calibration: baseline %.4f -> on %.3f / off %.3f\n", automatic ? "auto" : "manual", base, g_th.motion_on, g_th.motion_off);
+  if (g_cal_cb) g_cal_cb(g_th.motion_on, g_th.motion_off, g_baseline, automatic);
   return true;
 }
+
+bool calibrate() { return calibrate_window(millis(), 10000, false); }
+void onCalibrated(cal_cb_t cb) { g_cal_cb = cb; }
+void setThresholds(float on, float off, float base, uint8_t source) { g_th.motion_on = on; g_th.motion_off = off; g_baseline = base; g_cal_source = source; }
 
 int linkCount() { return g_nlinks; }
 const LinkView* link(int i) { return (i >= 0 && i < g_nlinks) ? &g_links[i] : nullptr; }
@@ -383,3 +412,5 @@ bool timelineAt(int back, Minute& out, uint32_t& ep) {
 }
 
 } // namespace fusion
+
+#endif // GS_HUB
