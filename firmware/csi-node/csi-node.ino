@@ -461,6 +461,9 @@ void onWifiUp() {
 
 void wifiTick(uint32_t now) {
   bool up = WiFi.status() == WL_CONNECTED;
+  static bool probesPaused = false;                                       // quiet radio while the phone app may be scanning through us
+  if (prov::running() && !up) { if (!probesPaused) { probesPaused = true; net::setProbeHz(0); Serial.println("[prov] sounding paused so the Wi-Fi scan is clean"); } }
+  else if (probesPaused) { probesPaused = false; net::setProbeHz(PROBE_HZ_DEFAULT); Serial.println("[probe] sounding resumed"); }
   if (up && !wifiUp) { wifiAttempting = false; onWifiUp(); }
   if (!up && wifiUp) { wifiUp = false; wifiDownSince = now; wifiLastTry = now; wifiAttempting = false; hubweb::setWifiInfo(false, wifiSsid); wifiPin(); Serial.println("[wifi] lost -- sensing continues, reconnecting in the background"); }
   if (up) return;
@@ -470,10 +473,6 @@ void wifiTick(uint32_t now) {
     strcpy(wifiSsid, s); strcpy(wifiPass, p); wifiAttempt(now);
     Serial.printf("[wifi] trying '%s' from the setup page\n", wifiSsid); return;
   }
-  static bool probesPaused = false;
-  if (prov::running()) {                                                  // phone app may be talking to us: quiet radio, but keep our own retries
-    if (!probesPaused) { probesPaused = true; net::setProbeHz(0); Serial.println("[prov] sounding paused so the Wi-Fi scan is clean"); }   // HELLO keeps the sensors locked
-  } else if (probesPaused) { probesPaused = false; net::setProbeHz(PROBE_HZ_DEFAULT); }
   if (wifiAttempting) {
     if (now - wifiAttemptMs > 12000) { wifiAttempting = false; if (!prov::running()) wifiPin(); Serial.printf("[wifi] '%s' not reachable (%d); next try in %u s\n", wifiSsid, (int)WiFi.status(), WIFI_RETRY_MS / 1000); }
   } else if (wifiSsid[0] && now - wifiLastTry >= WIFI_RETRY_MS) wifiAttempt(now);
