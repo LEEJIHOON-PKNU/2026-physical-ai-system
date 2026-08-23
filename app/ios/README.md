@@ -1,6 +1,6 @@
 # GroundingCare — iPhone 앱 (SwiftUI)
 
-Mac + Xcode 15 이상이 필요하다 (이 저장소는 Xcode 없이 작성·타입검사됨).
+Mac + Xcode 15 이상이 필요하다. **2026-08-24: 이 Mac에 Xcode 26.6 + iOS 26.5 플랫폼 설치 완료, `xcodebuild … -sdk iphoneos` 빌드 성공(BUILD SUCCEEDED).** 아이폰에 넣으려면 Xcode › Settings › Accounts에 Apple ID 한 번 추가 → Signing에서 Team 선택 → ▶ 뿐이다.
 
 ```bash
 brew install xcodegen            # 이미 설치돼 있음

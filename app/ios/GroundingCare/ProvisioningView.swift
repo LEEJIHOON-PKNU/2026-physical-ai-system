@@ -69,7 +69,7 @@ final class ProvisioningModel: NSObject, ObservableObject, ESPDeviceConnectionDe
 
     func reset() { device?.disconnect(); device = nil; networks = []; password = ""; step = .idle }
 
-    static func ssid(_ n: ESPWifiNetwork) -> String { String(data: n.ssid, encoding: .utf8) ?? "" }
+    static func ssid(_ n: ESPWifiNetwork) -> String { n.ssid }
     static func isOpen(_ n: ESPWifiNetwork) -> Bool { n.auth == .open }
 
     // MARK: ESPDeviceConnectionDelegate — the app answers for the user (no code to type)
