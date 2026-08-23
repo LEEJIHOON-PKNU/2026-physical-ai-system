@@ -3,6 +3,7 @@ runs the inference loop and exposes the query API used by the REST layer."""
 from __future__ import annotations
 
 import asyncio
+import threading
 import json
 import time
 import uuid
@@ -245,6 +246,24 @@ class Hub:
             else:
                 self.set_recording(False)
 
+    def _hub_record(self, on: bool) -> None:
+        """v0.7: raw CSI is streamed only while a session records.  The ESP hub's address is known
+        from its 1 Hz snapshot, so tell it directly over HTTP (no broker needed)."""
+        snap = self.store.hub_snapshot or {}
+        addr = snap.get("hub_addr")
+        if not addr:
+            return
+        def _go():
+            try:
+                import httpx
+                if on:
+                    httpx.post(f"http://{addr}/api/record/start", json={"lab": self.advertise, "name": "lab"}, timeout=8)
+                else:
+                    httpx.post(f"http://{addr}/api/record/stop", json={}, timeout=8)
+            except Exception as e:  # noqa: BLE001
+                print(f"[hub] esp hub record {'start' if on else 'stop'} failed: {e}")
+        threading.Thread(target=_go, daemon=True).start()
+
     def set_recording(self, on: bool, name: str = "", meta: Optional[dict] = None):
         """Start/stop a session (files + DB) AND tell every node to stream raw CSI to this lab station."""
         if on:
@@ -254,6 +273,7 @@ class Hub:
             self.db.start_session(sid, name, self.store.session_meta, str(self.store.session_dir))
             if self.bridge:
                 self.bridge.command_all({"record": True, "lab": self.advertise, "source": "lab"})
+            self._hub_record(True)
             self._broadcast({"type": "session", "recording": True, "session_id": sid})
             return sid
         sid = self.store.session_id
@@ -273,6 +293,7 @@ class Hub:
         self.collector.stop_protocol()
         if self.bridge:
             self.bridge.command_all({"record": False, "source": "lab"})
+        self._hub_record(False)
         self._broadcast({"type": "session", "recording": False, "session_id": None})
         return meta_out
 

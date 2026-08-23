@@ -3,6 +3,7 @@
 #if GS_HUB
 #include <WiFi.h>
 #include <WiFiProv.h>
+#include <esp_wifi.h>
 #include <string.h>
 
 namespace {
@@ -20,8 +21,14 @@ void onEvent(arduino_event_t* e) {
       g_have = true;
       Serial.printf("[prov] Wi-Fi '%s' received from the phone app\n", g_ssid);
       break;
-    case ARDUINO_EVENT_PROV_CRED_FAIL: Serial.println("[prov] the app's Wi-Fi did not work (wrong password / not found) -- try again in the app"); break;
-    case ARDUINO_EVENT_PROV_CRED_SUCCESS: Serial.println("[prov] Wi-Fi confirmed by the phone app"); break;
+    case ARDUINO_EVENT_PROV_CRED_FAIL:
+      Serial.printf("[prov] the app's Wi-Fi did not work (%s) -- the app can try again\n", e->event_info.prov_fail_reason == NETWORK_PROV_WIFI_STA_AUTH_ERROR ? "wrong password" : "network not found on 2.4 GHz");
+      network_prov_mgr_reset_wifi_sm_state_on_failure();          // keep advertising; let the person pick again
+      break;
+    case ARDUINO_EVENT_PROV_CRED_SUCCESS: {                       // the manager connected with them: read them back
+      wifi_config_t c; if (esp_wifi_get_config(WIFI_IF_STA, &c) == ESP_OK && c.sta.ssid[0]) {
+        strncpy(g_ssid, (const char*)c.sta.ssid, sizeof(g_ssid) - 1); strncpy(g_pass, (const char*)c.sta.password, sizeof(g_pass) - 1); g_have = true; }
+      Serial.printf("[prov] Wi-Fi '%s' confirmed by the phone app\n", g_ssid); break; }
     case ARDUINO_EVENT_PROV_END: g_running = false; Serial.println("[prov] provisioning ended"); break;
     default: break;
   }

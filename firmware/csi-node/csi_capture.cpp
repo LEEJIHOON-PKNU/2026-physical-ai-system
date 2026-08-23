@@ -68,6 +68,11 @@ inline uint8_t classify(const uint8_t* mac, uint8_t& src_node) {
 // Runs in the Wi-Fi task.  Copy out and leave; the buffer dies on return.
 void on_csi(void* /*ctx*/, wifi_csi_info_t* info) {
   if (!info || !info->buf || info->len == 0) return;
+  // v0.7: only broadcast frames count -- our sounding probes, HELLOs and the router's beacons.
+  // A sensor's unicast relay / feature frames come from the same MAC but are different PPDUs
+  // (other length, other scaling); mixing their CSI into the link looked like motion.
+  static const uint8_t BC[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+  if (memcmp(info->dmac, BC, 6) != 0) return;
   uint8_t src_node = 0;
   uint8_t flags = classify(info->mac, src_node);
   if (flags == 0xFF) return;

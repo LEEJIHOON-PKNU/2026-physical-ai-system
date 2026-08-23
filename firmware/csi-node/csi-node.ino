@@ -410,7 +410,7 @@ void onHubHello(const uint8_t* /*mac*/, uint8_t /*channel*/, const uint8_t bssid
 #if GS_HUB
 // hub: a sensor without an IP hands us its lab datagrams; forward them to the server
 void onRelayedRaw(const uint8_t* datagram, size_t len) {
-  if (!csi::hubSet() || !udp.beginPacket(csi::hubIp(), csi::hubPort())) return;
+  if (!wifiUp || !csi::hubSet() || !udp.beginPacket(csi::hubIp(), csi::hubPort())) return;
   udp.write(datagram, len); udp.endPacket();
 }
 
@@ -434,7 +434,7 @@ void wifiStart() {
   if (setupap::load(s, sizeof(s), p, sizeof(p))) { strcpy(wifiSsid, s); strcpy(wifiPass, p); Serial.printf("[wifi] using the Wi-Fi saved from the setup page: '%s'\n", wifiSsid); }
   WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setHostname(DEVICE_NAME); WiFi.setAutoReconnect(false);
   wifiDownSince = millis();
-  if (!wifiSsid[0]) { Serial.println("[wifi] no credentials -> phone setup (Bluetooth app + setup Wi-Fi)"); wifiPin(); setupap::start(); prov::start(); return; }
+  if (!wifiSsid[0]) { Serial.println("[wifi] no credentials -> phone app setup over Bluetooth"); wifiPin(); prov::start(); return; }
   wifiAttempt(millis());
   Serial.printf("[wifi] connecting to '%s'", wifiSsid);
   uint32_t t0 = millis();                              // short wait so the boot log shows the IP; never fatal
@@ -465,15 +465,21 @@ void wifiTick(uint32_t now) {
   if (!up && wifiUp) { wifiUp = false; wifiDownSince = now; wifiLastTry = now; wifiAttempting = false; hubweb::setWifiInfo(false, wifiSsid); wifiPin(); Serial.println("[wifi] lost -- sensing continues, reconnecting in the background"); }
   if (up) return;
   char s[33], p[65];
-  if (prov::takeCredentials(s, sizeof(s), p, sizeof(p))) { setupap::save(s, p); strcpy(wifiSsid, s); strcpy(wifiPass, p); wifiAttempt(now); Serial.printf("[wifi] trying '%s' from the phone app\n", wifiSsid); return; }
+  if (prov::takeCredentials(s, sizeof(s), p, sizeof(p))) { setupap::save(s, p); strcpy(wifiSsid, s); strcpy(wifiPass, p); Serial.printf("[wifi] '%s' saved from the phone app\n", wifiSsid); if (!prov::running()) wifiAttempt(now); return; }
   if (setupap::takePending(s, sizeof(s), p, sizeof(p))) {
     strcpy(wifiSsid, s); strcpy(wifiPass, p); wifiAttempt(now);
     Serial.printf("[wifi] trying '%s' from the setup page\n", wifiSsid); return;
   }
+  static bool probesPaused = false;
+  if (prov::running()) {                                                  // phone app may be talking to us: quiet radio, but keep our own retries
+    if (!probesPaused) { probesPaused = true; net::setProbeHz(0); Serial.println("[prov] sounding paused so the Wi-Fi scan is clean"); }   // HELLO keeps the sensors locked
+  } else if (probesPaused) { probesPaused = false; net::setProbeHz(PROBE_HZ_DEFAULT); }
   if (wifiAttempting) {
-    if (now - wifiAttemptMs > 12000) { wifiAttempting = false; wifiPin(); Serial.printf("[wifi] '%s' not reachable (%d); next try in %u s\n", wifiSsid, (int)WiFi.status(), WIFI_RETRY_MS / 1000); }
+    if (now - wifiAttemptMs > 12000) { wifiAttempting = false; if (!prov::running()) wifiPin(); Serial.printf("[wifi] '%s' not reachable (%d); next try in %u s\n", wifiSsid, (int)WiFi.status(), WIFI_RETRY_MS / 1000); }
   } else if (wifiSsid[0] && now - wifiLastTry >= WIFI_RETRY_MS) wifiAttempt(now);
-  if (!setupap::running() && now - wifiDownSince >= 60000) { setupap::setStatus(wifiSsid[0] ? "저장된 Wi-Fi에 연결되지 않아요. 이름/비밀번호를 다시 넣어 주세요." : ""); setupap::start(); prov::start(); }
+  else if (!wifiUp && now - wifiDownSince >= 60000 && now - wifiLastTry >= 5000) prov::start();   // provisioning ended without Wi-Fi -> advertise again
+
+  if (!prov::running() && !setupap::running() && now - wifiDownSince >= 60000) prov::start();
 }
 
 // the server (laptop now, cloud gateway later) announces itself: "GSLAB" + port, every 2 s
@@ -486,16 +492,15 @@ void beaconTick(uint32_t now) {
   uint16_t port = b[5] | (b[6] << 8); IPAddress ip = beaconUdp.remoteIP();
   char a[32]; snprintf(a, sizeof(a), "%s:%u", ip.toString().c_str(), port);
   lastBeaconMs = now;
-  if (strcmp(a, labAddr) != 0 || !recording) {
-    applyLab(a);
-    Serial.printf("[lab] server found by beacon %s -> streaming\n", a);
-    setRecording(true);
+  if (strcmp(a, labAddr) != 0) {
+    applyLab(a); saveLab(labAddr, recording); hubweb::setRecording(recording, labAddr);
+    Serial.printf("[lab] server found by beacon %s -> 1 Hz summary (raw stream only while the server records)\n", a);
   }
 }
 
 // 1 Hz: the whole installation in 142 bytes (type 5)
 void sendSnapshot(uint32_t now) {
-  if (!csi::hubSet()) return;
+  if (!wifiUp || !csi::hubSet()) return;
   const fusion::State& s = fusion::state();
   gp_snapshot_t sn = {};
   sn.state = s.state; sn.activity = s.activity; sn.activity_conf = (uint8_t)(s.activity_conf * 100); sn.presence_pct = (uint8_t)(s.presence * 100);
@@ -707,12 +712,18 @@ void publishTelemetry() {
   s.probe_tx = net::probeTx(); s.probe_hz = net::probeHz(); s.wifi_rssi = WiFi.RSSI(); s.phy_mode = net::phyMode();
   s.bat_mv = batteryMv(); s.free_heap_kb = ESP.getFreeHeap() / 1024; s.radar_frames = radar::frames();
   lastBat = s.bat_mv;
-  if (recording && NODE_ID) csi::sendStats(udp, s);
+  if (recording && canUdpNow()) csi::sendStats(udp, s);
   net::setBattery(s.bat_mv);
 #if GS_HUB
   publishTelemetryMqtt(s);
 #endif
 }
+
+#if GS_HUB
+bool canUdpNow() { return wifiUp; }
+#else
+bool canUdpNow() { return NODE_ID != 0; }
+#endif
 
 // ---------------------------------------------------------------------------
 void setup() {
@@ -812,10 +823,16 @@ void serialTick() {
           JsonDocument doc;
           if (deserializeJson(doc, line) == DeserializationError::Ok) {
             if (doc["status"].is<bool>()) {
-              Serial.printf("[status] role=%s id=%u radar=%d wifi=%d ip=%s peers=%d lab=%s streaming=%d fw=%s\n", GS_HUB ? "hub" : "sensor", NODE_ID, radarOk,
-                            WiFi.status() == WL_CONNECTED, WiFi.localIP().toString().c_str(), net::peerCount(), labAddr, recording, FW_VERSION);
+              Serial.printf("[status] role=%s id=%u radar=%d wifi=%d ip=%s peers=%d lab=%s streaming=%d fw=%s heap=%u/%u\n", GS_HUB ? "hub" : "sensor", NODE_ID, radarOk,
+                            WiFi.status() == WL_CONNECTED, WiFi.localIP().toString().c_str(), net::peerCount(), labAddr, recording, FW_VERSION, (unsigned)ESP.getFreeHeap(), (unsigned)ESP.getMinFreeHeap());
             }
 #if GS_HUB
+            if (doc["scan"].is<bool>()) {                         // what 2.4 GHz networks can this hub see?  (setup diagnostics)
+              int n = WiFi.scanNetworks(false, false, false, 300);
+              Serial.printf("[scan] %d networks\n", n);
+              for (int i = 0; i < n; i++) Serial.printf("[scan] %2d  %-32s ch%2d %4d dBm %s\n", i + 1, WiFi.SSID(i).c_str(), WiFi.channel(i), WiFi.RSSI(i), WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? "open" : "");
+              WiFi.scanDelete();
+            }
             handleCommandJson(doc);
 #else
             if (doc["reboot"].is<bool>() && doc["reboot"]) { delay(100); ESP.restart(); }
@@ -840,7 +857,11 @@ void loop() {
 #endif
 
   radar::loop();
+#if GS_HUB
+  csi::pump(udp, recording && wifiUp);
+#else
   csi::pump(udp, recording && NODE_ID != 0);
+#endif
   net::loop(now);
 
   gp_radar_t r;
@@ -869,7 +890,7 @@ void loop() {
 #if GS_HUB
     fusion::setMyVital(myVital, now);
 #endif
-    if (recording && NODE_ID) csi::sendVital(udp, myVital);
+    if (recording && canUdpNow()) csi::sendVital(udp, myVital);
   }
   if (now - lastSec >= 1000) {
     lastSec = now;
@@ -878,7 +899,12 @@ void loop() {
     hubSecondTick(now);
 #endif
   }
-  if (recording && NODE_ID && now - lastRadarUdp >= 1000 / RADAR_UDP_HZ && radarNow.frame_count) { lastRadarUdp = now; csi::sendRadar(udp, radarNow); }
+#if GS_HUB
+  bool canUdp = wifiUp;
+#else
+  bool canUdp = NODE_ID != 0;
+#endif
+  if (recording && canUdp && now - lastRadarUdp >= 1000 / RADAR_UDP_HZ && radarNow.frame_count) { lastRadarUdp = now; csi::sendRadar(udp, radarNow); }
 #if GS_HUB
   if (mqttEnabled && now - lastRadarMqtt >= RADAR_MQTT_MS && radarNow.frame_count) { lastRadarMqtt = now; publishRadarMqtt(radarNow); }
 #endif
