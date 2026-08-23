@@ -9,13 +9,19 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    NavigationLink { ProvisioningView() } label: {
+                        Label("새 허브 연결 (Wi-Fi 넣기)", systemImage: "plus.circle.fill")
+                    }
+                    Text("허브를 처음 켰거나 집 Wi-Fi 가 바뀌었을 때. 앱이 허브를 찾아 Wi-Fi 목록을 보여 주고, 비밀번호만 넣으면 됩니다.").font(.caption).foregroundStyle(.secondary)
+                }
                 Section("허브") {
                     TextField("http://groundingsense.local", text: $url)
                         .autocorrectionDisabled()
                         .noAutoCapitalization()
                     Button("연결") { hub.baseURL = url }
                     LabeledContent("상태", value: hub.connected ? "연결됨" : "끊김")
-                    Text("ESP 허브(자동 선출): http://groundingsense.local · 랩 스테이션(노트북): http://<IP>:8000").font(.caption).foregroundStyle(.secondary)
+                    Text("허브: http://groundingsense.local (자동) · 서버(노트북): http://<IP>:8000").font(.caption).foregroundStyle(.secondary)
                     if let e = hub.lastError { Text(e).font(.caption).foregroundStyle(.secondary) }
                 }
                 Section("잠금화면 Live Activity") {

@@ -11,9 +11,21 @@ struct DashboardView: View {
                     StateCard(state: hub.state, connected: hub.connected)
                     MotionChart(history: hub.history)
                     ForEach(hub.nodes) { NodeRow(node: $0) }
-                    if hub.nodes.isEmpty {
+                    if !hub.connected {
+                        // first run / new home: the only thing a person has to do is pick their Wi-Fi
+                        NavigationLink { ProvisioningView() } label: {
+                            VStack(spacing: 8) {
+                                Image(systemName: "wifi.router").font(.system(size: 40))
+                                Text("허브를 집 Wi-Fi 에 연결하세요").font(.headline)
+                                Text("전원을 꽂은 허브를 앱이 찾아 줍니다. Wi-Fi 를 고르고 비밀번호만 넣으면 끝.").font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                                Text("허브 연결 시작").padding(.vertical, 8).frame(maxWidth: .infinity).background(Color.accentColor).foregroundStyle(.white).clipShape(RoundedRectangle(cornerRadius: 10))
+                            }
+                            .padding().frame(maxWidth: .infinity).background(Color(.secondarySystemBackground)).clipShape(RoundedRectangle(cornerRadius: 16))
+                        }
+                        .buttonStyle(.plain)
+                    } else if hub.nodes.isEmpty {
                         ContentUnavailableView("노드가 없습니다", systemImage: "antenna.radiowaves.left.and.right.slash",
-                                               description: Text("허브 주소를 설정에서 확인하세요.\n\(hub.baseURL)"))
+                                               description: Text("센서 전원을 확인하세요.\n\(hub.baseURL)"))
                     }
                 }
                 .padding()

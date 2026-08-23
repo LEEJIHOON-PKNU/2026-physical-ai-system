@@ -25,12 +25,12 @@
 | 순서 | 사용자가 하는 일 | 장치가 하는 일 |
 |---|---|---|
 | ① | 허브·센서 전원 꽂기 (USB) | 센서는 허브를 찾아 번호를 받음. 허브는 Wi-Fi가 없으면 1분 안에 **블루투스로 "나 설정해 줘"** 광고 |
-| ② | 폰에 무료 앱 **"ESP BLE Provisioning"**(App Store/Play, Espressif) 열기 → **QR 찍기**(아래 스티커) 또는 목록에서 `PROV_GroundingSense` 선택 | 허브가 주변 Wi-Fi 목록을 폰에 보냄 |
+| ② | **우리 앱 GroundingCare**(app/ios) 열기 → 홈에 뜨는 "허브 연결 시작" 누르기 (앱이 블루투스로 허브를 찾음). *팀 앱을 아직 못 깐 폰은* 무료 앱 "ESP BLE Provisioning"으로 QR(아래)을 찍어도 같은 결과 | 허브가 주변 Wi-Fi 목록을 폰에 보냄 |
 | ③ | 목록에서 집 Wi-Fi 고르고 **비밀번호만** 입력 | 허브가 집 Wi-Fi에 붙고, 노트북/서버를 스스로 찾아 전송 시작. 앱에 "성공" 표시 |
 
 ![QR 스티커](figures/prov_qr.png)
 
-QR 내용: `{"ver":"v1","name":"PROV_GroundingSense","pop":"grounding","transport":"ble"}` — 케이스에 붙여 두면 앱이 찍고 바로 진행한다(인증 코드 `grounding`은 QR에 들어 있어 손으로 칠 일 없음). 같은 프로토콜(Espressif 프로비저닝, BLE)을 쓰는 SDK(`ESPProvision` iOS/Android)가 있어 **우리 앱(app/ios)에 같은 화면을 넣을 수 있다** — 팀 앱이 나오기 전까지는 위 공식 앱으로 동일하게 된다. 보조 수단: 폰 Wi-Fi 목록의 `GroundingSense-Setup`에 붙으면 뜨는 설정 화면.
+QR 내용: `{"ver":"v1","name":"PROV_GroundingSense","pop":"grounding","transport":"ble"}` — 케이스에 붙여 두면 앱이 찍고 바로 진행한다(인증 코드 `grounding`은 QR에 들어 있어 손으로 칠 일 없음). 우리 앱의 `ProvisioningView`(`app/ios`)가 이 프로토콜(Espressif `ESPProvision` SDK, BLE)로 허브와 대화한다 — Xcode에서 한 번 빌드해 폰에 넣으면 된다(`app/ios/README.md`). 보조 수단: 폰 Wi-Fi 목록의 `GroundingSense-Setup`에 붙으면 뜨는 설정 화면.
 
 ## 2-0. 팀 내부용: 보드 다 꽂고 명령 한 줄
 

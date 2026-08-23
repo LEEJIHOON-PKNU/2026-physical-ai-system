@@ -10,6 +10,8 @@
 		032EF52616847AEDBABD36B7 /* CareWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D462055C9AD9D5532E73551 /* CareWidgetBundle.swift */; };
 		2BA3106713659FF7EC143DB5 /* GroundingCareApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */; };
 		316AA56ED0033E70A0566A35 /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2E5A43A7CA34CE554774D5 /* Notifier.swift */; };
+		4A49B0B16AD3DED6C2E9F78C /* ESPProvision in Frameworks */ = {isa = PBXBuildFile; productRef = A51EA312D8ABC07AB53B1C06 /* ESPProvision */; };
+		652020F8ECBE95F1F3E6F998 /* ProvisioningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E25107FB7C43ED070EEA43F /* ProvisioningView.swift */; };
 		75C12DB4CC17B44321CA1EC2 /* GroundingCareWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		ADD3F015587A3B3B09F9B586 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F21F39476ED787B38417E0 /* Models.swift */; };
 		C12FF41F7E00CFA563C9EAE7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485269921BA1A8ED7DE00D88 /* SettingsView.swift */; };
@@ -48,6 +50,7 @@
 /* Begin PBXFileReference section */
 		0D462055C9AD9D5532E73551 /* CareWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareWidgetBundle.swift; sourceTree = "<group>"; };
 		1E1E93FAF8BBECACF2BF0A8B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		1E25107FB7C43ED070EEA43F /* ProvisioningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProvisioningView.swift; sourceTree = "<group>"; };
 		23F21F39476ED787B38417E0 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		485269921BA1A8ED7DE00D88 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		4D2E5A43A7CA34CE554774D5 /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
@@ -62,6 +65,17 @@
 		DDBACB5E75E421635BD00270 /* TimelineView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimelineView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		C8F82B2B021FC50F0AB53C17 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4A49B0B16AD3DED6C2E9F78C /* ESPProvision in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
 		1DBC6DB7D3B35DE6B552E812 /* GroundingCare */ = {
 			isa = PBXGroup;
@@ -73,6 +87,7 @@
 				C658080033E8D98B48955663 /* Info.plist */,
 				C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */,
 				4D2E5A43A7CA34CE554774D5 /* Notifier.swift */,
+				1E25107FB7C43ED070EEA43F /* ProvisioningView.swift */,
 				485269921BA1A8ED7DE00D88 /* SettingsView.swift */,
 				DDBACB5E75E421635BD00270 /* TimelineView.swift */,
 				B5CEA55819079A171E913B8A /* Shared */,
@@ -123,6 +138,7 @@
 			buildConfigurationList = 7F09D49D65A42B856D8457A6 /* Build configuration list for PBXNativeTarget "GroundingCare" */;
 			buildPhases = (
 				55F7B43D8D70D614FD8306FD /* Sources */,
+				C8F82B2B021FC50F0AB53C17 /* Frameworks */,
 				01450B49BC36457533564F43 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
@@ -132,6 +148,7 @@
 			);
 			name = GroundingCare;
 			packageProductDependencies = (
+				A51EA312D8ABC07AB53B1C06 /* ESPProvision */,
 			);
 			productName = GroundingCare;
 			productReference = A7D1559F6EE4C01A5B59812E /* GroundingCare.app */;
@@ -182,6 +199,9 @@
 			);
 			mainGroup = BBC2C3EFCAB992D465AD8F6A;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				2E0B0FA1DD59917F23087F3A /* XCRemoteSwiftPackageReference "esp-idf-provisioning-ios" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 6B0B3504B7B39698090CC27C /* Products */;
 			projectDirPath = "";
@@ -205,6 +225,7 @@
 				EF8D72C9886CCC4DB3E1D11A /* LiveActivityManager.swift in Sources */,
 				ADD3F015587A3B3B09F9B586 /* Models.swift in Sources */,
 				316AA56ED0033E70A0566A35 /* Notifier.swift in Sources */,
+				652020F8ECBE95F1F3E6F998 /* ProvisioningView.swift in Sources */,
 				C12FF41F7E00CFA563C9EAE7 /* SettingsView.swift in Sources */,
 				DDD4CFE0FD775085A22E2D2D /* TimelineView.swift in Sources */,
 			);
@@ -446,6 +467,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		2E0B0FA1DD59917F23087F3A /* XCRemoteSwiftPackageReference "esp-idf-provisioning-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/espressif/esp-idf-provisioning-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.1.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A51EA312D8ABC07AB53B1C06 /* ESPProvision */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2E0B0FA1DD59917F23087F3A /* XCRemoteSwiftPackageReference "esp-idf-provisioning-ios" */;
+			productName = ESPProvision;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = D8A6A2B39E412B477193CE38 /* Project object */;
 }
