@@ -1,5 +1,7 @@
 # CSI-NODE-PWR v2.2
 
+> **8/22:** 차기 보드 **v4.0(JLCPCB PCBA 완성형, 손납땜 = XIAO·레이더 2개)** 는 `v4/README.md`. 이 v2.2 보드를 부품 없이 쓰는 방법은 `../docs/MINIMAL_BUILD.md`.
+
 > **이번 주 결정(8/20):** 이 v2.2 기판을 그대로 쓴다. 레이더(LD2410C-P)는 `docs/PERFBOARD.md`의 만능기판 어댑터로 연결.
 > 통합 보드 v3.0(레이더 직결·TP4056 충전·MT3608 승압·EXP 헤더)은 DRC까지 끝냈지만 주문 시간이 없어 `future_v3/`에 보관했다.
 

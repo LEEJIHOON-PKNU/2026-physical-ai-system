@@ -202,9 +202,32 @@ def gen_mask(layer, name):
 def gen_paste(name):
     g = Gerber(name)
     for (ref, pin), p in D.PADS.items():
-        if p["kind"] == "smd":
+        if p["kind"] != "smd":
+            continue
+        # 풋프린트가 paste={pad: (w, h)} 로 페이스트 개구부를 줄이면(노출 패드 EP) 그 크기로.
+        fp = D.FOOTPRINTS[D.COMP[ref]["fp"]]
+        shrink = fp.get("paste", {}).get(pin)
+        if shrink:
+            w, h = shrink if D.COMP[ref]["rot"] % 180 == 0 else (shrink[1], shrink[0])
+            g.flash(g.rect(w, h), p["x"], p["y"])
+        else:
             g.flash(g.rect(p["w"], p["h"]), p["x"], p["y"])
     return g.render()
+
+
+def gen_jlc_bom(path):
+    """JLCPCB 업로드용 BOM: 4열만. 실장하는(populate) 부품만."""
+    groups = {}
+    for c in D.COMPONENTS:
+        if not c["populate"]:
+            continue
+        key = (c["value"], c["fp"], c["lcsc"])
+        groups.setdefault(key, []).append(c["ref"])
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+        for (value, fp, lcsc), refs in sorted(groups.items(), key=lambda kv: kv[1][0]):
+            w.writerow([value, ",".join(sorted(refs)), fp, lcsc])
 
 
 def gen_silk(side, name):
@@ -290,6 +313,8 @@ def gen_cpl(path):
 
 def gen_purchase_list(path):
     """손조립용 디바이스마트 구매 목록. JLCPCB PCBA BOM과 구분한다."""
+    if not getattr(D, "PURCHASE_ITEMS", None):
+        return
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["Designator", "Qty", "품목", "디바이스마트 상품번호",
@@ -347,6 +372,7 @@ def build(outdir):
             z.write(os.path.join(outdir, name), name)
 
     gen_bom(os.path.join(outdir, f"{base}-BOM.csv"))
+    gen_jlc_bom(os.path.join(outdir, f"{base}-JLCPCB-BOM.csv"))
     gen_cpl(os.path.join(outdir, f"{base}-CPL.csv"))
     gen_purchase_list(os.path.join(outdir, f"{base}-DeviceMart-Purchase.csv"))
     gen_netlist(os.path.join(outdir, f"{base}-netlist.txt"))

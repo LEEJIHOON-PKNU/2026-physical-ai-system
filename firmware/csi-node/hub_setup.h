@@ -19,4 +19,6 @@ namespace setupap {
   void setPending(const char* ssid, const char* pass);                      // same, from USB serial / API (saved too)
   void setStatus(const char* text);   // shown on the page ("connecting to X ...", "wrong password?")
   const char* apIp();
+  String page();                      // the setup page HTML (also served by the hub web at /setup)
+  void rescan();                      // refresh the Wi-Fi list shown on the page
 }

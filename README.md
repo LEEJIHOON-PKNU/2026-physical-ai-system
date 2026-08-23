@@ -1,5 +1,24 @@
 # GroundingSense — Wi-Fi CSI × 24 GHz 레이더 비접촉 생활·건강 모니터링
 
+## 📚 프로젝트 안내 (여기서 시작 — 링크를 따라가면 됩니다)
+
+| 알고 싶은 것 | 문서 | 한 줄 |
+|---|---|---|
+| 전체 그림 · 역할 · 일정 | [docs/PLAYBOOK.md](docs/PLAYBOOK.md) | 무엇을 왜 만드는지, 남의 팀과 다른 점 |
+| **보드에 프로그램 넣기 · Wi-Fi 바꾸기(학교)** | [docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md) | 허브 1대 + 센서 3대, 설정 0, 명령 한 줄(`firmware/setup_all.py`) |
+| 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 기판·레이더·안테나 조립, 사진·번호표 |
+| 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
+| 딥러닝 모델 설계 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) | 데이터 → 규칙 → 결정 트리 → 1D-CNN+BiGRU |
+| 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
+| 서버(랩 스테이션) | [hub/README.md](hub/README.md) | 비콘·요약 패킷·API·DB |
+| iPhone 앱 (허브 연결 · 상태 · 알림) | [app/ios/README.md](app/ios/README.md) | Xcode로 팀원 폰에 설치 |
+| 웹 대시보드 | [web/README.md](web/README.md) | Next.js |
+| 케이스 출력 | [enclosure/print/README.md](enclosure/print/README.md) | Bambu A1 mini, PETG |
+| 완성형 기판 v4 · 부품 | [pcb/v4/README.md](pcb/v4/README.md) · [bom/BOM.md](bom/BOM.md) | JLCPCB PCBA |
+| 기능 목록 (CSI·레이더로 뽑아내는 것) | [docs/FEATURES.md](docs/FEATURES.md) | 재실·활동·낙상·호흡·수면·구역·인원·자동 보정… |
+
+**2026-08-24 현재 상태**: 보드 4대 모두 fw 0.7 (허브 1 + 센서 3, 번호 자동), 허브→서버 자동 연결·4대 값 수신 검증 완료. 학교에서는 [Wi-Fi 바꾸기](docs/FIRMWARE_GUIDE.md#1-1-학교다른-장소로-가져갈-때--wi-fi-바꾸기-3가지-아무거나) 절차대로.
+
 ## 팀원 시작하기 (지식 없어도 됨 — Claude Code가 대신 설치합니다)
 ```bash
 git clone https://github.com/pukyong-Grounding/GroundingSense.git   # 비공개 레포: GitHub 로그인 필요
@@ -30,10 +49,10 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 | `ml/` | 카메라 자동 라벨링(YOLO26-pose, YOLOE 장면) · 데이터셋 · 학습 | 라벨러 실행 확인, 규칙 테스트 5 통과 | `ml/README.md` |
 | `web/` | Next.js 16 대시보드 (워터폴·타임라인·이벤트·수집·발표 모드), ESP 허브/랩 스테이션 모두 지원 | `next build` OK | `web/README.md` |
 | `app/ios/` | SwiftUI iPhone 앱 + Live Activity (XcodeGen), 허브 폴링 | 타입검사 OK, Xcode 빌드는 Mac+Xcode 필요 | `app/ios/README.md` |
-| `pcb/` | CSI-NODE-PWR v2.2 (구매 완료, 그대로 사용) · `future_v3/` 통합 보드 v3.0 보관 | 노드 센서는 **CSI + 레이더뿐** · 레이더는 만능기판 어댑터 `docs/PERFBOARD.md` | `pcb/README.md` |
+| `pcb/` | CSI-NODE-PWR v2.2 (구매 완료) · **`v4/` JLCPCB PCBA 완성형 v4.0 (손납땜 = XIAO·레이더 2개)** · `future_v3/` 보관 | 노드 센서는 **CSI + 레이더뿐** · 하드웨어 경로 3가지: ① `pcb/v4/README.md` ② `docs/MINIMAL_BUILD.md` ③ `docs/PERFBOARD_NODE.md` | `pcb/v4/README.md` |
 | `enclosure/` | Fusion 360 스크립트 **v2.5** (만능기판 레이더 포켓 + 옆면 RP-SMA + 스탠드) · 출력용 2플레이트 프로젝트 | 레이캐스트 검증 56/56 · 슬라이스 경고 0건 | `enclosure/print/README.md` |
 | `bom/` | 실제 구매품 기준 BOM (추가 구매 없음) | 확정 | `bom/BOM.md` |
-| `docs/` | 플레이북(HTML), **결선 상세(WIRING.md)**, **만능기판 어댑터(PERFBOARD.md)**, 기능 조사, PCB 재활용, 출력 가이드 | | `docs/playbook.html` |
+| `docs/` | **하드웨어 가이드(HARDWARE_GUIDE.md — 이것만 따라 하면 됨)**, 플레이북(HTML), 최소 부품 조립(MINIMAL_BUILD.md), **만능기판 단독 노드(PERFBOARD_NODE.md)**, **결선 상세(WIRING.md)**, **만능기판 어댑터(PERFBOARD.md)**, 기능 조사, PCB 재활용, 출력 가이드 | | `docs/playbook.html` |
 
 ## 데이터 수집 (팀원용)
 `hub/start_lab.sh` → 폰으로 `https://<노트북IP>:8443/collect` (QR) → 카메라가 자세를 읽어 **자동 라벨** → CSI·레이더·호흡 특징과 함께 **SQLite(`hub/data/gsense.db`)** 저장 → 페이지에서 DB/zip/npz 다운로드, **모델 학습** 버튼 → 노드용 결정 트리(`model_params.h`)까지 생성. 순서와 문제 해결: `docs/COLLECT.md`. 보드 없이 연습: `python -m gsense.simulator`, 전체 점검 `hub/tests/smoke_e2e.py`.

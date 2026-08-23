@@ -18,3 +18,14 @@ open GroundingCare.xcodeproj     # Signing & Capabilities → Team 선택 → iP
 
 통신은 URLSession(1초 폴링 + 랩 스테이션이면 WebSocket). 외부 라이브러리는 허브 온보딩용 `ESPProvision`(SPM, `project.yml`의 packages)뿐 — Xcode가 처음 열 때 자동으로 받는다. 기본 주소 `http://groundingsense.local` (ESP 허브).
 `Info.plist`는 XcodeGen이 `project.yml`에서 만든다 (LAN http 허용, Live Activity 지원).
+
+
+## 팀원 아이폰에 설치하기
+
+| 방법 | 필요한 것 | 절차 |
+|---|---|---|
+| Xcode로 직접 (무료 Apple ID) | Mac + Xcode, 아이폰을 케이블로 | `cd app/ios && xcodegen generate && open GroundingCare.xcodeproj` → Signing & Capabilities에서 **본인 Apple ID 팀** 선택 → 아이폰 선택 → ▶. 아이폰에서 설정 › 일반 › VPN 및 기기 관리 › 개발자 앱 **신뢰**. 무료 계정은 7일마다 다시 ▶ (최대 3대). |
+| TestFlight | 유료 개발자 계정(연 $99) 1개 | Archive → App Store Connect 업로드 → TestFlight에 팀원 이메일 초대 → 팀원은 TestFlight 앱에서 설치. 90일 유효, 기기 제한 없음. 발표·시연용으로 가장 편함. |
+
+앱이 하는 일: 허브 연결(블루투스로 Wi-Fi 넣기) · 홈(상태·모션·노드 레이더) · 기록 · 알림(낙상 푸시) · 설정(서버 주소, Live Activity, 수집 라벨). 허브 주소는 `http://groundingsense.local`(자동), 서버(노트북)는 `http://<IP>:8000`.
+첫 빌드 때 Xcode가 `ESPProvision` 패키지를 자동으로 받는다(인터넷 필요).

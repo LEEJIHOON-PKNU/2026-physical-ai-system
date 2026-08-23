@@ -43,7 +43,7 @@ build_plate() {
   "$B" --debug 2 --load-settings "$M;$PR" --load-filaments "$FL" \
        --arrange 0 --orient 0 --slice 0 --export-3mf "${name}_SLICED.3mf" --outputdir "$W" "$name.3mf" 2>&1 | grep -E "NON_CRITICAL|error|conflict" | sed 's/.*\] //' || true
   mv "$W/${name}_SLICED.3mf" .
-  python3 tools/sync_settings.py "${name}_SLICED.3mf" "$name.3mf" > /dev/null
+  python3 tools/sync_settings.py "${name}_SLICED.3mf" "$name.3mf" --ref "$M" "$PR" "$FL" --user petg_overrides.json petg_filament.json > /dev/null
   unzip -p "${name}_SLICED.3mf" Metadata/slice_info.config | grep -oE 'key="(prediction|weight|support_used)" value="[^"]*"' | tr '\n' ' '; echo
 }
 # Plate A (tall, ~30-34 mm): cover + stand.   Plate B (low, ~11-16 mm): tray + coupon (roof-down).
@@ -60,7 +60,7 @@ python3 tools/merge_plates.py CSI-NODE-PWR_v25_2plates.3mf CSI-NODE-PWR_v25_plat
      --arrange 0 --orient 0 --slice 0 --export-3mf CSI-NODE-PWR_v25_2plates_SLICED.3mf --outputdir "$W" \
      CSI-NODE-PWR_v25_2plates.3mf 2>&1 | grep -E "NON_CRITICAL|error|conflict" | sed 's/.*\] //' || true
 mv "$W/CSI-NODE-PWR_v25_2plates_SLICED.3mf" .
-python3 tools/sync_settings.py CSI-NODE-PWR_v25_2plates_SLICED.3mf CSI-NODE-PWR_v25_2plates.3mf
+python3 tools/sync_settings.py CSI-NODE-PWR_v25_2plates_SLICED.3mf CSI-NODE-PWR_v25_2plates.3mf --ref "$M" "$PR" "$FL" --user petg_overrides.json petg_filament.json
 
 echo "== check every sliced file (settings GUI-identical, extrusion inside the bed, real A1 mini start G-code)"
 for f in CSI-NODE-PWR_v25_2plates_SLICED.3mf CSI-NODE-PWR_v25_plateA_cover_stand_SLICED.3mf CSI-NODE-PWR_v25_plateB_tray_coupon_SLICED.3mf; do

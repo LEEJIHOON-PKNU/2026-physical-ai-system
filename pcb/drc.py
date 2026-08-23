@@ -159,10 +159,12 @@ def run(verbose=True):
                 break
 
     for h in D.HOLES:
-        keep = h["d"] / 2.0 + D.DRC_MIN_EDGE_CLEARANCE
+        # 부품 풋프린트의 위치결정 핀 구멍(NPTH, ø0.7~0.9)은 제조사 랜드패턴 자체가
+        # 패드와 가깝다. 그런 구멍은 dict 에 clr 를 따로 준다 (JLCPCB NPTH-동박 0.2mm).
+        need = h.get("clr", D.DRC_MIN_EDGE_CLEARANCE)
         for s in shapes:
             d = poly_dist(s.poly, [(h["x"], h["y"])]) - s.r - h["d"] / 2.0
-            if d < D.DRC_MIN_EDGE_CLEARANCE - 1e-9:
+            if d < need - 1e-9:
                 errors.append(
                     f"HOLE CLEARANCE {d:.3f}mm : hole({h['x']},{h['y']}"
                     f" ø{h['d']}) <-> {s.tag}")

@@ -278,6 +278,7 @@ void onHubRecord(bool on, const char* lab) {
   if (on && ip.fromString(b)) hubSend(0, CMD_LAB_ADDR, (uint32_t)ip[0] | ((uint32_t)ip[1] << 8) | ((uint32_t)ip[2] << 16) | ((uint32_t)ip[3] << 24), port);
   hubSend(0, CMD_RECORD, on ? 1 : 0, 0);
 }
+void onHubWifi(const char* ssid, const char* pass) { setupap::setPending(ssid, pass); Serial.printf("[wifi] new Wi-Fi '%s' from the web page\n", ssid); }
 bool onHubLab(const char* addr) { if (!applyLab(addr)) return false; saveLab(labAddr, recording); hubweb::setRecording(recording, labAddr); return true; }
 
 // ---------------------------------------------------------------------------
@@ -434,7 +435,7 @@ void wifiStart() {
   if (setupap::load(s, sizeof(s), p, sizeof(p))) { strcpy(wifiSsid, s); strcpy(wifiPass, p); Serial.printf("[wifi] using the Wi-Fi saved from the setup page: '%s'\n", wifiSsid); }
   WiFi.mode(WIFI_STA); WiFi.setSleep(false); WiFi.setHostname(DEVICE_NAME); WiFi.setAutoReconnect(false);
   wifiDownSince = millis();
-  if (!wifiSsid[0]) { Serial.println("[wifi] no credentials -> phone app setup over Bluetooth"); wifiPin(); prov::start(); return; }
+  if (!wifiSsid[0]) { Serial.println("[wifi] no credentials -> phone setup (Bluetooth app + Wi-Fi GroundingSense-Setup)"); wifiPin(); setupap::start(); prov::start(); return; }
   wifiAttempt(millis());
   Serial.printf("[wifi] connecting to '%s'", wifiSsid);
   uint32_t t0 = millis();                              // short wait so the boot log shows the IP; never fatal
@@ -466,8 +467,12 @@ void wifiTick(uint32_t now) {
   else if (probesPaused) { probesPaused = false; net::setProbeHz(PROBE_HZ_DEFAULT); Serial.println("[probe] sounding resumed"); }
   if (up && !wifiUp) { wifiAttempting = false; onWifiUp(); }
   if (!up && wifiUp) { wifiUp = false; wifiDownSince = now; wifiLastTry = now; wifiAttempting = false; hubweb::setWifiInfo(false, wifiSsid); wifiPin(); Serial.println("[wifi] lost -- sensing continues, reconnecting in the background"); }
-  if (up) return;
   char s[33], p[65];
+  if (up && setupap::takePending(s, sizeof(s), p, sizeof(p))) {           // asked from the dashboard while still connected
+    strcpy(wifiSsid, s); strcpy(wifiPass, p); Serial.printf("[wifi] switching to '%s'\n", wifiSsid);
+    WiFi.disconnect(); wifiUp = false; wifiDownSince = now; hubweb::setWifiInfo(false, wifiSsid); wifiAttempt(now); return;
+  }
+  if (up) return;
   if (prov::takeCredentials(s, sizeof(s), p, sizeof(p))) { setupap::save(s, p); strcpy(wifiSsid, s); strcpy(wifiPass, p); Serial.printf("[wifi] '%s' saved from the phone app\n", wifiSsid); if (!prov::running()) wifiAttempt(now); return; }
   if (setupap::takePending(s, sizeof(s), p, sizeof(p))) {
     strcpy(wifiSsid, s); strcpy(wifiPass, p); wifiAttempt(now);
@@ -478,7 +483,8 @@ void wifiTick(uint32_t now) {
   } else if (wifiSsid[0] && now - wifiLastTry >= WIFI_RETRY_MS) wifiAttempt(now);
   else if (!wifiUp && now - wifiDownSince >= 60000 && now - wifiLastTry >= 5000) prov::start();   // provisioning ended without Wi-Fi -> advertise again
 
-  if (!prov::running() && !setupap::running() && now - wifiDownSince >= 60000) prov::start();
+  if (!setupap::running() && now - wifiDownSince >= 60000) { setupap::setStatus(wifiSsid[0] ? "저장된 Wi-Fi에 연결되지 않아요. 목록에서 다시 골라 주세요." : ""); setupap::start(); }
+  if (!prov::running() && now - wifiDownSince >= 60000) prov::start();
 }
 
 // the server (laptop now, cloud gateway later) announces itself: "GSLAB" + port, every 2 s
@@ -788,6 +794,7 @@ void setup() {
   hubweb::setFillNodesCb(fillNodes);
   hubweb::setIdsCb(fillIds, resetIds);
   hubweb::setLabCb(onHubLab);
+  hubweb::setWifiCb(onHubWifi);
   armedSaved = prefs.getBool("armed", false); if (armedSaved) fusion::setArmed(true, millis());
   fusion::setSleepMode(prefs.getUChar("sleepmode", 0));
   { char key[8]; for (int i = 1; i <= MAX_NODE_ID; i++) { snprintf(key, sizeof(key), "zone%d", i); String nm = prefs.getString(key, ""); if (nm.length()) fusion::setZoneName(i, nm.c_str()); } }

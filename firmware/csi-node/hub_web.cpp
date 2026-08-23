@@ -5,6 +5,7 @@
 #include "espnow_net.h"
 #include "edge_model.h"
 #include "notify.h"
+#include "hub_setup.h"
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
@@ -18,7 +19,7 @@ bool g_running = false, g_recording = false;
 char g_lab[32] = "";
 uint8_t g_node_id = 0; const char* g_fw = "";
 hubweb::record_cb_t g_record_cb = nullptr; hubweb::node_cmd_cb_t g_cmd_cb = nullptr; hubweb::fill_nodes_cb_t g_fill_nodes = nullptr;
-hubweb::fill_ids_cb_t g_fill_ids = nullptr; hubweb::reset_ids_cb_t g_reset_ids = nullptr; hubweb::lab_cb_t g_lab_cb = nullptr;
+hubweb::fill_ids_cb_t g_fill_ids = nullptr; hubweb::reset_ids_cb_t g_reset_ids = nullptr; hubweb::lab_cb_t g_lab_cb = nullptr; hubweb::wifi_cb_t g_wifi_cb = nullptr;
 bool g_wifi_up = false; char g_ssid[33] = "";
 
 const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,6 +36,7 @@ button{background:#0f8b8d;color:#fff;border:0;border-radius:8px;padding:8px 12px
 <div class="c"><h3>노드</h3><div id="nodes"></div></div>
 <div class="c"><h3>동작</h3><button onclick="post('/api/calibrate')">빈 방 기준선 지금 잡기 (보통 자동)</button><button onclick="rec(1)">서버 주소 직접 입력</button><button class="r" onclick="rec(0)">서버 전송 중지</button><button id="arm" onclick="arm()">경계 모드</button><button onclick="sleepmode()">수면 추적: <span id="slm">auto</span></button><div class="m" id="rec"></div><div class="m" id="cal"></div></div>
 <div class="c"><h3>이벤트</h3><div id="ev"></div></div>
+<div class="c"><h3>Wi-Fi 바꾸기 (학교·새 집)</h3><div class="m">다른 곳으로 가져가기 전에 여기서 그곳 Wi-Fi를 미리 넣어 두세요. 현장에서는 폰 앱(블루투스) 또는 Wi-Fi 'GroundingSense-Setup'으로도 됩니다.</div><a href="/setup"><button>Wi-Fi 설정 열기</button></a></div>
 <div class="m">링크·타임라인·그래프는 Next.js 대시보드(web/)에서. 이 페이지는 허브 보드가 직접 서비스합니다.</div>
 </div><script>
 const L={absent:'부재',present_still:'재실 · 정지',moving:'활동 중',fall_suspect:'낙상 의심'};
@@ -248,6 +250,16 @@ void h_lab_set() {
   bool ok = g_lab_cb ? g_lab_cb(addr) : false;
   JsonDocument d; d["ok"] = ok; d["lab"] = g_lab; send_json(d, ok ? 200 : 400);
 }
+// v0.7: change Wi-Fi from the web -- the same page as the setup portal, reachable while still connected
+void h_setup_page() { cors(); g_server->send(200, "text/html", setupap::page()); }
+void h_setup_save() {                                      // form POST from /setup (also accepts JSON {"ssid","pass"})
+  String ssid = g_server->arg("ssid"), pass = g_server->arg("pass");
+  if (!ssid.length()) { JsonDocument in; deserializeJson(in, g_server->arg("plain")); ssid = in["ssid"] | ""; pass = in["pass"] | ""; }
+  if (!ssid.length()) { g_server->send(400, "text/plain", "ssid?"); return; }
+  if (g_wifi_cb) g_wifi_cb(ssid.c_str(), pass.c_str());
+  cors(); g_server->send(200, "text/html", String("<!doctype html><meta charset=utf-8><body style='font-family:sans-serif;padding:24px'><h2>저장됨: ") + ssid + "</h2><p>허브가 30초 안에 이 Wi-Fi로 옮겨 갑니다. 새 네트워크에서 <b>http://groundingsense.local/</b> 로 다시 접속하세요. (연결에 실패하면 1분 뒤 폰 설정용 Wi-Fi 'GroundingSense-Setup' 과 블루투스 설정이 열립니다)</p></body>");
+}
+void h_wifi_scan() { setupap::rescan(); JsonDocument d; d["ok"] = true; send_json(d); }
 void h_notfound() {
   if (g_server->method() == HTTP_OPTIONS) { cors(); g_server->send(204); return; }
   cors(); g_server->send(404, "application/json", "{\"error\":\"not found\"}");
@@ -288,6 +300,10 @@ void start(uint8_t node_id, const char* fw) {
   g_server->on("/api/ids", HTTP_GET, h_ids);
   g_server->on("/api/ids/reset", HTTP_POST, h_ids_reset);
   g_server->on("/api/lab", HTTP_POST, h_lab_set);
+  g_server->on("/setup", HTTP_GET, h_setup_page);
+  g_server->on("/save", HTTP_POST, h_setup_save);
+  g_server->on("/api/wifi", HTTP_POST, h_setup_save);
+  g_server->on("/api/wifi/scan", HTTP_POST, h_wifi_scan);
   g_server->onNotFound(h_notfound);
   g_server->begin();
   if (MDNS.begin("groundingsense")) MDNS.addService("http", "tcp", 80);
@@ -310,6 +326,7 @@ void setFillNodesCb(fill_nodes_cb_t cb) { g_fill_nodes = cb; }
 void setRecording(bool on, const char* lab) { g_recording = on; if (lab) strncpy(g_lab, lab, sizeof(g_lab) - 1); }
 void setIdsCb(fill_ids_cb_t fill, reset_ids_cb_t reset) { g_fill_ids = fill; g_reset_ids = reset; }
 void setLabCb(lab_cb_t cb) { g_lab_cb = cb; }
+void setWifiCb(wifi_cb_t cb) { g_wifi_cb = cb; }
 void setWifiInfo(bool up, const char* ssid) { g_wifi_up = up; if (ssid) { strncpy(g_ssid, ssid, sizeof(g_ssid) - 1); g_ssid[sizeof(g_ssid) - 1] = 0; } }
 
 } // namespace hubweb

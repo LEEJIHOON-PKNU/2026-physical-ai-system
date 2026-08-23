@@ -39,7 +39,8 @@ def _layers_xml():
 
 
 def _f(v):
-    return f"{v:.4f}".rstrip("0").rstrip(".") or "0"
+    s = f"{v:.4f}".rstrip("0").rstrip(".") or "0"
+    return "0" if s == "-0" else s
 
 
 # ----------------------------------------------------------------------------
@@ -234,7 +235,19 @@ def board_xml():
     elements = []
     for c in D.COMPONENTS:
         rot = int(round(c["rot"])) % 360
+        attrs = ""
+        if c.get("lcsc"):
+            # Fusion/EAGLE 의 BOM ULP 가 읽는 속성. JLCPCB 주문용 부품번호.
+            attrs = (f'<attribute name="LCSC" value="{escape(c["lcsc"])}" '
+                     f'x="{_f(c["x"])}" y="{_f(c["y"])}" size="0.6" layer="27" display="off"/>')
+        if not c.get("populate", True):
+            # 'POPULATE' 는 EAGLE 예약 속성(어셈블리 변형)이라 쓰면 Fusion 이 파일을 열지 못한다.
+            attrs += (f'<attribute name="ASSEMBLY" value="HAND-SOLDER" '
+                      f'x="{_f(c["x"])}" y="{_f(c["y"])}" size="0.6" layer="27" display="off"/>')
         elements.append(
+            f'<element name="{c["ref"]}" library="{LIB}" package="{c["fp"]}" '
+            f'value="{escape(c["value"])}" x="{_f(c["x"])}" y="{_f(c["y"])}" '
+            f'rot="R{rot}">{attrs}</element>' if attrs else
             f'<element name="{c["ref"]}" library="{LIB}" package="{c["fp"]}" '
             f'value="{escape(c["value"])}" x="{_f(c["x"])}" y="{_f(c["y"])}" '
             f'rot="R{rot}"/>')
@@ -329,20 +342,19 @@ def schematic_xml():
         nets_xml.append(f'<net name="{net}" class="0">'
                         f'{"".join(segs)}</net>')
 
-    notes = [
-        f'<text x="10" y="175" size="3.048" layer="97">'
-        f'{escape(D.TITLE)} {escape(D.REV)} - Wi-Fi CSI Node Power Carrier'
-        f'</text>',
-        '<text x="10" y="169" size="1.778" layer="97">'
+    lines = getattr(D, "SCH_NOTES", None) or [
+        f'{D.TITLE} {D.REV} - Wi-Fi CSI Node Power Carrier',
         'XIAO ESP32-C6 + 18650 Li-ion (Samsung SDI, button top) '
-        '+ Coms BB521 SMT holder + AT1D-2M3 + U.FL antenna</text>',
-        '<text x="10" y="164" size="1.778" layer="97">'
-        'Power path: BT1+ -&gt; F1(PTC) -&gt; Q1(P-MOS) -&gt; VSYS '
-        '-&gt; J2 (B+/B-) -&gt; XIAO underside BAT pads.</text>',
-        '<text x="10" y="159" size="1.778" layer="97">'
+        '+ Coms BB521 SMT holder + AT1D-2M3 + U.FL antenna',
+        'Power path: BT1+ -> F1(PTC) -> Q1(P-MOS) -> VSYS -> J2 (B+/B-) -> XIAO underside BAT pads.',
         'NOTE: SW1 controls Q1 gate only. Keep SW1 ON while charging via USB-C. '
-        'External antenna needs GPIO3=LOW and GPIO14=HIGH.</text>',
+        'External antenna needs GPIO3=LOW and GPIO14=HIGH.',
     ]
+    notes = []
+    for i, t in enumerate(lines):
+        size = 3.048 if i == 0 else 1.778
+        y = 175 - (0 if i == 0 else 6 + 5 * (i - 1))
+        notes.append(f'<text x="10" y="{y}" size="{size}" layer="97">{escape(t)}</text>')
 
     return (HEADER + _layers_xml() + "\n</layers>\n"
             '<schematic xreflabel="%F%N/%S.%C%R" xrefpart="/%S.%C%R">\n'

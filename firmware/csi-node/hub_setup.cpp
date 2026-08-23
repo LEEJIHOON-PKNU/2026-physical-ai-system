@@ -19,13 +19,25 @@ const char PAGE[] PROGMEM = R"HTML(<!doctype html><html lang="ko"><head><meta ch
 input{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border-radius:10px;border:1px solid #2b3937;background:#0f1614;color:#fff;margin:6px 0 14px}
 button{width:100%;font-size:18px;padding:14px;border:0;border-radius:10px;background:#0f8b8d;color:#fff}.m{opacity:.8;font-size:14px;line-height:1.5}</style></head>
 <body><div class="w"><div class="c"><h2 style="margin:0 0 6px">집 Wi-Fi 연결</h2><div class="m">이 장치(허브)가 집 공유기에 붙어야 폰·노트북에서 상태를 볼 수 있어요. <b>2.4 GHz</b> Wi-Fi 이름과 비밀번호를 한 번만 넣어 주세요.</div>
-<form method="POST" action="/save"><label>Wi-Fi 이름</label><input name="ssid" placeholder="예: KT_GiGA_1234" required autocomplete="off"><label>비밀번호</label><input name="pass" type="password" placeholder="공유기 비밀번호"><button type="submit">저장하고 연결</button></form>
+<form method="POST" action="/save"><label>주변 Wi-Fi (목록에서 고르면 이름 실수가 없어요)</label><select name="pick" onchange="document.getElementById('s').value=this.value" style="width:100%;font-size:18px;padding:12px;border-radius:10px;margin:6px 0 14px;background:#0f1614;color:#fff;border:1px solid #2b3937"><option value="">— 목록에서 선택 —</option>%LIST%</select><label>Wi-Fi 이름</label><input id="s" name="ssid" placeholder="목록에 없으면 직접 입력 (대소문자 정확히)" required autocomplete="off"><label>비밀번호</label><input name="pass" type="password" placeholder="공유기 비밀번호"><button type="submit">저장하고 연결</button></form><div class="m" style="margin-top:8px"><a href="/?rescan=1" style="color:#8fd">목록 새로고침</a></div>
 <div class="m" style="margin-top:14px">%STATUS%</div></div></div></body></html>)HTML";
 
-void send_page() {
-  String html = FPSTR(PAGE); html.replace("%STATUS%", g_status[0] ? String(g_status) : String("저장 후 30초 안에 연결됩니다. 연결되면 이 Wi-Fi(GroundingSense-Setup)는 사라집니다."));
-  g_srv->send(200, "text/html", html);
+String g_list;                                             // <option> rows from the last scan
+void do_scan() {
+  int n = WiFi.scanNetworks(false, false, false, 300);
+  g_list = "";
+  for (int i = 0; i < n && i < 20; i++) {
+    if (WiFi.SSID(i).length() == 0) continue;
+    g_list += "<option value=\"" + WiFi.SSID(i) + "\">" + WiFi.SSID(i) + "  (" + String(WiFi.RSSI(i)) + " dBm" + (WiFi.encryptionType(i) == WIFI_AUTH_OPEN ? ", 비밀번호 없음" : "") + ")</option>";
+  }
+  WiFi.scanDelete();
 }
+String build_page() {
+  String html = FPSTR(PAGE); html.replace("%STATUS%", g_status[0] ? String(g_status) : String("저장 후 30초 안에 연결됩니다. 연결되면 이 Wi-Fi(GroundingSense-Setup)는 사라집니다."));
+  html.replace("%LIST%", g_list);
+  return html;
+}
+void send_page() { if (g_srv->hasArg("rescan")) do_scan(); g_srv->send(200, "text/html", build_page()); }
 void h_save() {
   String ssid = g_srv->arg("ssid"), pass = g_srv->arg("pass");
   if (!ssid.length()) { g_srv->send(400, "text/plain", "ssid?"); return; }
@@ -53,6 +65,7 @@ void clear() { Preferences p; p.begin("wifi", false); p.clear(); p.end(); }
 void start() {
   if (g_running) return;
   WiFi.mode(WIFI_AP_STA);                                   // STA keeps trying the router; ESP-NOW keeps working
+  do_scan();                                                // list first, while the radio is quiet
   WiFi.softAP(SETUP_AP_SSID);
   strncpy(g_ap_ip, WiFi.softAPIP().toString().c_str(), sizeof(g_ap_ip) - 1);
   g_dns = new DNSServer(); g_dns->start(53, "*", WiFi.softAPIP());
@@ -88,6 +101,8 @@ void setPending(const char* ssid, const char* pass) {
   strncpy(g_pend_ssid, ssid, sizeof(g_pend_ssid) - 1); strncpy(g_pend_pass, pass ? pass : "", sizeof(g_pend_pass) - 1);
   save(g_pend_ssid, g_pend_pass); g_pending = true;
 }
+String page() { if (!g_list.length()) do_scan(); return build_page(); }
+void rescan() { do_scan(); }
 void setStatus(const char* text) { strncpy(g_status, text ? text : "", sizeof(g_status) - 1); }
 const char* apIp() { return g_ap_ip; }
 

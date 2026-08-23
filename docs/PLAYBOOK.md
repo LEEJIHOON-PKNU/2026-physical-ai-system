@@ -68,7 +68,10 @@
 ![만능기판 어댑터](figures/perfboard_radar_adapter.png)
 
 - 기판 v2.2는 수정하지 않는다(재설계안 v3.0은 `pcb/future_v3/`에 보류).
-- 레이더는 **2.54 mm 만능기판 28 × 22 mm** 조각에 꽂고, 하네스 4가닥을 XIAO의 비어 있는 핀(기판 아랫면으로 튀어나온 핀 끝)에 납땜: **J2.1 B+(VCC), U1.GND, U1.D6(TX→RX), U1.D7(RX←TX), U1.D5(OUT)**. 구멍 번호까지: `WIRING.md`, `PERFBOARD.md`.
+- 레이더(핀 2.54 mm)는 **만능기판 28 × 22 mm** 조각에 그대로 꽂고, 하네스 5가닥을 XIAO의 비어 있는 핀(기판 아랫면으로 튀어나온 핀 끝)에 납땜: **U1.5V 또는 J2.1 B+(VCC), U1.GND, U1.D6(TX→RX), U1.D7(RX←TX), U1.D5(OUT)**. `PERFBOARD.md`.
+- **기판 수동소자(FET·퓨즈·저항 등)가 없어도 된다** — 브릿지 2곳으로 동작: `MINIMAL_BUILD.md` (USB 전원 1단계 → 배터리 2단계).
+- **하드웨어는 `HARDWARE_GUIDE.md` 하나만 따라 한다** (오늘: v2.2 보드 + USB 전원 노드 3대 / 오늘 주문: v4.0 PCBA / 남으면 배터리). 아래는 배경 설명.
+- 하드웨어는 세 경로 중 하나: **① 새 PCBA 보드 v4.0**(`pcb/v4/README.md`, 납땜 2개뿐, 8/29 이후 도착) · **② 기존 v2.2 보드**(`MINIMAL_BUILD.md`) · **③ 만능기판 단독**(`PERFBOARD_NODE.md`). 8/26 시연은 ② 또는 ③.
 - 안전: 납땜 중엔 배터리 빼기, 셀 극성 반대 금지.
 
 ## 6. 충전
@@ -117,7 +120,7 @@ XIAO 내장 충전기는 100 mA(3500 mAh 셀에 35시간)라 **키트의 TP4056 
 
 | 역할 | 하는 일 | 보는 문서 |
 |---|---|---|
-| 하드웨어 | 납땜·배선·케이스 조립, 전원 검사 | `WIRING.md`, `PERFBOARD.md`, `enclosure/print/README.md` |
+| 하드웨어 | 납땜·배선·케이스 조립, 전원 검사 | **`MINIMAL_BUILD.md`**(②), `PERFBOARD_NODE.md`(③), `pcb/v4/README.md`(①), `WIRING.md`, `PERFBOARD.md`, `enclosure/print/README.md` |
 | 펌웨어·노드 | 스킬로 허브 1 + 센서 3 업로드, 번호 자동 배정·호흡 표시 확인 (보정은 자동) | `docs/FIRMWARE_GUIDE.md` |
 | 데이터·학습 | 세션 수집(기본·낙상·호흡), 학습, 결과 해석, OTA | `COLLECT.md`, `ml/README.md` |
 | 발표·앱 | 대시보드·앱 시연, 영상, 슬라이드 | `web/`, `app/`, 이 문서 |
