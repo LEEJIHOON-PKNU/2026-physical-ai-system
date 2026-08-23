@@ -172,4 +172,20 @@ final class HubClient: ObservableObject {
         struct R: Decodable { var ok: Bool }
         _ = try? await post("/api/labels", body: ["label": label, "source": "iphone"]) as R
     }
+
+    /// v0.7: 허브에 연결된 상태에서 Wi-Fi 바꾸기 (학교로 가져가기 전). 허브는 저장 즉시 새 Wi-Fi로 옮겨 간다.
+    func setWifi(ssid: String, pass: String) async -> Bool {
+        guard let url = URL(string: baseURL + "/api/wifi") else { return false }
+        var req = URLRequest(url: url); req.httpMethod = "POST"; req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["ssid": ssid, "pass": pass])
+        do { let (_, r) = try await URLSession.shared.data(for: req); return (r as? HTTPURLResponse)?.statusCode == 200 } catch { return true }   // 허브가 바로 끊으면 응답이 없을 수 있음
+    }
+    /// 허브가 보는 주변 Wi-Fi 목록 (허브 /setup 페이지의 option 값을 긁는다)
+    func hubWifiList() async -> [String] {
+        guard let url = URL(string: baseURL + "/setup") else { return [] }
+        guard let (d, _) = try? await URLSession.shared.data(from: url), let html = String(data: d, encoding: .utf8) else { return [] }
+        var out: [String] = []
+        for part in html.components(separatedBy: "<option value=\"").dropFirst() { if let q = part.firstIndex(of: "\"") { let v = String(part[..<q]); if !v.isEmpty { out.append(v) } } }
+        return out
+    }
 }

@@ -481,10 +481,13 @@ void wifiTick(uint32_t now) {
   if (wifiAttempting) {
     if (now - wifiAttemptMs > 12000) { wifiAttempting = false; if (!prov::running()) wifiPin(); Serial.printf("[wifi] '%s' not reachable (%d); next try in %u s\n", wifiSsid, (int)WiFi.status(), WIFI_RETRY_MS / 1000); }
   } else if (wifiSsid[0] && now - wifiLastTry >= WIFI_RETRY_MS) wifiAttempt(now);
-  else if (!wifiUp && now - wifiDownSince >= 60000 && now - wifiLastTry >= 5000) prov::start();   // provisioning ended without Wi-Fi -> advertise again
 
   if (!setupap::running() && now - wifiDownSince >= 60000) { setupap::setStatus(wifiSsid[0] ? "저장된 Wi-Fi에 연결되지 않아요. 목록에서 다시 골라 주세요." : ""); setupap::start(); }
-  if (!prov::running() && now - wifiDownSince >= 60000) prov::start();
+  static uint32_t lastProvTry = 0;
+  if (!prov::running() && !wifiAttempting && now - wifiDownSince >= 60000 && now - lastProvTry >= 20000) {
+    lastProvTry = now; WiFi.disconnect(false, false); delay(100);          // the manager needs an idle STA
+    prov::start(); wifiLastTry = now;                                        // give the app a quiet 30 s before our next retry
+  }
 }
 
 // the server (laptop now, cloud gateway later) announces itself: "GSLAB" + port, every 2 s

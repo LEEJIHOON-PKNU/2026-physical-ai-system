@@ -5,6 +5,10 @@ struct SettingsView: View {
     @State private var url = ""
     @State private var sessionName = "iphone"
     @State private var liveActivity = false
+    @State private var newSsid = ""
+    @State private var newPass = ""
+    @State private var wifiList: [String] = []
+    @State private var wifiMsg = ""
 
     var body: some View {
         NavigationStack {
@@ -14,6 +18,20 @@ struct SettingsView: View {
                         Label("새 허브 연결 (Wi-Fi 넣기)", systemImage: "plus.circle.fill")
                     }
                     Text("허브를 처음 켰거나 집 Wi-Fi 가 바뀌었을 때. 앱이 허브를 찾아 Wi-Fi 목록을 보여 주고, 비밀번호만 넣으면 됩니다.").font(.caption).foregroundStyle(.secondary)
+                }
+                Section("Wi-Fi 바꾸기 (학교·새 집으로 가져가기 전)") {
+                    if !wifiList.isEmpty {
+                        Picker("주변 Wi-Fi", selection: $newSsid) { Text("직접 입력").tag(""); ForEach(wifiList, id: \.self) { Text($0).tag($0) } }
+                    }
+                    TextField("Wi-Fi 이름 (대소문자 정확히)", text: $newSsid).autocorrectionDisabled().noAutoCapitalization()
+                    SecureField("비밀번호", text: $newPass)
+                    HStack {
+                        Button("목록 불러오기") { Task { wifiList = await hub.hubWifiList() } }
+                        Spacer()
+                        Button("허브에 저장·이동") { Task { let ok = await hub.setWifi(ssid: newSsid, pass: newPass); wifiMsg = ok ? "저장됨 — 허브가 '\(newSsid)'로 옮겨 갑니다. 그 Wi-Fi에서 다시 연결하세요." : "실패: 허브에 닿지 않음" } }
+                            .disabled(newSsid.isEmpty)
+                    }
+                    Text(wifiMsg.isEmpty ? "허브에 연결돼 있을 때 쓰는 방법. 연결이 없으면 '새 허브 연결'(블루투스)로." : wifiMsg).font(.caption).foregroundStyle(.secondary)
                 }
                 Section("허브") {
                     TextField("http://groundingsense.local", text: $url)
