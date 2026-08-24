@@ -77,7 +77,7 @@ END=$(( $(date +%s) + WAIT_MIN * 60 ))
 while [ "$(date +%s)" -lt "$END" ]; do
   PORT=$(ls /dev/cu.usbmodem* 2>/dev/null | head -1)
   if [ -n "${PORT:-}" ]; then
-    MAC=$(esptool --port "$PORT" --chip esp32c6 read-mac 2>/dev/null | awk '/BASE MAC|^MAC:/{print toupper($NF); exit}')
+    MAC=$(esptool --port "$PORT" --chip esp32c6 read-mac 2>/dev/null | awk '/^BASE MAC:/{b=toupper($NF)} /^MAC:/{if(!m)m=toupper($NF)} END{print (b?b:m)}')
     if [ -n "${MAC:-}" ]; then
       if [ "$MAC" = "$HUB_MAC" ]; then
         say "허브를 찾았습니다: $MAC ($PORT)"

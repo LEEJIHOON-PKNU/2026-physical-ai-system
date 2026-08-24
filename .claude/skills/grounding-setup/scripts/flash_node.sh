@@ -85,7 +85,7 @@ if [ -z "$PORT" ]; then
   warn "포트 자동 선택: $PORT"
 fi
 # which board is this?  never overwrite the hub with a sensor image by accident
-MAC=$(esptool --port "$PORT" --chip esp32c6 read-mac 2>/dev/null | awk '/BASE MAC|^MAC:/{print toupper($NF); exit}')
+MAC=$(esptool --port "$PORT" --chip esp32c6 read-mac 2>/dev/null | awk '/^BASE MAC:/{b=toupper($NF)} /^MAC:/{if(!m)m=toupper($NF)} END{print (b?b:m)}')
 [ -n "$MAC" ] && ok "board MAC $MAC" || warn "MAC 을 읽지 못했습니다 (계속 진행)"
 HUB_MAC=$(hub_mac_saved)
 if [ "$ROLE" = sensor ] && [ -n "$MAC" ] && [ "$MAC" = "$HUB_MAC" ] && [ "$FORCE" = 0 ]; then
