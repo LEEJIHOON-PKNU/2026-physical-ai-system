@@ -13,7 +13,7 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 | 전체 그림 · 역할 · 일정 | [docs/PLAYBOOK.md](docs/PLAYBOOK.md) | 무엇을 왜 만드는지, 남의 팀과 다른 점 |
 | **보드에 프로그램 넣기 · Wi-Fi 바꾸기(학교)** | [docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md) | 허브 1대 + 센서 3대, 설정 0, 명령 한 줄(`firmware/setup_all.py`). 허브만 다시 굽기는 `firmware/reflash_hub.sh` |
 | **허브를 Wi-Fi에 연결 (팀원 기본, 설치 없음)** | **[pknu-leejihoon.github.io/groundingsense-setup](https://pknu-leejihoon.github.io/groundingsense-setup/)** | 노트북 크롬으로 링크만 열면 됨 (블루투스) · 설명 [app/web/README.md](app/web/README.md) |
-| 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 기판·레이더·안테나 조립, 사진·번호표 |
+| 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 인두 없이 점퍼선 5가닥, 케이스에 넣고 끝 (노드당 10분) |
 | 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
 | 딥러닝 모델 설계 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) | 데이터 → 규칙 → 결정 트리 → 1D-CNN+BiGRU |
 | 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
@@ -58,10 +58,10 @@ claude                      # Claude Code 실행 (https://claude.com/claude-code
 | `web/` | Next.js 16 대시보드 (워터폴·타임라인·이벤트·수집·발표 모드), ESP 허브/랩 스테이션 모두 지원 | `next build` OK | `web/README.md` |
 | `app/web/` | **허브 Wi-Fi 설정 웹 도구**. 크롬 Web Bluetooth 로 허브 BLE 프로비저닝(Security1)을 직접 한다. 앱도 서명도 필요 없고 오프라인에서도 돈다 | 프로토콜 자동 검증 15/15 통과 (`app/web/test/`) | `app/web/README.md` |
 | `app/ios/` | SwiftUI iPhone 앱 + Live Activity (XcodeGen), 허브 폴링 · BLE 온보딩 | 실기기 빌드·설치 확인 (팀 ID는 각자) | `app/ios/README.md` |
-| `pcb/` | CSI-NODE-PWR v2.2 (구매 완료, **이번엔 미사용**) · **`v4/` JLCPCB PCBA 완성형 v4.0 (발표 뒤 도착)** · `future_v3/` 보관 | 노드 센서는 **CSI + 레이더뿐**. 지금은 PCB 대신 **만능기판 직접 납땜**(`docs/PERFBOARD_NODE.md`) | `pcb/v4/README.md` |
-| `enclosure/` | Fusion 360 스크립트 **v2.5** (만능기판 레이더 포켓 + 옆면 RP-SMA + 스탠드) · 출력용 2플레이트 프로젝트 | 레이캐스트 검증 56/56 · 슬라이스 경고 0건 | `enclosure/print/README.md` |
+| `pcb/` | CSI-NODE-PWR v2.2 (구매 완료, **이번엔 미사용**) · **`v4/` JLCPCB PCBA 완성형 v4.0 (발표 뒤 도착)** | 노드 센서는 **CSI + 레이더뿐**. 지금은 기판 없이 **점퍼선 직결**(`docs/HARDWARE_GUIDE.md`) | `pcb/v4/README.md` |
+| `enclosure/` | 케이스 **v2.7** (58 × 32 × 29 mm, 점퍼선 직결 노드용). `spec.py` + `build.py` 로 STL 까지 한 번에, CAD 프로그램 없이 | 치수 검사·메시 검사·부품 간섭 검사 통과 · 서포트 0 | `enclosure/print/README.md` |
 | `bom/` | 실제 구매품 기준 BOM (추가 구매 없음) | 확정 | `bom/BOM.md` |
-| `docs/` | **하드웨어 가이드(HARDWARE_GUIDE.md, 이것만 따라 하면 됨)**, 플레이북(HTML), **만능기판 노드 배치(PERFBOARD_NODE.md)**, **결선 상세(WIRING.md)**, 기능 조사, 출력 가이드. v2.2 기판 절차(MINIMAL_BUILD.md·PERFBOARD.md·PCB_REUSE.md)는 보관용 | | `docs/playbook.html` |
+| `docs/` | **하드웨어 가이드(HARDWARE_GUIDE.md, 이것만 따라 하면 됨)**, 플레이북(HTML), 펌웨어·수집·모델 문서, 기능 조사 | 안 쓰기로 한 경로(만능기판·v2.2 기판·배터리) 문서는 지웠다. 필요하면 git 이력에 있다 | `docs/playbook.html` |
 
 ## 데이터 수집 (팀원용)
 `hub/start_lab.sh` → 폰으로 `https://<노트북IP>:8443/collect` (QR) → 카메라가 자세를 읽어 **자동 라벨** → CSI·레이더·호흡 특징과 함께 **SQLite(`hub/data/gsense.db`)** 저장 → 페이지에서 DB/zip/npz 다운로드, **모델 학습** 버튼 → 노드용 결정 트리(`model_params.h`)까지 생성. 순서와 문제 해결: `docs/COLLECT.md`. 보드 없이 연습: `python -m gsense.simulator`, 전체 점검 `hub/tests/smoke_e2e.py`.

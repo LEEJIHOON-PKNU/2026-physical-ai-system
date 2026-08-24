@@ -17,9 +17,9 @@ description: GroundingSense 를 전자·코딩을 모르는 사람에게 그림�
 | 보드 수·역할·번호 | `.claude/skills/grounding-setup/state.json`, `firmware/csi-node/espnow_net.h` |
 | 펌웨어 동작 | `firmware/csi-node/csi-node.ino` (`wifiStart()` 등) |
 | 바이너리 크기 | `ls -l firmware/out/*.bin` |
-| 케이스 치수 | `python3 enclosure/fusion/enclosure_spec.py` |
+| 케이스 치수 | `python3 enclosure/spec.py` |
 | 출력 시간·무게 | `enclosure/print/make_print.sh` 실행 로그 |
-| 하드웨어 방식 | `docs/HARDWARE_GUIDE.md`, `docs/PERFBOARD_NODE.md` |
+| 하드웨어 방식 | `docs/HARDWARE_GUIDE.md` |
 
 확인 못 한 숫자는 **쓰지 않는다.** "약", "쯤" 으로 얼버무리지 말고 빼거나 물어본다.
 
@@ -36,7 +36,7 @@ description: GroundingSense 를 전자·코딩을 모르는 사람에게 그림�
 
 - 각 절은 **그림 한 장 + 문장 두세 개**로 끝낸다. 그림이 설명을 대신하지 못하면 그림을 다시 그린다.
 - 이미 있는 그림을 먼저 쓴다. `docs/figures/` 의 것이 낡았으면 **생성기를 고쳐 다시 뽑는다**
-  (`make_*_fig.py`, `enclosure/render_guide.py`). 출력물을 손으로 고치지 않는다.
+  (`make_*_fig.py`, `enclosure/figures.py`). 출력물을 손으로 고치지 않는다.
 - 새 다이어그램은 인라인 SVG 로 그린다. 밝은/어두운 테마 양쪽에서 읽히게 색을 토큰으로 둔다.
 - 보드 그림 규칙: 판 위에 글자를 얹지 않는다. **번호 붙인 색 원판**만 찍고 설명은 아래에 둔다.
 

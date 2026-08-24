@@ -52,41 +52,39 @@
 
 | 품목 | 노드당 | 어디서 | 역할 |
 |---|---|---|---|
-| CSI-NODE-PWR v2.2 PCB | 1 | JLCPCB 5장 | 부품을 얹는 막대 기판. 왼쪽 USB-C, 오른쪽 안테나 |
 | XIAO ESP32-C6 | 1 | 디바이스마트 | 두뇌. Wi-Fi 6 CSI, 허브 역할 |
-| 만능기판 2.54 mm (28 × 12 구멍) | 1 | 키트 | XIAO·레이더를 직접 꽂는 판 |
-| 5 dBi RP-SMA 안테나 + IPEX 케이블 | 1 | 협신전자 | 외장 안테나 |
 | HLK-LD2410C-P 레이더 | 1 | 쿠팡 | 정지한 사람·호흡·거리 |
-| 스위치·FET·PTC·C·R·LED | 1세트 | 디바이스마트 | 전원 켜기/끄기와 보호 |
-| 하네스 6가닥 | 1 | 디바이스마트 | 5가닥이 레이더 ↔ XIAO |
+| 5 dBi RP-SMA 안테나 + IPEX 케이블 | 1 | 협신전자 | 외장 안테나 |
+| 점퍼선 암-암 10 cm | 5가닥 | 키트 | XIAO ↔ 레이더. 자르지 않고 그대로 |
 | USB-C 케이블 + 충전기(또는 보조배터리) | 1 | 아무거나 | 전원 |
-| PETG 출력물 | 1세트 | Bambu A1 mini | 케이스 |
+| PETG 출력물 | 1세트 | Bambu A1 mini | 케이스 3개 (트레이·뚜껑·스탠드) |
 
 자세한 링크·가격: `bom/BOM.md`.
 
-## 5. 기판은 그대로 쓰고 레이더만 만능기판 어댑터로
+## 5. 기판을 아예 쓰지 않고 점퍼선으로 잇는다
 
 ![전원 경로](figures/power_path.svg)
 
-![만능기판 노드 배치](figures/perfboard_node.png)
+![점퍼선 5가닥](figures/node_wiring.png)
 
-- 기판 v2.2는 수정하지 않는다(재설계안 v3.0은 `pcb/future_v3/`에 보류).
-- 레이더(핀 2.54 mm)는 **만능기판 28 × 22 mm** 조각에 그대로 꽂고, 하네스 5가닥을 XIAO의 비어 있는 핀(기판 아랫면으로 튀어나온 핀 끝)에 납땜: **U1.5V 또는 J2.1 B+(VCC), U1.GND, U1.D6(TX→RX), U1.D7(RX←TX), U1.D5(OUT)**. `PERFBOARD.md`.
 - **하드웨어는 `HARDWARE_GUIDE.md` 하나만 따라 한다.** 아래는 배경 설명.
-- **PCB 는 쓰지 않는다.** 만능기판 한 장에 XIAO·레이더를 직접 납땜한다(`PERFBOARD_NODE.md`). 사 둔 v2.2 기판과 주문한 v4.0 PCBA 는 발표 뒤로 미뤘다.
+- XIAO 는 핀 14개가, 레이더는 핀 5개가 이미 아래로 나와 있다. 둘을 판에 심고 뒷면을 납땜하는 대신 **핀에 점퍼선을 바로 꽂는다.** 인두도 납도 쓰지 않으니 노드당 10분이고, 납땜 실수로 부품이 죽을 일이 없다.
+- 판이 없어지면서 케이스가 95 × 49 mm 에서 **58 × 32 mm** 로 줄었다. 대신 케이스가 기판 역할을 한다. 두 부품이 각자의 자리에 얹히고, 그 아래 18 mm 짜리 빈 공간이 점퍼선의 남는 길이를 삼킨다.
+- **PCB 는 쓰지 않는다.** 사 둔 v2.2 기판과 주문한 v4.0 PCBA 는 발표 뒤로 미뤘다.
 - **배터리도 쓰지 않는다.** 전원은 노드마다 USB 충전기나 보조배터리 하나. 배터리는 XIAO 뒷면 패드 납땜이 필요한데 극성을 반대로 대면 XIAO 가 죽어서, 위험 대비 이득이 적다.
 
 ## 6. 전원
 
-USB-C 로만 넣는다. XIAO 의 `5V` 핀에서 레이더까지 같이 받는다. 셀·홀더·TP4056 충전 독은 이번에 쓰지 않는다(배선은 `WIRING.md` 5절에 남겨 둠).
+USB-C 로만 넣는다. XIAO 의 `5V` 핀에서 레이더까지 같이 받는다. 셀·홀더·TP4056 충전 독은 이번에 쓰지 않는다.
 
 ## 7. 케이스
 
-![분해도](figures/enclosure_exploded.png)
+![분해도](figures/node_exploded.png)
 
-- 출력 파일은 준비되어 있다: `enclosure/print/CSI-NODE-PWR_v26_2plates.3mf` 하나다. **한 프로젝트에 플레이트 2장**(① 낮은 부품: 트레이+쿠폰 ② 높은 부품: 커버+스탠드). 플레이트 1을 먼저 찍어 치수를 확인한 뒤 2를 찍는다. 검정 **Bambu PETG Basic**, 서포트는 커버 안쪽에만(격자 블록), 쿠폰은 뒤집어 서포트 없음. Bambu Studio에서 `enclosure/print/petg_overrides.json`을 「파일 › 가져오기 › 설정 가져오기」로 넣고 슬라이스 → 출력. microSD용 `…_SLICED.3mf`.
-- 설계는 Fusion 스크립트가 만든다(`enclosure/fusion/`). 치수를 바꾸려면 `enclosure_spec.py` 숫자만 고치고 다시 실행 → `print/make_print.sh`.
-- 조립: 옆면 벌크헤드 → 만능기판 노드를 트레이에 → 뚜껑 '딸깍'(레이더 위가 라돔 창에). 스탠드에 USB 쪽을 아래로. 케이스 **v2.6** 은 이 노드 전용이다(95 × 49 × 24.1 mm, `PERFBOARD_NODE.md` 4절).
+- 케이스 **v2.7**, 외형 58 × 32 × 29 mm, 노드당 46 g. 출력 파일 두 개가 준비돼 있다. `enclosure/print/CSI-NODE_v27_coupon.3mf`(치수 확인용, 맨 처음 한 번)와 `CSI-NODE_v27_node.3mf`(트레이+뚜껑+스탠드, 노드 수만큼). 검정 **Bambu PETG Basic**, **서포트는 한 군데도 쓰지 않는다.**
+- 설계는 코드다(`enclosure/spec.py` + `build.py`). CAD 프로그램이 필요 없어서 치수 검사·형상 생성·STL 이 명령 한 줄(`python3 enclosure/build.py`)로 끝난다. 검사를 통과하지 못하면 STL 을 쓰지 않는다.
+- 조립: 안테나를 끝벽에 끼우고 → 두 부품을 자리에 얹고 → 남는 선을 아래로 밀어 넣고 → 뚜껑 '딸깍'. 스탠드에 USB 쪽을 아래로 세운다.
+- 겉으로 뚫린 곳은 **USB-C 와 안테나 둘뿐**이다. 스냅 창도, 나사 구멍도, 바깥으로 파인 레이더 창도 없어서 완성품에서는 어떻게 만들었는지 드러나지 않는다.
 
 ## 8. 소프트웨어 지도
 
@@ -122,7 +120,7 @@ USB-C 로만 넣는다. XIAO 의 `5V` 핀에서 레이더까지 같이 받는다
 
 | 역할 | 하는 일 | 보는 문서 |
 |---|---|---|
-| 하드웨어 | 납땜·배선·케이스 조립, 전원 검사 | **`MINIMAL_BUILD.md`**(②), `PERFBOARD_NODE.md`(③), `pcb/v4/README.md`(①), `WIRING.md`, `PERFBOARD.md`, `enclosure/print/README.md` |
+| 하드웨어 | 점퍼선 연결·케이스 조립·출력 | **`HARDWARE_GUIDE.md`**, `enclosure/README.md`, `enclosure/print/README.md`, `pcb/v4/README.md`(발표 뒤) |
 | 펌웨어·노드 | 스킬로 허브 1 + 센서 3 업로드, 번호 자동 배정·호흡 표시 확인 (보정은 자동) | `docs/FIRMWARE_GUIDE.md` |
 | 데이터·학습 | 세션 수집(기본·낙상·호흡), 학습, 결과 해석, OTA | `COLLECT.md`, `ml/README.md` |
 | 발표·앱 | 대시보드·앱 시연, 영상, 슬라이드 | `web/`, `app/`, 이 문서 |
@@ -149,6 +147,6 @@ USB-C 로만 넣는다. XIAO 의 `5V` 핀에서 레이더까지 같이 받는다
 | 폰 카메라 권한 없음 | `https://…:8443` 인지 |
 | 노트북에 노드 0 | 방화벽 UDP 5005, 같은 Wi-Fi |
 | 스냅이 부러짐 | PETG 팬 100 % → 40 %, 벽 3라인으로 재출력 |
-| 출력물이 서포트에 걸려 망가짐 | 트리 서포트 금지 → `petg_overrides.json`(격자 블록) 사용 |
+| 출력물이 서포트에 걸려 망가짐 | v2.7 은 서포트를 쓰지 않는다. 프로세스 프리셋 `…v27` 의 서포트가 꺼져 있는지만 본다 |
 
 출처: esp-csi, ESPectre, RuView, Hi-Link LD2410C 프로토콜 V1.07, Seeed XIAO ESP32C6 wiki, Ultralytics YOLO26, MediaPipe Pose, Bambu Lab PETG 가이드. 링크는 `FEATURES_SURVEY.md` 에 있다.

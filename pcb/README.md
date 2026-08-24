@@ -1,9 +1,9 @@
 # CSI-NODE-PWR v2.2
 
-> 차기 보드 **v4.0(JLCPCB PCBA 완성형, 손납땜 = XIAO·레이더 2개)** 는 `v4/README.md`. 이 v2.2 보드를 부품 없이 쓰는 방법은 `../docs/MINIMAL_BUILD.md`.
+> 차기 보드 **v4.0(JLCPCB PCBA 완성형, 손납땜 = XIAO·레이더 2개)** 는 `v4/README.md`.
 
-> **결정:** 이 v2.2 기판을 그대로 쓴다. 레이더(LD2410C-P)는 `docs/PERFBOARD.md`의 만능기판 어댑터로 연결.
-> 통합 보드 v3.0(레이더 직결·TP4056 충전·MT3608 승압·EXP 헤더)은 DRC까지 끝냈지만 주문 시간이 없어 `future_v3/`에 보관했다.
+> **결정:** 이번 시연에는 이 기판을 쓰지 않는다. XIAO 와 레이더를 점퍼선으로 직결한다 (`../docs/HARDWARE_GUIDE.md`).
+> 통합 보드 v3.0 은 v4.0 으로 대체되어 지웠다. 필요하면 git 이력에 있다.
 
 Wi-Fi CSI 기반 비접촉 생활·건강 모니터링 노드의 **전원 캐리어 보드**.
 Seeed XIAO ESP32-C6 를 18650 Li-ion 으로 돌리기 위한 결선용 기판이다.

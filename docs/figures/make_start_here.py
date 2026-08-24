@@ -4,8 +4,8 @@ import base64, os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 FIG = {n: "data:%s;base64,%s" % ("image/svg+xml" if n.endswith(".svg") else "image/png",
        base64.b64encode(open(os.path.join(ROOT, n), "rb").read()).decode())
-       for n in ["architecture.svg","firmware_topology.png","perfboard_node.png","power_path.svg",
-                 "roles_and_ids.svg","enclosure_exploded.png","print_layout_plate1.png","print_layout_plate2.png"]}
+       for n in ["architecture.svg","firmware_topology.png","node_wiring.png","power_path.svg",
+                 "roles_and_ids.svg","node_exploded.png","node_outside.png","print_layout_plate1.png"]}
 
 HEAD = """<title>방을 읽는 법</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -204,27 +204,27 @@ BODY = """
 <section id="build">
   <div class="col">
     <div class="tick">03 조립<i></i></div>
-    <h2>노드 한 대는 30분이면 만든다</h2>
-    <p>기판을 주문해 기다릴 필요가 없다. <b>만능기판</b>(구멍이 뚫린 갈색 판) 한 장에 XIAO 보드와 레이더를 직접 꽂고 선 다섯 가닥만 이으면 노드 한 대가 된다. 판은 가로 28구멍 × 세로 12구멍(약 71 × 30 mm)으로 자른다.</p>
+    <h2>노드 한 대는 10분이면 만든다</h2>
+    <p>인두도 납도 쓰지 않는다. XIAO 보드와 레이더는 핀이 이미 아래로 나와 있어서, 그 핀에 <b>점퍼선</b>(양 끝이 검은 구멍인 전선) 다섯 가닥을 꽂기만 하면 노드 한 대가 된다. 판도, 기판 주문도 필요 없다.</p>
   </div>
   <figure>
-    <img src="{perfboard_node.png}" alt="만능기판 배치도. 왼쪽에 XIAO, 오른쪽에 레이더, 다섯 개의 번호 붙은 색 원판이 선이 붙는 자리를 가리킨다.">
-    <figcaption>부품이 꽂힌 면에서 본 그림. 왼쪽 파란 고리 14개가 XIAO 자리, 오른쪽 13열이 레이더 5핀이다. 색 원판의 번호가 곧 선 번호다.</figcaption>
+    <img src="{node_wiring.png}" alt="점퍼선 다섯 가닥 연결도. 왼쪽 XIAO 핀 이름과 오른쪽 레이더 핀 이름이 색 선으로 하나씩 이어져 있다.">
+    <figcaption>왼쪽이 XIAO, 오른쪽이 레이더다. 같은 줄끼리 색 선으로 하나씩 꽂으면 된다. 나머지 핀은 건드리지 않는다.</figcaption>
   </figure>
   <div class="col">
     <ol class="steps">
-      <li><b>XIAO를 꽂는다.</b> USB-C 구멍이 왼쪽 바깥을 보게 해서 핀 14개를 <code>C줄·I줄 2~8열</code>에 끼우고, 뒤집어 납땜한다.</li>
-      <li><b>레이더를 꽂는다.</b> 뒷면 글자로 VCC가 어느 끝인지 먼저 확인한다. 안테나 면이 위로 오게 <code>13열 D~H줄</code>에 세로로 끼운다.</li>
-      <li><b>선 다섯 가닥을 잇는다.</b> 뒤집은 면에서 핀 끝끼리 잇는다. 아래 표의 색과 번호대로만 하면 된다.</li>
-      <li><b>단락을 확인한다.</b> 멀티미터를 "삐" 소리 모드에 놓고 5V와 GND를 대 본다. <b>소리가 나면 안 된다.</b></li>
-      <li><b>켜 본다.</b> 안테나를 딸깍 끼우고 USB를 꽂는다. 시리얼 화면에 <code>[radar] ok</code>가 뜨면 성공이다.</li>
+      <li><b>점퍼선 다섯 가닥을 꽂는다.</b> 보드에 인쇄된 글자만 보고 아래 표대로 꽂는다. 순서는 상관없다.</li>
+      <li><b>끝까지 눌러 꽂는다.</b> 덜 들어가면 나중에 보드가 케이스 자리에 안 앉는다. 그게 신호다.</li>
+      <li><b>안테나를 딸깍 끼운다.</b> 작은 동그란 플러그를 XIAO 윗면 소켓에 수직으로 누른다.</li>
+      <li><b>케이스에 넣는다.</b> 두 부품을 자리에 얹고, 남는 선은 아래 빈 공간으로 밀어 넣고, 뚜껑을 닫는다.</li>
+      <li><b>켜 본다.</b> USB를 꽂고 시리얼 화면에 <code>[radar] ok</code>가 뜨면 성공이다.</li>
     </ol>
     <ul class="wires">
-      <li><span class="disc" style="background:var(--w1)">1</span><span><b>빨강</b> 전원 플러스</span><code>VCC(H13) → 5V(I2)</code></li>
-      <li><span class="disc" style="background:var(--w2)">2</span><span><b>검정</b> 전원 마이너스</span><code>GND(G13) → GND(I3)</code></li>
-      <li><span class="disc" style="background:var(--w3)">3</span><span><b>초록</b> 레이더가 말하는 선</span><code>TX(D13) → D7(I8)</code></li>
-      <li><span class="disc" style="background:var(--w4)">4</span><span><b>노랑</b> 레이더가 듣는 선</span><code>RX(E13) → D6(C8)</code></li>
-      <li><span class="disc" style="background:var(--w5)">5</span><span><b>보라</b> 사람 있음 신호</span><code>OUT(F13) → D5(C7)</code></li>
+      <li><span class="disc" style="background:var(--w1)">1</span><span><b>빨강</b> 전원 플러스</span><code>레이더 VCC → XIAO 5V</code></li>
+      <li><span class="disc" style="background:var(--w2)">2</span><span><b>검정</b> 접지</span><code>레이더 GND → XIAO GND</code></li>
+      <li><span class="disc" style="background:var(--w3)">3</span><span><b>초록</b> 레이더가 말하는 선</span><code>레이더 TX → XIAO D7</code></li>
+      <li><span class="disc" style="background:var(--w4)">4</span><span><b>노랑</b> 레이더가 듣는 선</span><code>레이더 RX → XIAO D6</code></li>
+      <li><span class="disc" style="background:var(--w5)">5</span><span><b>보라</b> 사람 있음 신호</span><code>레이더 OUT → XIAO D5</code></li>
     </ul>
     <div class="stop"><b>여기만 조심.</b> 1번과 2번을 바꿔 꽂으면 레이더가 죽는다. 3번과 4번을 바꾸는 건 고장이 아니라 데이터만 안 오는 것이니 두 선을 맞바꾸면 된다.</div>
   </div>
@@ -262,20 +262,19 @@ BODY = """
 <section id="case">
   <div class="col">
     <div class="tick">06 케이스<i></i></div>
-    <h2>케이스는 두 판으로 찍는다</h2>
-    <p>케이스는 만능기판 노드 전용으로 다시 설계했다. 겉치수 <b>95 × 49 × 24.1 mm</b>. 배터리도 스위치도 없으니 지붕이 한 장 평면이고, 레이더가 판 위에 눕기 때문에 뚜껑에는 전파가 지나갈 <b>얇은 창</b>(24 × 18 mm, 두께 1.0 mm)만 있다.</p>
+    <h2>케이스가 기판을 대신한다</h2>
+    <p>판이 없어졌으니 케이스가 그 일을 한다. 겉치수 <b>58 × 32 × 29 mm</b>. 두 부품이 각자의 자리에 얹히고, 그 아래 <b>18 mm 짜리 빈 공간</b>이 점퍼선의 남는 길이를 삼킨다. 그래서 파는 길이 그대로 쓰고 자르지 않아도 된다.</p>
   </div>
   <figure>
-    <img src="{enclosure_exploded.png}" alt="케이스 분해도. 위에서부터 뚜껑, 만능기판 노드, 트레이, 그리고 옆에 안테나 막대.">
-    <figcaption>뚜껑 가운데 네모가 전파가 지나가는 얇은 창이다. 옆면 구멍으로 안테나가 나온다.</figcaption>
+    <img src="{node_exploded.png}" alt="케이스 분해도. 위에서부터 뚜껑, XIAO와 레이더, 점퍼선, 트레이, 그리고 옆에 안테나 막대.">
+    <figcaption>뚜껑에는 구멍이 없다. 전파가 지나갈 자리는 지붕을 안쪽에서만 얇게 깎았다.</figcaption>
   </figure>
   <div class="col">
-    <p>출력 파일은 한 프로젝트에 플레이트 두 장으로 들어 있다. Bambu Studio에서 열고 1번, 2번 순서로 출력하면 된다. 부품이 베드 가장자리에서 <b>25 mm 이상</b> 떨어져 있는지 자동으로 검사한다.</p>
-    <div class="two">
-      <figure><img src="{print_layout_plate1.png}" alt="플레이트 1의 첫 층 배치. 트레이와 쿠폰이 베드 가운데에 놓여 있다."><figcaption>플레이트 1 · 트레이 + 쿠폰<br>1시간 16분 · 26.5 g · 서포트 없음</figcaption></figure>
-      <figure><img src="{print_layout_plate2.png}" alt="플레이트 2의 첫 층 배치. 커버와 스탠드가 베드 가운데에 놓여 있다."><figcaption>플레이트 2 · 커버 + 스탠드<br>2시간 43분 · 61.8 g · 커버에만 서포트</figcaption></figure>
-    </div>
-    <div class="note">쿠폰은 치수만 확인하는 버리는 조각이다. <b>플레이트 1을 먼저 찍어</b> 보드가 잘 들어가는지 대 보고 나서 2를 거는 편이 안전하다.</div>
+    <p>겉으로 뚫린 곳은 <b>USB 구멍과 안테나 구멍 둘뿐</b>이다. 선도 나사도 납땜 자국도 보이지 않아서, 완성품만 보면 어떻게 만들었는지 알 수 없다.</p>
+    <figure><img src="{node_outside.png}" alt="닫힌 케이스를 비스듬히 본 모습. 왼쪽 끝에 USB 구멍, 오른쪽 끝에 안테나가 나와 있다."></figure>
+    <p>출력은 <b>서포트를 한 군데도 쓰지 않는다.</b> 뚜껑을 뒤집어 찍기 때문이다. 부품이 베드 가장자리에서 충분히 떨어져 있는지는 자동으로 검사한다.</p>
+    <figure><img src="{print_layout_plate1.png}" alt="플레이트 첫 층 배치. 트레이와 뚜껑과 스탠드가 베드 가운데에 놓여 있다."><figcaption>노드 한 대분 · 트레이 + 뚜껑 + 스탠드<br>2시간 15분 · 46 g · 서포트 없음</figcaption></figure>
+    <div class="note">치수 확인용 <b>쿠폰</b>을 맨 처음 한 번만 따로 찍는다(44분). 실제 XIAO에 점퍼선을 꽂은 채 얹어 보고 덜컹거리지 않으면 나머지를 찍는다.</div>
   </div>
 </section>
 
@@ -300,7 +299,7 @@ BODY = """
   </div>
   <footer>
     부경대 피지컬 AI 시스템 개발 프로젝트 · Team Grounding<br>
-    더 자세한 것은 저장소의 <code>docs/HARDWARE_GUIDE.md</code>(조립), <code>docs/FIRMWARE_GUIDE.md</code>(프로그램 넣기), <code>docs/PERFBOARD_NODE.md</code>(만능기판 배치)를 본다.
+    더 자세한 것은 저장소의 <code>docs/HARDWARE_GUIDE.md</code>(조립), <code>docs/FIRMWARE_GUIDE.md</code>(프로그램 넣기), <code>enclosure/README.md</code>(케이스)를 본다.
   </footer>
 </section>
 </div>

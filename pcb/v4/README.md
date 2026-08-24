@@ -9,7 +9,7 @@ JLCPCB PCBA 로 뽑는 완성형 보드다.
 > Fusion Electronics 파일(`out/CSI-NODE-PWR.brd/.sch`)과 JLCPCB 주문 파일(거버 ZIP·BOM·CPL)이 나온다.
 >
 > **납기:** 주문 → 검토 → 제작(PCB 24 h + SMT 24~48 h) → DHL 2~3일 = **주문 후 약 1주 도착.**
-> 이번 시연에는 못 쓰므로 시연은 경로 ②(`docs/MINIMAL_BUILD.md`) 또는 ③(`docs/PERFBOARD_NODE.md`)으로 한다.
+> 이번 시연에는 못 쓰므로 시연은 점퍼선 직결 노드(`docs/HARDWARE_GUIDE.md`)로 한다.
 
 ![조립](../../docs/figures/pcb_v4_assembly.png)
 
@@ -19,7 +19,7 @@ JLCPCB PCBA 로 뽑는 완성형 보드다.
 |---|---|---|
 | 손납땜 | 수동소자 8개 + 홀더 + 스위치 + XIAO + BAT 패드 전선 2 + 레이더 전선 4 | **XIAO, 레이더 2개** (전선 0) |
 | XIAO 급전 | 뒷면 BAT 패드에 전선 | **5V 핀**으로 급전한다. XIAO 5V 핀 = 내부 VBUS 네트 = 벅 컨버터(SGM6029C) 입력 (Seeed 회로도 v1.0 확인), 전선 불필요 |
-| 레이더 | 만능기판 어댑터 + 전선 | 보드에 **2.54 mm 5핀 직결**, 규격 5 V 공급 |
+| 레이더 | 점퍼선 5가닥으로 XIAO 에 직결 | 보드에 **2.54 mm 5핀 직결**, 규격 5 V 공급 |
 | 충전 | XIAO 내장 120 mA | 보드 USB-C(CHG) + **TP4056 0.6 A** (스위치 OFF 여도 충전) |
 | 스위치 | 토글(손납땜) | SMD 슬라이드 (JLCPCB 실장), 노브가 보드 위 변 밖으로 |
 | 보호 | PTC | PTC + **셀 역삽입 보호 P-FET(Q2)** |
