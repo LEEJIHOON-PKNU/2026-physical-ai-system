@@ -1,13 +1,15 @@
-# 웹 설정 도구 — 링크만 열면 되는 허브 Wi-Fi 설정
+# 웹 설정 도구
 
-**👉 https://pknu-leejihoon.github.io/groundingsense-setup/**
+링크만 열면 허브 Wi-Fi 가 잡힌다.
 
-전부 웹에서 동작한다 — 설치도, 로컬 서버도 없다. 페이지가 **노트북(랩탑)의 블루투스만 잠깐 빌려서**
+**https://pknu-leejihoon.github.io/groundingsense-setup/**
+
+전부 웹에서 돈다. 설치도 로컬 서버도 없다. 페이지가 **노트북(랩탑)의 블루투스만 잠깐 빌려서**
 허브 보드를 찾고, 허브가 그 자리에서 보는 Wi-Fi 목록을 띄우고, 비밀번호만 받아 넘긴다.
 비밀번호는 암호화된 블루투스 세션으로 허브에만 가고, 어떤 서버로도 전송되지 않는다.
 
-> **노트북 전용.** 휴대폰 브라우저에는 Web Bluetooth가 없다 — 아이폰은 [GroundingCare 앱](../ios/README.md)으로 같은 일을 한다.
-> 호스팅은 GitHub Pages(깃허브 공식 무료 호스팅) — 팀 코드가 이미 있는 곳이라 별도 서비스 가입이 없다.
+> **노트북 전용.** 휴대폰 브라우저에는 Web Bluetooth가 없다. 아이폰은 [GroundingCare 앱](../ios/README.md)으로 같은 일을 한다.
+> 호스팅은 GitHub Pages(깃허브 공식 무료 호스팅). 팀 코드가 이미 있는 곳이라 따로 가입할 서비스가 없다.
 
 ## 쓰는 법 (팀원용)
 
@@ -19,11 +21,11 @@
 
 - 맥에서 크롬이 블루투스를 못 쓰면: 시스템 설정 → 개인정보 보호 및 보안 → **Bluetooth** 에서 Chrome 켜기 (한 번만).
 
-## 인터넷이 계속 연결되게 — Wi-Fi가 바뀌는 모든 경우
+## Wi-Fi 가 바뀌어도 인터넷이 끊기지 않게
 
 | 상황 | 하는 일 |
 |---|---|
-| **집 → 학교로 가져감** (기존 Wi-Fi가 없는 곳) | 아무것도 안 해도 됨 — 허브가 저장된 Wi-Fi를 1분쯤 못 찾으면 **스스로 설정 모드(블루투스)로 돌아온다** → 위 링크에서 [허브 찾기] → 학교 Wi-Fi 입력 → 다시 인터넷 연결 |
+| **집 → 학교로 가져감** (기존 Wi-Fi가 없는 곳) | 아무것도 안 해도 된다. 허브가 저장된 Wi-Fi를 1분쯤 못 찾으면 **스스로 설정 모드(블루투스)로 돌아온다** → 위 링크에서 [허브 찾기] → 학교 Wi-Fi 입력 → 다시 인터넷 연결 |
 | **연결된 채로 다른 Wi-Fi로 바꾸고 싶음** | 같은 Wi-Fi의 노트북에서 허브 화면 `http://groundingsense.local` → **Wi-Fi 바꾸기** → 허브가 설정 모드로 돌아옴 → 위 링크에서 새 Wi-Fi 입력 |
 | **비밀번호를 틀렸음 / 공유기 교체** | 허브가 접속 실패 후 설정 모드를 다시 연다 → 위 링크에서 재시도 |
 
@@ -34,13 +36,13 @@
 | 파일 | 내용 |
 |---|---|
 | `index.html` | 화면 (3단계 카드) |
-| `app.js` | Web Bluetooth 연결 — 허브 서비스의 특성(characteristic)을 이름표(0x2901 설명자)로 찾아 쓰고-읽기 |
-| `gsprov.js` | 프로토콜 — Espressif BLE 프로비저닝(Security1)을 순수 JS로 구현: X25519 키교환 + SHA256(PoP) + AES-CTR 암호화, protobuf 인코딩 |
+| `app.js` | Web Bluetooth 연결. 허브 서비스의 특성(characteristic)을 이름표(0x2901 설명자)로 찾아 쓰고-읽기 |
+| `gsprov.js` | 프로토콜. Espressif BLE 프로비저닝(Security1)을 순수 JS로 구현했다. X25519 키교환 + SHA256(PoP) + AES-CTR 암호화, protobuf 인코딩 |
 | `deploy.sh` | 위 3개 파일을 공개 배포 저장소(`PKNU-leejihoon/groundingsense-setup`)로 밀어 GitHub Pages 갱신 |
-| `test/` | 프로토콜 자동 검증 — esp-idf 공식 구현과 대조 15/15 통과 (`test/README.md`) |
+| `test/` | 프로토콜 자동 검증. esp-idf 공식 구현과 대조해 15/15 통과 (`test/README.md`) |
 
 - 허브 쪽 상대는 펌웨어 `firmware/csi-node/hub_prov.cpp` (서비스 UUID `021a9004-…`, 이름 `PROV_GroundingSense`, PoP `grounding`).
-- **여기(`app/web/`)가 원본**이다 — 페이지를 고치면 `sh app/web/deploy.sh` 로 배포한다. 배포 저장소에는 비밀 정보가 없다(PoP는 케이스 QR 스티커에 인쇄된 공개 값).
+- **여기(`app/web/`)가 원본**이다. 페이지를 고치면 `sh app/web/deploy.sh` 로 배포한다. 배포 저장소에는 비밀 정보가 없다(PoP는 케이스 QR 스티커에 인쇄된 공개 값).
 
 ## 안 될 때
 

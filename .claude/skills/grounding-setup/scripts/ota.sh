@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 재컴파일 후 Wi-Fi OTA 업로드 (USB 없이) — v0.7: 허브(IP 있는 보드)만 가능. 센서는 USB 로 flash_node.sh --role sensor.
+# 재컴파일 후 Wi-Fi OTA 업로드 (USB 없이). v0.7 에서는 허브(IP 있는 보드)만 가능. 센서는 USB 로 flash_node.sh --role sensor.
 #   bash scripts/ota.sh --ip 192.168.0.23 [--pass grounding] [--alert]
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 IP=""; OTA_PASS="grounding"; ALERT=0
@@ -21,7 +21,7 @@ ESPOTA=$(ls "$HOME/Library/Arduino15/packages/esp32/hardware/esp32/"*/tools/espo
 [ -z "$ESPOTA" ] && ESPOTA=$(ls "$HOME/.arduino15/packages/esp32/hardware/esp32/"*/tools/espota.py 2>/dev/null | head -1)
 [ -z "$ESPOTA" ] && ESPOTA=$(ls "$LOCALAPPDATA/Arduino15/packages/esp32/hardware/esp32/"*/tools/espota.py 2>/dev/null | head -1)
 if [ -n "$ESPOTA" ]; then
-  if python3 "$ESPOTA" -i "$IP" -p 3232 -a "$OTA_PASS" -f "$BIN"; then ok "OTA done — 노드가 재부팅합니다 (약 10초)"; report "OTA $IP" ok "새 펌웨어/모델 전송 완료"; else report "OTA $IP" fail "espota 실패"; exit 1; fi
+  if python3 "$ESPOTA" -i "$IP" -p 3232 -a "$OTA_PASS" -f "$BIN"; then ok "OTA done. 노드가 재부팅합니다 (약 10초)"; report "OTA $IP" ok "새 펌웨어/모델 전송 완료"; else report "OTA $IP" fail "espota 실패"; exit 1; fi
 else
   arduino-cli upload -p "$IP" --fqbn "$FQBN" --input-dir "$DIR/build" --upload-field password="$OTA_PASS" "$DIR" && ok "OTA done"
 fi

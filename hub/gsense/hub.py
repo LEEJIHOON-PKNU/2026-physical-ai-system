@@ -287,7 +287,7 @@ class Hub:
                     good = row["labelled_windows"] >= 60 and len(row["label_dist"]) >= 2
                     progress_report("수집 세션 종료", "ok" if good else "warn",
                                     f"{sid}: {round(row['duration_s']/60)}분, 창 {row['counts']['windows']}개 중 라벨 {row['labelled_windows']}개, 포즈 {row['counts']['pose_frames']}, 노드 vital {row['counts']['vitals']} · 라벨 분포: {dist or '없음'}"
-                                    + ("" if good else " — 라벨이 적거나 한 종류뿐입니다(카메라/프로토콜 확인)"))
+                                    + ("" if good else " 라벨이 적거나 한 종류뿐입니다(카메라/프로토콜 확인)"))
             except Exception:  # noqa: BLE001
                 pass
         self.collector.stop_protocol()

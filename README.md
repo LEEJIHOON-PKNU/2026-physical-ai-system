@@ -1,60 +1,67 @@
-# GroundingSense — Wi-Fi CSI × 24 GHz 레이더 비접촉 생활·건강 모니터링
+# GroundingSense
 
-## 📚 프로젝트 안내 (여기서 시작 — 링크를 따라가면 됩니다)
+Wi-Fi CSI 와 24 GHz 레이더로, 몸에 아무것도 붙이지 않고 집 안의 생활과 건강을 살피는 장치.
+PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
+
+## 어디부터 읽나
+
+필요한 것만 골라 링크를 따라가면 된다.
 
 | 알고 싶은 것 | 문서 | 한 줄 |
 |---|---|---|
+| **처음이라면 여기부터 (그림 위주)** | [docs/start_here.html](docs/start_here.html) | 원리 → 조립 → 전원 → Wi-Fi → 케이스 → 데이터, 한 장에 |
 | 전체 그림 · 역할 · 일정 | [docs/PLAYBOOK.md](docs/PLAYBOOK.md) | 무엇을 왜 만드는지, 남의 팀과 다른 점 |
 | **보드에 프로그램 넣기 · Wi-Fi 바꾸기(학교)** | [docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md) | 허브 1대 + 센서 3대, 설정 0, 명령 한 줄(`firmware/setup_all.py`) |
-| **허브를 Wi-Fi에 연결 (팀원 기본 — 설치 없음)** | **[pknu-leejihoon.github.io/groundingsense-setup](https://pknu-leejihoon.github.io/groundingsense-setup/)** | 노트북 크롬으로 링크만 열면 됨 (블루투스) · 설명 [app/web/README.md](app/web/README.md) |
+| **허브를 Wi-Fi에 연결 (팀원 기본, 설치 없음)** | **[pknu-leejihoon.github.io/groundingsense-setup](https://pknu-leejihoon.github.io/groundingsense-setup/)** | 노트북 크롬으로 링크만 열면 됨 (블루투스) · 설명 [app/web/README.md](app/web/README.md) |
 | 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 기판·레이더·안테나 조립, 사진·번호표 |
 | 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
 | 딥러닝 모델 설계 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) | 데이터 → 규칙 → 결정 트리 → 1D-CNN+BiGRU |
 | 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
 | 서버(랩 스테이션) | [hub/README.md](hub/README.md) | 비콘·요약 패킷·API·DB |
-| iPhone 앱 (선택 — 대시보드·알림·Live Activity) | [app/ios/README.md](app/ios/README.md) | Xcode로 설치 (무료 서명은 7일) |
+| iPhone 앱 (대시보드·알림·Live Activity, 선택) | [app/ios/README.md](app/ios/README.md) | Xcode로 설치 (무료 서명은 7일) |
 | 웹 대시보드 | [web/README.md](web/README.md) | Next.js |
 | 케이스 출력 | [enclosure/print/README.md](enclosure/print/README.md) | Bambu A1 mini, PETG |
 | 완성형 기판 v4 · 부품 | [pcb/v4/README.md](pcb/v4/README.md) · [bom/BOM.md](bom/BOM.md) | JLCPCB PCBA |
 | 기능 목록 (CSI·레이더로 뽑아내는 것) | [docs/FEATURES.md](docs/FEATURES.md) | 재실·활동·낙상·호흡·수면·구역·인원·자동 보정… |
 
-**현재 상태**: 보드 4대 모두 fw 0.7 (허브 1 + 센서 3, 번호 자동), 허브→서버 자동 연결·4대 값 수신 검증 완료. 학교에서는 [Wi-Fi 바꾸기](docs/FIRMWARE_GUIDE.md#1-1-학교다른-장소로-가져갈-때--wi-fi-바꾸기-3가지-아무거나) 절차대로.
+**현재 상태**: 보드 4대 모두 fw 0.7 (허브 1 + 센서 3, 번호 자동), 허브→서버 자동 연결·4대 값 수신 검증 완료. 학교에서는 [Wi-Fi 바꾸기](docs/FIRMWARE_GUIDE.md#1-1-학교다른-장소로-가져갈-때-wi-fi-바꾸는-법-4가지-아무거나) 절차대로.
 
-## 팀원 시작하기 (지식 없어도 됨 — Claude Code가 대신 설치합니다)
+## 팀원 시작하기
+
+전자·코딩 지식은 없어도 된다. Claude Code 가 대신 설치한다.
+
 ```bash
 git clone https://github.com/pukyong-Grounding/GroundingSense.git   # 비공개 레포: GitHub 로그인 필요
 cd GroundingSense
 claude                      # Claude Code 실행 (https://claude.com/claude-code)
 /grounding-setup            # → 도구 설치 → 보드에 프로그램 넣기 → 수집 프로그램 → 학습까지 안내
 ```
-다른 폴더에서 쓰려면 `npx github:pukyong-Grounding/GroundingSense` 가 스킬을 설치하고 레포를 클론합니다.
-프로젝트 전체 그림은 **[docs/PLAYBOOK.md](docs/PLAYBOOK.md)** (GitHub에서 바로 읽힘). 보드에 프로그램 넣기는 **[docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md)** (허브 1대 + 센서 3대, 센서는 설정 없음). 단계가 끝날 때마다 **팀 공유 채널**에 자동 보고됩니다 — 레포의 GitHub 이슈 "설치 진행 로그"(팀원 모두 열람) + ntfy 푸시(원하는 사람은 누구나 구독, `progress.json`). 누가 어디까지 했는지 서로 볼 수 있습니다.
+다른 폴더에서 쓰려면 `npx github:pukyong-Grounding/GroundingSense` 가 스킬을 설치하고 레포를 클론한다.
+프로젝트 전체 그림은 **[docs/PLAYBOOK.md](docs/PLAYBOOK.md)** (GitHub에서 바로 읽힘). 보드에 프로그램 넣기는 **[docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md)** (허브 1대 + 센서 3대, 센서는 설정 없음). 단계가 끝날 때마다 **팀 공유 채널**로 자동 보고된다. 보고처는 두 곳, 레포의 GitHub 이슈 "설치 진행 로그"(팀원 모두 열람)와 ntfy 푸시(원하는 사람은 누구나 구독, `progress.json`)다. 누가 어디까지 했는지 서로 볼 수 있다.
 
-
-PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
-
-> 처음 보는 사람은 **`docs/playbook.html`** (브라우저로 열기)부터. 그림으로 전체를 설명한다.
+> 처음 보는 사람은 **`docs/start_here.html`** (브라우저로 열기)부터. 전자공학을 몰라도 그림만 따라가면 노드 한 대를 만들 수 있다.
+> 발표·기획까지 포함한 전체 그림은 **`docs/playbook.html`**.
 
 ```
  집 공유기 ── Wi-Fi ── [허브 · hub.bin · 1대] ◀─ ESP-NOW(특징 2 Hz·호흡·원본 CSI) ─ [센서 2] [센서 3] [센서 4]  ← sensor.bin 3대 똑같이, 설정 0
-                          │  번호 자동 배정 · 빈 방 자동 보정 · http://groundingsense.local · 폰으로 Wi-Fi 설정(GroundingSense-Setup)
+                          │  번호 자동 배정 · 빈 방 자동 보정 · http://groundingsense.local · Wi-Fi 는 블루투스로 설정(PROV_GroundingSense)
                           ▼  요약 1 Hz(142 B) + 원본 CSI (UDP)   ▲ 비콘 2초마다 "나 여기 있어" (서버 자동 발견)
  서버 = 노트북 hub/start_lab.sh (나중에 클라우드): 저장 · 판정 · 학습(카메라 자동 라벨, ml/)      4대 모두 송·수신 → 방향성 CSI 링크 12개 (Wi-Fi 6 HE20, 50 Hz)
 ```
 
 | 폴더 | 무엇 | 상태 | 시작 문서 |
 |---|---|---|---|
-| `firmware/csi-node/` | 노드 펌웨어 **v0.7**: 한 소스 → **`hub.bin`(1대) + `sensor.bin`(3대 동일, 설정 0)**. 허브가 센서 번호 자동 배정, 서버 자동 발견(비콘) + 1 Hz 요약 패킷, **레이더 기반 빈 방 자동 보정**, 폰으로 Wi-Fi 설정(캡티브 포털), 공유기 끊겨도 감지 지속 · CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 웹 API, 온디바이스 활동 분류기, 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 푸시 알림, HA MQTT, OTA(허브) | 컴파일 OK hub 1,367,376 B · sensor 1,055,536 B (OTA 슬롯 안) · DSP 호스트 테스트 OK · **보드 4대에서 검증** | **`docs/FIRMWARE_GUIDE.md`** → `firmware/csi-node/README.md` |
-| `firmware/alert-unit/` | **(선택)** 키트 보드(XIAO ESP32S3) OLED·부저·네오픽셀 알림 유닛 — 허브 ESP-NOW 상태(+호흡·수면·경계) 방송 수신 | 컴파일 OK 941 KB | 스케치 상단 주석 |
+| `firmware/csi-node/` | 노드 펌웨어 **v0.7**: 한 소스 → **`hub.bin`(1대) + `sensor.bin`(3대 동일, 설정 0)**. 허브가 센서 번호 자동 배정, 서버 자동 발견(비콘) + 1 Hz 요약 패킷, **레이더 기반 빈 방 자동 보정**, Wi-Fi 는 블루투스로 설정(USB 아님), 공유기 끊겨도 감지 지속 · CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 웹 API, 온디바이스 활동 분류기, 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 앱·웹 알림, HA MQTT, OTA(허브) | 컴파일 OK hub 1,797,392 B · sensor 1,062,864 B (OTA 슬롯 1,966,080 안) · DSP 호스트 테스트 OK · **보드 4대에서 검증** | **`docs/FIRMWARE_GUIDE.md`** → `firmware/csi-node/README.md` |
+| `firmware/alert-unit/` | **(선택)** 키트 보드(XIAO ESP32S3) OLED·부저·네오픽셀 알림 유닛. 허브가 ESP-NOW 로 뿌리는 상태(+호흡·수면·경계)를 받는다 | 컴파일 OK 941 KB | 스케치 상단 주석 |
 | `hub/` | **랩 스테이션**(노트북): 원본 CSI 기록 · 룰/ML 추론 · FastAPI/WS · MQTT · 시뮬레이터 (LLM 에이전트는 선택) | 단위 7 + E2E 스모크 통과 | `hub/README.md` |
 | `ml/` | 카메라 자동 라벨링(YOLO26-pose, YOLOE 장면) · 데이터셋 · 학습 | 라벨러 실행 확인, 규칙 테스트 5 통과 | `ml/README.md` |
 | `web/` | Next.js 16 대시보드 (워터폴·타임라인·이벤트·수집·발표 모드), ESP 허브/랩 스테이션 모두 지원 | `next build` OK | `web/README.md` |
-| `app/web/` | **허브 Wi-Fi 설정 웹 도구** — 크롬 Web Bluetooth로 허브 BLE 프로비저닝(Security1)을 직접 수행, 앱·서명 불필요, 오프라인 동작 | 프로토콜 자동 검증 15/15 통과 (`app/web/test/`) | `app/web/README.md` |
+| `app/web/` | **허브 Wi-Fi 설정 웹 도구**. 크롬 Web Bluetooth 로 허브 BLE 프로비저닝(Security1)을 직접 한다. 앱도 서명도 필요 없고 오프라인에서도 돈다 | 프로토콜 자동 검증 15/15 통과 (`app/web/test/`) | `app/web/README.md` |
 | `app/ios/` | SwiftUI iPhone 앱 + Live Activity (XcodeGen), 허브 폴링 · BLE 온보딩 | 실기기 빌드·설치 확인 (팀 ID는 각자) | `app/ios/README.md` |
-| `pcb/` | CSI-NODE-PWR v2.2 (구매 완료) · **`v4/` JLCPCB PCBA 완성형 v4.0 (손납땜 = XIAO·레이더 2개)** · `future_v3/` 보관 | 노드 센서는 **CSI + 레이더뿐** · 하드웨어 경로 3가지: ① `pcb/v4/README.md` ② `docs/MINIMAL_BUILD.md` ③ `docs/PERFBOARD_NODE.md` | `pcb/v4/README.md` |
+| `pcb/` | CSI-NODE-PWR v2.2 (구매 완료, **이번엔 미사용**) · **`v4/` JLCPCB PCBA 완성형 v4.0 (발표 뒤 도착)** · `future_v3/` 보관 | 노드 센서는 **CSI + 레이더뿐**. 지금은 PCB 대신 **만능기판 직접 납땜**(`docs/PERFBOARD_NODE.md`) | `pcb/v4/README.md` |
 | `enclosure/` | Fusion 360 스크립트 **v2.5** (만능기판 레이더 포켓 + 옆면 RP-SMA + 스탠드) · 출력용 2플레이트 프로젝트 | 레이캐스트 검증 56/56 · 슬라이스 경고 0건 | `enclosure/print/README.md` |
 | `bom/` | 실제 구매품 기준 BOM (추가 구매 없음) | 확정 | `bom/BOM.md` |
-| `docs/` | **하드웨어 가이드(HARDWARE_GUIDE.md — 이것만 따라 하면 됨)**, 플레이북(HTML), 최소 부품 조립(MINIMAL_BUILD.md), **만능기판 단독 노드(PERFBOARD_NODE.md)**, **결선 상세(WIRING.md)**, **만능기판 어댑터(PERFBOARD.md)**, 기능 조사, PCB 재활용, 출력 가이드 | | `docs/playbook.html` |
+| `docs/` | **하드웨어 가이드(HARDWARE_GUIDE.md, 이것만 따라 하면 됨)**, 플레이북(HTML), **만능기판 노드 배치(PERFBOARD_NODE.md)**, **결선 상세(WIRING.md)**, 기능 조사, 출력 가이드. v2.2 기판 절차(MINIMAL_BUILD.md·PERFBOARD.md·PCB_REUSE.md)는 보관용 | | `docs/playbook.html` |
 
 ## 데이터 수집 (팀원용)
 `hub/start_lab.sh` → 폰으로 `https://<노트북IP>:8443/collect` (QR) → 카메라가 자세를 읽어 **자동 라벨** → CSI·레이더·호흡 특징과 함께 **SQLite(`hub/data/gsense.db`)** 저장 → 페이지에서 DB/zip/npz 다운로드, **모델 학습** 버튼 → 노드용 결정 트리(`model_params.h`)까지 생성. 순서와 문제 해결: `docs/COLLECT.md`. 보드 없이 연습: `python -m gsense.simulator`, 전체 점검 `hub/tests/smoke_e2e.py`.
@@ -63,6 +70,6 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 
 ```bash
 cd hub && .venv/bin/python main.py                       # 허브 실행 (없으면 README대로 venv 생성)
-cd hub && .venv/bin/python -m gsense.simulator           # 다른 터미널: 가짜 노드 3개 (mixed 시나리오)
-cd web && npm run dev                                    # http://localhost:3000 — 상태가 움직이는 대시보드
+cd hub && .venv/bin/python -m gsense.simulator           # 다른 터미널: 가짜 노드 4개 (mixed 시나리오)
+cd web && npm run dev                                    # http://localhost:3000 (상태가 움직이는 대시보드)
 ```

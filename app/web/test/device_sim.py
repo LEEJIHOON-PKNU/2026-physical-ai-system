@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""gsprov.js 검증용 '가짜 허브' — Espressif 공식 protobuf(pb2)와 cryptography 라이브러리로
+"""gsprov.js 검증용 '가짜 허브'. Espressif 공식 protobuf(pb2)와 cryptography 라이브러리로
 Security1 기기(허브) 쪽을 그대로 구현한다. run_test.mjs 가 이 프로세스를 띄워서
 우리 JS 클라이언트가 실제 허브와 바이트 단위로 호환되는지 확인한다.
 
 입출력: stdin 한 줄 = "<endpoint> <hex>"  →  stdout 한 줄 = "<hex>"
 
-필요한 것(저장소에 없음 — Espressif 코드):
+필요한 것(저장소에 없음, Espressif 코드):
   PROTOCOMM_PY = esp-idf/components/protocomm/python        (session/sec1/constants pb2)
   NETPROV_PY   = network_provisioning 컴포넌트의 python/     (network_scan/config pb2)
 """

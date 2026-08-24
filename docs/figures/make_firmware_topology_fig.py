@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""펌웨어 v0.7 구조 그림 — 보드 4개(허브 1 + 센서 3)와 서버, 무엇이 자동으로 되는지.
+"""펌웨어 v0.7 구조 그림. 보드 4개(허브 1 + 센서 3)와 서버, 무엇이 자동으로 되는지.
 
     python3 docs/figures/make_firmware_topology_fig.py -> docs/figures/firmware_topology.png
 """
@@ -41,19 +41,19 @@ def arrow(p, q, text, color, rad=0.0, ty=0.16, fs=9.5, style="-|>"):
             bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.9))
 
 
-ax.text(6.5, 7.3, "GroundingSense 펌웨어 v0.7 — 보드 4개는 하드웨어가 같고, 프로그램은 두 가지뿐", ha="center", va="center", fontsize=15, fontweight="bold", color=C_TXT)
+ax.text(6.5, 7.3, "GroundingSense 펌웨어 v0.7 · 보드 4개는 하드웨어가 같고 프로그램은 두 가지뿐", ha="center", va="center", fontsize=15, fontweight="bold", color=C_TXT)
 ax.text(6.5, 6.9, "hub.bin 은 딱 1대 · sensor.bin 은 나머지 3대에 똑같이 (설정할 것 없음)", ha="center", va="center", fontsize=11.5, color=C_TXT)
 
 # router
 box(0.3, 4.4, 2.6, 1.9, "집 공유기", ["2.4 GHz Wi-Fi", "(아이폰 핫스팟도 됨)", "허브만 여기에 붙는다"], C_RTR)
 # hub
-box(4.0, 3.6, 3.9, 3.0, "허브 · hub.bin · 1대", ["공유기 접속 (폰으로 설정 가능)", "센서에게 번호(2·3·4) 자동 배정",
+box(4.0, 3.6, 3.9, 3.0, "허브 · hub.bin · 1대", ["공유기 접속 (Wi-Fi 는 블루투스로 설정)", "센서에게 번호(2·3·4) 자동 배정",
                                           "자기 레이더 + CSI + 센서 3대 값 합치기", "빈 방 기준선 자동 보정",
                                           "http://groundingsense.local", "서버를 스스로 찾아 1초마다 전송"], C_HUB, lw=2.6)
 # sensors
 for i, (x, y) in enumerate([(9.4, 5.2), (9.4, 3.75), (9.4, 2.3)]):
     box(x, y, 3.3, 1.25, f"센서 {i + 2} · sensor.bin", ["레이더 + CSI 특징 + 호흡", "Wi-Fi 비번 없음 · ESP-NOW만"], C_SEN, fs=9.5)
-ax.text(11.05, 1.95, "3대 모두 같은 파일 — 꽂으면 번호를 받는다", ha="center", va="center", fontsize=9.5, color=C_SEN, fontstyle="italic", fontweight="bold")
+ax.text(11.05, 1.95, "3대 모두 같은 파일, 꽂으면 번호를 받는다", ha="center", va="center", fontsize=9.5, color=C_SEN, fontstyle="italic", fontweight="bold")
 # server
 box(4.0, 0.35, 3.9, 1.9, "서버 · 노트북 (나중엔 클라우드)", ["hub/start_lab.sh 한 줄", "받은 값 저장 · 판정 · 학습", "주소 입력 없음: 2초마다 '나 여기 있어' 방송"], C_SRV)
 

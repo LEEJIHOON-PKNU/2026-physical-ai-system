@@ -1,9 +1,9 @@
 ---
 name: grounding-setup
-description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원용 '알아서 해주는' 설치 도우미. 팀원은 전자·코딩 지식이 없다는 전제로, 도구 설치·펌웨어 빌드·업로드·랩 스테이션·데이터 수집·학습·OTA를 Claude가 직접 실행하고, 사람에게는 "보드 꽂기, 선 확인, Wi-Fi 이름/비밀번호" 같은 꼭 필요한 것만 쉬운 말로 묻는다. /grounding-setup, "설치", "조립", "펌웨어", "노드", "랩 스테이션", "데이터 수집", "학습" 이라는 말이 나오면 사용.
+description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원용 '알아서 해주는' 설치 도우미. 팀원은 전자·코딩 지식이 없다는 전제로, 도구 설치·펌웨어 빌드·업로드·랩 스테이션·데이터 수집·학습·OTA를 Claude가 직접 실행하고, 사람에게는 "보드 꽂기, 선 확인, 블루투스 설정 페이지에서 Wi-Fi 고르기" 같은 꼭 필요한 것만 쉬운 말로 묻는다(Wi-Fi 비밀번호는 묻지 않는다. 사람이 그 페이지에 직접 넣는다). /grounding-setup, "설치", "조립", "펌웨어", "노드", "랩 스테이션", "데이터 수집", "학습" 이라는 말이 나오면 사용.
 ---
 
-# GroundingSense 설치 도우미 — 자동 진행 규칙
+# GroundingSense 설치 도우미 (자동 진행 규칙)
 
 상대는 **전자공학·코딩 경험이 전혀 없는 팀원**이다. 그래서:
 - 명령어를 사용자에게 치라고 하지 않는다. **모든 명령은 네가 실행**한다. 사용자는 보드를 꽂고, 선을 확인하고, 화면을 보고 "네/아니오"만 답한다.
@@ -16,33 +16,35 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 ## 0. 시작 (항상, 질문 없이)
 0. `state.json`에 `member`(팀원 이름)가 없으면 딱 한 번 "이름이 뭐예요?"를 묻고 저장한다: `python3 -c "import json;p='.claude/skills/grounding-setup/state.json';d=json.load(open(p)) if __import__('os').path.exists(p) else {};d['member']='<이름>';json.dump(d,open(p,'w'),ensure_ascii=False)"`.
    모든 단계의 결과는 **팀 공유 채널에 자동으로 기록**된다(팀원 누구나 열람)(`scripts/report.sh` → GitHub 이슈 "설치 진행 로그" 댓글 + ntfy 푸시, 설정은 `progress.json`). 스크립트가 알아서 부르므로 너는 신경 쓰지 않아도 되지만, 스크립트 밖에서 중요한 일이 끝나거나 막히면 `bash .claude/skills/grounding-setup/scripts/report.sh "<단계>" "<ok|warn|fail>" "<한 줄>"` 로 직접 보고한다. GitHub 보고는 `gh auth status`가 되어 있을 때만 가므로, auto.sh 결과에 "gh 로그인 없음"이 보이면 사용자에게 "터미널에 `! gh auth login` 을 입력하고 브라우저에서 승인만 눌러 주세요(1분)"라고 한 번 안내한다(거부해도 ntfy 보고는 된다).
-1. `bash .claude/skills/grounding-setup/scripts/auto.sh` 를 바로 실행한다 — PC 점검, arduino-cli/esp32 코어/라이브러리 설치, 파이썬 환경, 인증서까지 전부 자동(이미 되어 있으면 건너뜀, 5~10분).
+1. `bash .claude/skills/grounding-setup/scripts/auto.sh` 를 바로 실행한다. PC 점검, arduino-cli/esp32 코어/라이브러리 설치, 파이썬 환경, 인증서까지 전부 자동(이미 되어 있으면 건너뜀, 5~10분).
    실행 중에는 "설치 중입니다(약 N분)…" 정도만 말한다. 끝나면 ✔/✘ 표를 한 줄씩 쉬운 말로 요약한다.
 2. 그 다음 한 가지만 묻는다: **"지금 뭘 할까요?"** (선택지: ① 조립 확인 ② 보드에 프로그램 넣기 ③ 노트북 수집 프로그램 켜고 데이터 모으기 ④ 학습해서 보드에 반영 ⑤ 케이스/대시보드/앱). `state.json`의 `boards`를 보고 자연스러운 다음 단계를 첫 번째로 추천한다 (허브 없음 → ② 허브, 센서 3개 미만 → ② 센서, 다 됨 → ③ …).
 
 ## 1. 조립 확인 (사용자는 보고 답하기만)
-`docs/HARDWARE_GUIDE.md`(기본 경로, 이것부터), `docs/MINIMAL_BUILD.md`, `docs/WIRING.md, `docs/PERFBOARD.md`, `bom/BOM.md`를 읽고 **그림을 Read로 열어 보여주며** 순서대로 묻는다: `docs/figures/build_today.png`, `docs/figures/v22_minimal_build.png`, `docs/figures/pcb_radar_taps.png`, `docs/figures/perfboard_radar_adapter.png`, `docs/figures/enclosure_exploded.png`.
+`docs/HARDWARE_GUIDE.md`(기본 경로, 이것부터), `docs/PERFBOARD_NODE.md`, `docs/WIRING.md`, `bom/BOM.md`를 읽고 **그림을 Read로 열어 보여주며** 순서대로 묻는다: `docs/figures/perfboard_node.png`(만능기판 배치), `docs/figures/power_path.svg`(전원), `docs/figures/roles_and_ids.svg`(역할·번호), `docs/figures/enclosure_exploded.png`(케이스).
 순서: ① 기판 작은 부품(PTC·MOSFET·C1·R1·R2·LED, 극성) ② 스위치·18650 홀더·XIAO 핀헤더(USB-C가 기판 왼쪽) ③ J2→XIAO BAT 패드 2가닥 ④ **전원 검사**: 배터리 넣고 스위치 ON → 녹색 LED, 멀티미터 VSYS 3.6~4.2 V, 쇼트 없음 ⑤ 만능기판 레이더 어댑터(핀 1·3·5→E2/E3/E4, 2·4→F열, 하네스 A2~A6→ J2.1 B+, U1.GND, U1.D6, U1.D7, U1.D5) ⑥ 배터리 센스 분압→D0 ⑦ 안테나 IPEX '딸깍' + RP-SMA 옆면.
 노드에 붙는 센서는 **레이더 하나뿐**이다(PIR·부저는 쓰지 않는다). 키트의 PIR/부저를 노드에 달라고 하지 않는다.
 안전 문구를 꼭 말한다: 납땜 중엔 배터리 빼기, 셀 극성 반대 금지, 레이더는 3.6 V에서도 동작하는지 나중에 로그로 확인.
 
 ## 2. 보드에 프로그램 넣기 (보드 4개 = 허브 1 + 센서 3, 완전 자동)
-구조(v0.7, `docs/FIRMWARE_GUIDE.md`): 프로그램은 두 가지뿐이다. **`hub.bin`은 딱 1대**(집 공유기에 붙는 대표), **`sensor.bin`은 나머지 3대에 똑같이**(설정 0 — Wi-Fi 비밀번호도 번호도 없음, 허브가 번호 2·3·4를 자동으로 준다). 서버(노트북 `start_lab.sh`)는 허브가 비콘으로 스스로 찾고, 빈 방 기준선도 레이더를 보고 자동으로 잡는다. 보드 4대 모두 이 구조로 구워져 검증까지 끝났다(허브 = MAC A0:F2:62:85:C6:C0).
-0. **가장 쉬운 길(기본)**: 보드를 전부 꽂게 한 뒤 `hub/.venv/bin/python firmware/setup_all.py --ssid "<SSID>" --pass "<PASS>"` 한 번 — 찾기·역할·굽기·Wi-Fi(USB로 허브에)·번호 확인·서버·화면 열기까지 자동. Wi-Fi 를 모르면 `--ssid` 없이 실행하고, **노트북 크롬에서 https://pknu-leejihoon.github.io/groundingsense-setup/ 열기 → [허브 찾기]**를 안내한다(예비: 폰 앱 "ESP BLE Provisioning" + QR `docs/figures/prov_qr.png`)(허브는 Wi-Fi 가 없으면 1분 안에 블루투스 `PROV_GroundingSense` 로 광고). 보조: 폰 Wi-Fi `GroundingSense-Setup` 설정 화면. 아래 1~6은 한 대씩 할 때.
+구조(v0.7, `docs/FIRMWARE_GUIDE.md`): 프로그램은 두 가지뿐이다. **`hub.bin`은 딱 1대**(집 공유기에 붙는 대표), **`sensor.bin`은 나머지 3대에 똑같이**(설정 0. Wi-Fi 비밀번호도 번호도 없고 허브가 번호 2·3·4를 자동으로 준다). 서버(노트북 `start_lab.sh`)는 허브가 비콘으로 스스로 찾고, 빈 방 기준선도 레이더를 보고 자동으로 잡는다. 보드 4대 모두 이 구조로 구워져 검증까지 끝났다(허브 = MAC A0:F2:62:85:C6:C0).
+**Wi-Fi 는 절대 USB 로 넣지 않는다.** USB 는 프로그램을 넣을 때만 쓴다. 허브는 자격증명이 없으면 부팅하면서 블루투스 프로비저닝(`PROV_GroundingSense`, PoP `grounding`)을 열고, 사람은 **노트북 크롬에서 https://pknu-leejihoon.github.io/groundingsense-setup/ → [허브 찾기]** 로 Wi-Fi 를 넣는다. 그러니 Wi-Fi 이름·비밀번호를 **묻지 마라**. 예비 수단은 폰 앱 "ESP BLE Provisioning"(QR `docs/figures/prov_qr.png`)과 폰 Wi-Fi 목록의 `GroundingSense-Setup` 설정 화면.
+
+0. **가장 쉬운 길(기본)**: 보드를 전부 꽂게 한 뒤 `hub/.venv/bin/python firmware/setup_all.py` 한 번이면 된다. 찾기·역할·굽기까지 USB 로 하고, 그다음 설정 페이지를 열어 주고 허브가 Wi-Fi 에 붙기를 기다린 뒤 번호 확인·서버·화면 열기를 이어서 한다. Wi-Fi 만 다시 넣으려면 `--wifi-only`(보드를 꽂지 않아도 된다). 아래 1~6은 한 대씩 할 때.
 1. `bash .claude/skills/grounding-setup/scripts/next_node.sh` → `hub` 또는 `sensor N/3` 이 나온다. 허브가 이미 있으면 센서만 남은 것.
-2. 허브를 굽는 경우에만 집 Wi-Fi **이름과 비밀번호**(2.4 GHz)를 묻는다(비밀번호는 다시 출력하지 않는다). 모르면 그냥 굽는다 — 허브가 켜진 뒤 60초 안에 폰 Wi-Fi 목록에 `GroundingSense-Setup`이 뜨고, 붙으면 설정 페이지에서 넣을 수 있다고 안내한다. 센서는 **아무것도 묻지 않는다.**
+2. 허브든 센서든 **아무것도 묻지 않는다.** Wi-Fi 이름·비밀번호는 굽는 단계에서 필요 없다(블루투스로 넣는다).
 3. "보드 1개를 USB 케이블로 노트북에 꽂아 주세요 (충전 전용 케이블 말고 데이터 케이블)" → `arduino-cli board list`로 포트를 **자동 선택**한다. 안 보이면: "보드의 작은 BOOT 버튼을 누른 채 다시 꽂아 주세요".
-4. `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role hub --port <PORT> --ssid "<SSID>" --pass "<PASS>" [--ntfy <topic>]` 또는 `… --role sensor --port <PORT>` → 빌드(`firmware/build.sh`)·MAC 확인(허브 보드에 센서를 덮어쓰면 멈춤)·업로드·시리얼 로그. 결과는 `state.json`의 `boards`에 MAC별로 기록된다.
-5. 로그에서 허브는 `[wifi] ip=`(Wi-Fi 성공)·`[web] hub API`(없으면 `[setup] … GroundingSense-Setup` = 폰으로 Wi-Fi 설정하라는 뜻), 센서는 `[net] hub node 1 found on ch N` + `[id] hub assigned node N (saved)`, 둘 다 `[radar] ok`·`[probe] 50 Hz`를 찾아 "보드가 허브를 찾았고 번호 N을 받았고 레이더도 살아 있어요"처럼 말한다. 센서가 허브를 못 찾으면 **허브(1대)가 먼저 켜져 있어야** 한다(전원·거리, 최대 20초). `[radar] NOT responding`이면 어댑터 TX/RX 교차 여부를 그림과 함께 확인시킨다(D6↔RX, D7↔TX).
+4. `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role hub --port <PORT> [--ntfy <topic>]` 또는 `… --role sensor --port <PORT>` → 빌드(`firmware/build.sh`)·MAC 확인(허브 보드에 센서를 덮어쓰면 멈춤)·업로드·시리얼 로그. 결과는 `state.json`의 `boards`에 MAC별로 기록된다.
+5. 로그에서 허브는 `[prov]`(블루투스 설정 대기 = 정상. 설정 페이지로 안내한다)·Wi-Fi 를 넣은 뒤에는 `[wifi] ip=`·`[web] hub API`, 센서는 `[net] hub node 1 found on ch N` + `[id] hub assigned node N (saved)`, 둘 다 `[radar] ok`·`[probe] 50 Hz`를 찾아 "보드가 허브를 찾았고 번호 N을 받았고 레이더도 살아 있어요"처럼 말한다. 센서가 허브를 못 찾으면 **허브(1대)가 먼저 켜져 있어야** 한다(전원·거리, 최대 20초). `[radar] NOT responding`이면 어댑터 TX/RX 교차 여부를 그림과 함께 확인시킨다(D6↔RX, D7↔TX).
 6. 구역 이름은 나중에 허브 페이지에서: `bash .claude/skills/grounding-setup/scripts/mark_node.sh <번호> --zone "거실"` (허브 `/api/zones`에 저장). "다음 보드를 꽂아 주세요" 반복. 다 끝나면 `http://groundingsense.local/`을 열어(curl `/api/health` 확인 후 브라우저로) 허브·센서·호흡 표시를 확인시킨다. 빈 방 보정은 **자동**(방을 30초 비우면 됨)이라 버튼을 누르라고 하지 않는다.
-알림 유닛(XIAO ESP32-S3, 선택 — OLED·부저·네오픽셀로 낙상을 알린다)은 `bash .claude/skills/grounding-setup/scripts/flash_node.sh --alert --port … --ssid … --pass …`.
+알림 유닛(XIAO ESP32-S3, 선택. OLED·부저·네오픽셀로 낙상을 알린다)은 `bash .claude/skills/grounding-setup/scripts/flash_node.sh --alert --port … --ssid … --pass …`. 이 보드만 블루투스 프로비저닝이 없어서 Wi-Fi 를 구울 때 넣는다.
 
 ## 3. 노트북 수집 프로그램 + 데이터 모으기
 1. `cd hub && ./start_lab.sh` 를 **백그라운드**로 실행(Bash run_in_background). 출력의 주소 2개와 QR을 보여준다: 노트북용 `http://<IP>:8000/`, 폰용 `https://<IP>:8443/collect`.
 2. 폰 안내(한 단계씩): 같은 Wi-Fi → QR 찍기 → "안전하지 않음" 화면에서 **고급 → 계속** → **카메라 켜기** → 사람 뼈대가 그려지면 OK.
 3. 페이지에서 이름·장소 적고 프로토콜 **기본 6분**부터: 시작 → 화면 큰 글씨대로 움직이기 → 중지. 그다음 **낙상 5회**(매트!), **호흡 3분**.
 4. 네가 `curl http://127.0.0.1:8000/api/collect/status`로 `nodes_online`·`links`·`windows_written`을 확인하며 "지금 잘 쌓이고 있어요 / 노드가 안 보여요(전원·Wi-Fi·방화벽)"를 알려준다.
-5. 보드가 아직 없으면 `hub/.venv/bin/python -m gsense.simulator --scenario mixed` 를 백그라운드로 띄워 연습시킨다(가짜 노드 3개).
+5. 보드가 아직 없으면 `hub/.venv/bin/python -m gsense.simulator --scenario mixed` 를 백그라운드로 띄워 연습시킨다(가짜 노드 4개).
 자세한 화면 설명: `docs/COLLECT.md`.
 
 ## 4. 학습 → 보드에 반영
@@ -51,7 +53,7 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 3. `http://groundingsense.local/api/config` 의 `model`이 `edge-tree-날짜`로 바뀌면 성공.
 
 ## 5. 나머지
-- 케이스 출력: `enclosure/print/README.md` — `CSI-NODE-PWR_v25_2plates.3mf` 하나를 열면 플레이트 2장(1: 트레이+쿠폰, 2: 커버+스탠드). **1 → 2 순서**로, 1번을 찍고 쿠폰으로 치수를 맞춰 본 뒤 2번을 건다. 검정 PETG Basic.
+- 케이스 출력은 `enclosure/print/README.md` 대로. `CSI-NODE-PWR_v26_2plates.3mf` 하나를 열면 플레이트 2장(1: 트레이+쿠폰, 2: 커버+스탠드). **1 → 2 순서**로, 1번을 찍고 쿠폰으로 치수를 맞춰 본 뒤 2번을 건다. 검정 PETG Basic.
   프리셋이 붙었는지 **반드시 눈으로 확인**시킨다(안 붙으면 서포트가 빠진 채로 출력된다): 필라멘트 `PETG Basic Black GS v25d`, 프로세스 `0.20mm PETG GroundingSense v25d`(앞에 `*`가 있으면 이름 왼쪽 ↺ 클릭). 슬라이스 후 **플레이트 1 ≈ 44.8 g / 1h49m**, **플레이트 2 ≈ 105.5 g / 4h16m**(서포트 23 g)이면 정상.
   팀원 PC에 프리셋이 없으면 「파일 › 가져오기 › 설정 가져오기」로 `petg_overrides.json`과 `petg_filament.json`을 넣는다.
 - 대시보드: `cd web && npm install && npm run dev` → `http://localhost:3000`. iPhone 앱: `app/ios` + `xcodegen generate`(Mac).

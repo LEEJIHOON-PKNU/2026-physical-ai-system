@@ -142,10 +142,11 @@ def main() -> int:
            "USB-C doorway is open")
     expect("cover", (S.INT_X_MIN - S.WALL_MM / 2, S.XIAO_Y_MM, S.LOW_TOP_Z - 1.0), True,
            "roof above the USB-C doorway is solid")
-    expect("cover", (S.SWITCH_X_MM, S.SWITCH_Y_MM, S.LOW_CEIL_Z + 1.0), False,
-           "toggle lever slot is open")
-    expect("cover", (S.SWITCH_X_MM, S.SWITCH_Y_MM + 8.0, S.LOW_CEIL_Z + 1.0), True,
-           "roof beside the toggle slot is solid")
+    if getattr(S, "HAS_SWITCH", True):
+        expect("cover", (S.SWITCH_X_MM, S.SWITCH_Y_MM, S.LOW_CEIL_Z + 1.0), False,
+               "toggle lever slot is open")
+        expect("cover", (S.SWITCH_X_MM, S.SWITCH_Y_MM + 8.0, S.LOW_CEIL_Z + 1.0), True,
+               "roof beside the toggle slot is solid")
     for i, (lx, ly) in enumerate(S.LED_POSITIONS):
         expect("cover", (lx, ly, S.LOW_CEIL_Z + 1.0), False, f"LED window {i} is open")
     for i, (sx, side) in enumerate([(x, sd) for x in S.SNAP_POSITIONS_X
@@ -161,11 +162,15 @@ def main() -> int:
            False, "battery holder envelope is clear inside the tall zone")
     expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.HIGH_CEIL_Z + 0.5), True, "tall-zone roof is solid under the radome")
     expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.HIGH_TOP_Z - 0.5), False, "radome recess is open on the outside")
-    rib_x = S.RADAR_X_MM + S.RADAR_PCB_L_MM / 2 + S.RADAR_FIT_MM + S.RADAR_RIB_W_MM / 2
-    rib_y = S.RADAR_Y_MM + S.RADAR_PCB_W_MM / 2 + S.RADAR_FIT_MM - 2.0
-    expect("cover", (rib_x, rib_y, S.HIGH_CEIL_Z - 1.0), True, "perfboard corner rib hangs from the ceiling")
-    expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.HIGH_CEIL_Z - 1.0), False, "perfboard pocket is clear in the middle")
-    expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.HIGH_CEIL_Z - S.RADAR_STANDOFF_MM - S.RADAR_STACK_MM - 0.5), False, "perfboard stack has air below it")
+    if getattr(S, "HAS_RADAR_POCKET", True):
+        rib_x = S.RADAR_X_MM + S.RADAR_PCB_L_MM / 2 + S.RADAR_FIT_MM + S.RADAR_RIB_W_MM / 2
+        rib_y = S.RADAR_Y_MM + S.RADAR_PCB_W_MM / 2 + S.RADAR_FIT_MM - 2.0
+        expect("cover", (rib_x, rib_y, S.HIGH_CEIL_Z - 1.0), True, "perfboard corner rib hangs from the ceiling")
+        expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.HIGH_CEIL_Z - 1.0), False, "perfboard pocket is clear in the middle")
+        expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.HIGH_CEIL_Z - S.RADAR_STANDOFF_MM - S.RADAR_STACK_MM - 0.5), False, "perfboard stack has air below it")
+    else:
+        expect("cover", (S.RADAR_X_MM, S.RADAR_Y_MM, S.LOW_CEIL_Z - 1.0), False,
+               "no lid pocket above the on-board radar")
 
     # Tray features.
     expect("tray", (S.PCB_LENGTH_MM / 2, mid_y, S.BOARD_TOP_Z / 2), False,
@@ -208,8 +213,9 @@ def main() -> int:
     off = -60.0
     expect("coupon", (S.INT_X_MIN - S.WALL_MM / 2, S.XIAO_Y_MM + off, S.PARTING_Z + 3.0),
            False, "coupon USB-C doorway is open")
-    expect("coupon", (S.SWITCH_X_MM, S.SWITCH_Y_MM + off, S.LOW_CEIL_Z + 1.0), False,
-           "coupon toggle slot is open")
+    if getattr(S, "HAS_SWITCH", True):
+        expect("coupon", (S.SWITCH_X_MM, S.SWITCH_Y_MM + off, S.LOW_CEIL_Z + 1.0), False,
+               "coupon toggle slot is open")
 
     print()
     failed = 0

@@ -1,4 +1,6 @@
-# CSI-NODE-PWR v4.0 — JLCPCB PCBA 완성형 보드 (경로 ①: 새 PCB)
+# CSI-NODE-PWR v4.0 (경로 ①, 새 PCB)
+
+JLCPCB PCBA 로 뽑는 완성형 보드다.
 
 > 주문 클릭 순서와 조립은 `docs/HARDWARE_GUIDE.md` PART 2·4 에 쉬운 말로 있다. 이 문서는 설계 상세·검증 기록이다.
 
@@ -16,13 +18,13 @@
 | | v2.2 (지금 있는 보드) | **v4.0** |
 |---|---|---|
 | 손납땜 | 수동소자 8개 + 홀더 + 스위치 + XIAO + BAT 패드 전선 2 + 레이더 전선 4 | **XIAO, 레이더 2개** (전선 0) |
-| XIAO 급전 | 뒷면 BAT 패드에 전선 | **5V 핀**으로 급전 — XIAO 5V 핀 = 내부 VBUS 네트 = 벅 컨버터(SGM6029C) 입력 (Seeed 회로도 v1.0 확인), 전선 불필요 |
+| XIAO 급전 | 뒷면 BAT 패드에 전선 | **5V 핀**으로 급전한다. XIAO 5V 핀 = 내부 VBUS 네트 = 벅 컨버터(SGM6029C) 입력 (Seeed 회로도 v1.0 확인), 전선 불필요 |
 | 레이더 | 만능기판 어댑터 + 전선 | 보드에 **2.54 mm 5핀 직결**, 규격 5 V 공급 |
 | 충전 | XIAO 내장 120 mA | 보드 USB-C(CHG) + **TP4056 0.6 A** (스위치 OFF 여도 충전) |
 | 스위치 | 토글(손납땜) | SMD 슬라이드 (JLCPCB 실장), 노브가 보드 위 변 밖으로 |
 | 보호 | PTC | PTC + **셀 역삽입 보호 P-FET(Q2)** |
 | 배터리 전압 | 없음 | 100k/100k 분압 → A0 (펌웨어 `PIN_BAT_SENSE 0` 그대로) |
-| 크기 | 143 × 25 | **168 × 30 mm** (케이스 재설계 필요 — `enclosure/` v2.5 는 v2.2 전용) |
+| 크기 | 143 × 25 | **168 × 30 mm** (케이스 재설계 필요. `enclosure/` v2.5 는 v2.2 전용) |
 
 핀맵은 펌웨어와 동일하게 유지했다: 레이더 TX→**D7(GPIO17)**, RX→**D6(GPIO16)**, OUT→**D5(GPIO23)**, 배터리 분압→**D0/A0**.
 
@@ -33,7 +35,7 @@
                                                               └─ Q1 (P-FET, SW1 ON 이면 게이트 GND) ─ VSYS ─ U3 MT3608 + L1 22µH + D5 SS34 ─ 5V0 (5.1 V, R6 75k / R7 10k)
  5V0 ─ J3.VCC (레이더, 규격 5 V)
  5V0 ─ D6 SS34 ─ VUSB = XIAO 5V 핀 (4.75 V → XIAO 내부 벅 → 3.3 V) ─ R1 2.2k ─ D1 PWR LED
- VUSB ─ D7 SS34 ─ 5V0   (XIAO USB 만 꽂았을 때 레이더에 4.65 V — 책상 위 디버그 모드. 배터리 모드에선 역바이어스)
+ VUSB ─ D7 SS34 ─ 5V0   (XIAO USB 만 꽂았을 때 레이더에 4.65 V. 책상 위 디버그 모드. 배터리 모드에선 역바이어스)
  VSYS ─ R8 100k ─ SENSE ─ R9 100k ─ GND, C8 100n   SENSE → XIAO D0 (A0 = VSYS/2)
  J4: VBUS×2, GND×2, CC1/CC2 → 5.1k (R11/R12) → GND.  D3 CHG(빨강) = U2 CHRG#, D4 FULL(초록) = U2 STDBY#
 ```
@@ -41,7 +43,7 @@
 - **두 USB-C 의 역할:** 보드의 `CHG` 포트 = 충전 전용(데이터 없음). XIAO 의 USB-C = 프로그래밍·USB 급전. 둘 다 꽂아도 된다.
 - **스위치 OFF:** Q1 이 끊겨 레이더·승압·XIAO 모두 꺼진다. 충전은 된다. XIAO USB 를 꽂으면 OFF 여도 XIAO+레이더는 USB 로 동다 (D7).
 - **D6 가 있는 이유:** 승압 출력(5.1 V)이 XIAO 의 VBUS 네트로 들어가 USB 호스트로 역류하는 것을 막는다.
-- **Q2 가 있는 이유:** 스프링 홀더에 셀을 거꾸로 넣어도 보드가 타지 않는다. (단, 거꾸로 넣은 채 충전기까지 꽂으면 TP4056 은 손상될 수 있다 — 극성 실크 `+ / -` 확인)
+- **Q2 가 있는 이유:** 스프링 홀더에 셀을 거꾸로 넣어도 보드가 타지 않는다. (단, 거꾸로 넣은 채 충전기까지 꽂으면 TP4056 은 손상될 수 있으니 극성 실크 `+ / -` 를 확인한다)
 - 전력: XIAO ~110 mA + 레이더 ~80 mA, 승압 효율 ~88 % → 셀 기준 약 0.26 A → **3500 mAh 로 약 12시간**.
 
 ## 3. 부품표 (JLCPCB 실장 31개, `out/CSI-NODE-PWR-JLCPCB-BOM.csv`)
@@ -108,7 +110,7 @@ Basic = 로딩비 없음, Extended = 부품 종류당 $3 (Preferred Extended 는
 5. 충전: `CHG` USB-C 에 5 V 어댑터. 빨강(CHG) → 초록(FULL). 약 6시간.
 
 > **스위치 방향 주의:** 실크 `ON/OFF` 는 "노브를 움직인 쪽의 단자가 접속된다"는 일반 규약으로 표시했다(MSK12C02 데이터시트 원문을 받지 못함).
-> 첫 보드에서 PWR LED 가 켜지는 쪽이 ON 이다. 반대면 알려 달라 — 실크만 바꾼다(회로 변경 없음).
+> 첫 보드에서 PWR LED 가 켜지는 쪽이 ON 이다. 반대면 알려 달라. 실크만 바꾸면 된다(회로 변경 없음).
 
 ## 6. 검증
 
@@ -122,11 +124,11 @@ Basic = 로딩비 없음, Extended = 부품 종류당 $3 (Preferred Extended 는
 | 부품 재고·Basic/Extended | `tools/jlc_parts.py` (JLCPCB API) | 31개 전부 재고 있음 |
 | 풋프린트 | `tools/easyeda_fp.py` → `fp_lcsc.py` | LCSC/EasyEDA 원본 패드 좌표 그대로 (CPL 회전 규약 일치) |
 | **JLCPCB 업로드 (완료)** | cart.jlcpcb.com | 거버 **2층 / 30 × 168 mm 정상 인식**, 상·하면 렌더 정상, BOM/CPL **21종 전부 자동 매칭**, 배치 미리보기에서 U2·U3·Q1·Q2 1번핀 = 실크 일치, 홀더만 Standard Only 로 제외. 온라인 DFM 뷰어는 7분간 초기화만 하고 결과를 못 냄(제작 전 JLCPCB 엔지니어 DFM 검토는 별도로 진행됨) |
-| Fusion Electronics DRC | Fusion | **아직 안 돌림** — 시도 때 Fusion 이 오프라인(로그: DNS resolution failed)이라 허브 업로드가 실패. 파일 자체는 EAGLE DTD 검증 통과. 7절 순서로 열면 된다 |
+| Fusion Electronics DRC | Fusion | **아직 안 돌림**. 시도 때 Fusion 이 오프라인(로그: DNS resolution failed)이라 허브 업로드가 실패. 파일 자체는 EAGLE DTD 검증 통과. 7절 순서로 열면 된다 |
 
 ## 7. Fusion 에서 열기·수정
 
-> 겪은 일: `POPULATE` 는 EAGLE 예약 속성이라 부품 속성 이름으로 쓰면 파일이 안 열린다(→ `ASSEMBLY=HAND-SOLDER` 로 바꿈). 또 Fusion 이 인터넷 끊김 상태면 **업로드** 경로는 "파일에 오류" 라는 엉뚱한 메시지를 낸다 — 로컬 열기(아래 1번)를 쓴다.
+> 겪은 일: `POPULATE` 는 EAGLE 예약 속성이라 부품 속성 이름으로 쓰면 파일이 안 열린다(→ `ASSEMBLY=HAND-SOLDER` 로 바꿈). 또 Fusion 이 인터넷 끊김 상태면 **업로드** 경로는 "파일에 오류" 라는 엉뚱한 메시지를 낸다. 그럴 땐 로컬 열기(아래 1번)를 쓴다.
 
 1. Fusion → **파일 → 열기… → 내 컴퓨터에서 열기…** → `pcb/v4/out/CSI-NODE-PWR.brd` (회로도는 `.sch`). `open -a` 로는 안 열린다.
 2. **규칙 탭 → 디자인 규칙 검사(DRC)**. 설계 규칙(JLCPCB 2층)은 파일에 들어 있다.

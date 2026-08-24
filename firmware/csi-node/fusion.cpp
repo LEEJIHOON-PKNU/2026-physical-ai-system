@@ -381,7 +381,7 @@ const char* eventMessage(uint8_t kind) {
     case EV_FALL: return "낙상 의심: 급격한 움직임 후 장시간 정지"; case EV_LONG_STILL: return "2시간 이상 움직임 없음";
     case EV_NODE_OFF: return "노드 오프라인"; case EV_NODE_ON: return "노드 복구"; case EV_CALIBRATED: return "빈 방 기준선 설정";
     case EV_INTRUSION: return "경계 모드 중 재실 감지 (침입 의심)"; case EV_BREATH_ABNORMAL: return "호흡수 이상: %u회/분";
-    case EV_FALL_BREATHING: return "낙상 의심 후 호흡 감지됨 (%u회/분)"; case EV_FALL_NO_BREATH: return "낙상 의심 후 호흡 미감지 — 즉시 확인";
+    case EV_FALL_BREATHING: return "낙상 의심 후 호흡 감지됨 (%u회/분)"; case EV_FALL_NO_BREATH: return "낙상 의심 후 호흡 미감지. 즉시 확인";
     case EV_SLEEP_START: return "수면 시작"; case EV_WAKE: return "기상 (%u분 수면)"; case EV_BED_EXIT: return "침대 이탈 (%u분 수면 후)";
     case EV_INACTIVITY: return "장시간 움직임 없음: %u분"; case EV_ARMED: return "경계 모드 켬"; case EV_DISARMED: return "경계 모드 끔";
     case EV_NO_DAY_ACTIVITY: return "오늘 낮 동안 활동이 거의 없음";

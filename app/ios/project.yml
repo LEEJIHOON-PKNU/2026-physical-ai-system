@@ -1,4 +1,4 @@
-# XcodeGen spec — run `xcodegen generate` in this folder, then open GroundingCare.xcodeproj
+# XcodeGen spec. Run `xcodegen generate` in this folder, then open GroundingCare.xcodeproj
 name: GroundingCare
 options:
   bundleIdPrefix: kr.ac.pknu.grounding
@@ -12,7 +12,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    # 팀 ID는 저장소에 넣지 않는다 — Xcode에서는 Signing & Capabilities에서 본인 팀 선택,
+    # 팀 ID는 저장소에 넣지 않는다. Xcode에서는 Signing & Capabilities에서 본인 팀 선택,
     # 명령줄에서는 ./build_install.sh (local.env 의 TEAM_ID 사용)
     CODE_SIGN_STYLE: Automatic
 targets:

@@ -109,6 +109,11 @@ uint16_t lastEventId = 0, lastNotifiedId = 0;
 bool     haDiscoverySent = false, armedSaved = false;
 char     wifiSsid[33] = SECRET_SSID, wifiPass[65] = SECRET_PASS;
 bool     wifiUp = false; uint32_t wifiLastTry = 0, wifiDownSince = 0, wifiAttemptMs = 0; bool wifiAttempting = false;
+// The setup page polls prov status every 2 s to learn our IP. If BLE dies the instant
+// Wi-Fi comes up, the page never sees state=connected and can only offer a .local link,
+// which fails whenever the laptop is on another segment. Keep BLE alive a few seconds.
+uint32_t provStopAt = 0;
+static const uint32_t PROV_LINGER_MS = 8000;
 uint8_t  idMac[MAX_NODE_ID + 1][6]; bool idUsed[MAX_NODE_ID + 1];
 #endif
 
@@ -448,7 +453,8 @@ void onWifiUp() {
   wifiUp = true;
   Serial.printf("[wifi] ip=%s ch=%d rssi=%d mac=%s\n", WiFi.localIP().toString().c_str(), WiFi.channel(), WiFi.RSSI(), WiFi.macAddress().c_str());
   configTzTime("KST-9", "pool.ntp.org", "time.google.com");
-  setupap::stop(); prov::stop();
+  setupap::stop();
+  if (prov::running()) { provStopAt = millis() + PROV_LINGER_MS; Serial.printf("[prov] staying up %u ms so the setup page can read ip=%s\n", PROV_LINGER_MS, WiFi.localIP().toString().c_str()); }
   hubweb::stop(); hubweb::start(NODE_ID, FW_VERSION);  // fresh mDNS on the (possibly new) IP
   hubweb::setWifiInfo(true, wifiSsid);
   beaconUdp.stop(); beaconUdp.begin(LAB_BEACON_PORT);
@@ -466,6 +472,7 @@ void wifiTick(uint32_t now) {
   if (prov::running() && !up) { if (!probesPaused) { probesPaused = true; net::setProbeHz(0); Serial.println("[prov] sounding paused so the Wi-Fi scan is clean"); } }
   else if (probesPaused) { probesPaused = false; net::setProbeHz(PROBE_HZ_DEFAULT); Serial.println("[probe] sounding resumed"); }
   if (up && !wifiUp) { wifiAttempting = false; onWifiUp(); }
+  if (provStopAt && (int32_t)(now - provStopAt) >= 0) { provStopAt = 0; prov::stop(); Serial.println("[prov] bluetooth setup closed (page had time to read the ip)"); }
   if (!up && wifiUp) { wifiUp = false; wifiDownSince = now; wifiLastTry = now; wifiAttempting = false; hubweb::setWifiInfo(false, wifiSsid); wifiPin(); Serial.println("[wifi] lost -- sensing continues, reconnecting in the background"); }
   char s[33], p[65];
   if (up && setupap::takePending(s, sizeof(s), p, sizeof(p))) {           // asked from the dashboard while still connected

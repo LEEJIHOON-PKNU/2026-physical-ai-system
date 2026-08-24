@@ -1,4 +1,6 @@
-# 기능 목록 — Wi-Fi CSI + 24 GHz 레이더로 지금 뽑아내는 것 (fw 0.7)
+# 기능 목록 (fw 0.7)
+
+Wi-Fi CSI 와 24 GHz 레이더로 지금 뽑아내고 있는 것들이다.
 
 | # | 기능 | 근거 신호 | 어디서 | 확인 |
 |---|---|---|---|---|
@@ -14,8 +16,8 @@
 | 10 | **레이더 거리·게이트** (정지한 사람까지 거리, 9 게이트 에너지) | LD2410C 엔지니어링 모드 | 각 노드 | `/api/nodes.radar` |
 | 11 | **링크 품질** (HE20 256톤, 속도, RSSI, 동의 링크 수) | CSI 헤더 | 허브 | `/api/links`, `n_links_moving` |
 | 12 | **자동 보정** (레이더가 30 s 빈 방이라 할 때 CSI 기준선) | 둘의 교차 검증 | 허브 | `calibration.source=2` |
-| 13 | **센서 번호 자동 배정 · 서버 자동 발견 · 폰/웹 Wi-Fi 설정 · 공유기 끊겨도 감지** | — | 허브 | `[id]`, `[lab]`, `/setup` |
-| 14 | **푸시 알림** (ntfy/Telegram/웹훅), Home Assistant 자동 검색 | 이벤트 | 허브 | `/api/config.notify` |
+| 13 | **센서 번호 자동 배정 · 서버 자동 발견 · 폰/웹 Wi-Fi 설정 · 공유기 끊겨도 감지** | 없음 | 허브 | `[id]`, `[lab]`, `/setup` |
+| 14 | **알림** (GroundingCare 앱 로컬 알림 + Live Activity, 웹 대시보드), Home Assistant 자동 검색 | 이벤트 | 허브 | `/api/events`, `/api/config.notify` |
 | 15 | **원본 CSI 기록 + 카메라 자동 라벨 → 학습 → 보드 OTA** | 서버 | `hub/` `ml/` | 수집 페이지 |
 
-다음 단계(설계 완료): [DL_MODEL_DESIGN.md](DL_MODEL_DESIGN.md) — 1D-CNN+BiGRU 멀티헤드(활동·재실·인원·호흡), 서버에서 추론.
+다음 단계(설계 완료): [DL_MODEL_DESIGN.md](DL_MODEL_DESIGN.md) 로. 1D-CNN+BiGRU 멀티헤드(활동·재실·인원·호흡), 서버에서 추론.

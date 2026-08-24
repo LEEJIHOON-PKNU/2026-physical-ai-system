@@ -1,6 +1,6 @@
-/* GroundingSense 웹 설정 도구 — 화면 + Web Bluetooth 연결
+/* GroundingSense 웹 설정 도구: 화면 + Web Bluetooth 연결
  * 전부 웹에서 동작한다(설치·로컬 서버 없음). 브라우저는 랩탑의 블루투스만 빌려 쓴다.
- * 노트북(랩탑) 크롬/엣지 전용 — 모바일 브라우저는 Web Bluetooth 가 없어서 아이폰은 GroundingCare 앱.
+ * 노트북(랩탑) 크롬/엣지 전용. 모바일 브라우저는 Web Bluetooth 가 없어서 아이폰은 GroundingCare 앱을 쓴다.
  * (프로토콜 구현은 gsprov.js)
  */
 'use strict';
@@ -34,7 +34,7 @@ async function bleConnect(onStep) {
   }
   for (const n of NEEDED) if (!eps[n]) throw new Error('허브에서 ' + n + ' 통로를 못 찾았어요. 허브 전원을 뽑았다 다시 꽂고 재시도해 주세요.');
 
-  // GATT 는 한 번에 한 작업만 — 순서 보장 큐
+  // GATT 는 한 번에 한 작업만 한다. 순서 보장 큐
   let q = Promise.resolve();
   const send = (ep, bytes) => {
     q = q.then(async () => {
@@ -90,7 +90,7 @@ async function findHub() {
     const send = await bleConnect((m) => toast(m, true));
     gSession = new GSProv.Session(send, POP);
     toast('허브 확인 중…', true);
-    await gSession.version();          // 없어도 무방 — 살아 있는지 확인용
+    await gSession.version();          // 없어도 무방. 살아 있는지 확인용
     await gSession.handshake();        // 암호 세션 (PoP 'grounding')
     setStep(2);
     await refreshList();
@@ -170,15 +170,25 @@ function success(ip) {
   $('progress').style.display = 'none';
   for (let i = 1; i <= 3; i++) $('card' + i).style.display = 'none';
   $('done').style.display = 'block';
+  $('openHelp').style.display = 'block';
   if (ip) {
     localStorage.setItem('gs_hub_ip', ip);
     $('hubLink').href = 'http://' + ip;
     $('hubLink').textContent = 'http://' + ip + ' 허브 화면 열기';
     $('doneIp').innerHTML = '허브 주소: <b>http://' + ip + '</b> <span class="hint">(이 노트북도 같은 Wi-Fi에 있어야 열려요)</span>';
   } else {
-    $('doneIp').innerHTML = '허브가 연결을 마치고 블루투스를 껐어요. 같은 Wi-Fi의 노트북에서 아래 주소로 열려요.';
-    $('hubLink').href = 'http://groundingsense.local';
-    $('hubLink').textContent = '허브 화면 열기 (groundingsense.local)';
+    // 허브가 Wi-Fi 에 붙자마자 블루투스를 끊으면 주소를 못 받는다.  전에 쓴 주소가 있으면
+    // 그걸 먼저 권하고, 없으면 mDNS 이름을 준다.  둘 다 안 되면 아래 '화면이 안 열려요'.
+    var prev = localStorage.getItem('gs_hub_ip');
+    if (prev) {
+      $('hubLink').href = 'http://' + prev;
+      $('hubLink').textContent = 'http://' + prev + ' 허브 화면 열기';
+      $('doneIp').innerHTML = '허브가 연결을 마치고 블루투스를 껐어요. 전에 쓰던 주소 <b>' + prev + '</b> 로 열어 봅니다. 주소가 바뀌었으면 아래 "화면이 안 열려요"를 펼치세요.';
+    } else {
+      $('hubLink').href = 'http://groundingsense.local';
+      $('hubLink').textContent = '허브 화면 열기 (groundingsense.local)';
+      $('doneIp').innerHTML = '허브가 연결을 마치고 블루투스를 껐어요. 같은 Wi-Fi의 노트북에서 아래 주소로 열립니다. 안 열리면 아래 "화면이 안 열려요"를 펼치세요.';
+    }
   }
   try { gDevice?.gatt?.disconnect(); } catch (_) {}
 }
@@ -199,6 +209,15 @@ window.addEventListener('DOMContentLoaded', () => {
   $('btnGo').onclick = connectWifi;
   $('btnAgain').onclick = resetAll;
   $('btnBack').onclick = () => setStep(2);
+  $('btnManual').onclick = () => {
+    const v = ($('manualIp').value || '').trim().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) { toast('주소를 192.168.0.42 처럼 숫자 네 마디로 넣어 주세요.'); return; }
+    localStorage.setItem('gs_hub_ip', v);
+    $('hubLink').href = 'http://' + v;
+    $('hubLink').textContent = 'http://' + v + ' 허브 화면 열기';
+    toast('주소를 저장했어요. 위의 [허브 화면 열기]를 눌러 보세요.', true);
+    window.open('http://' + v, '_blank');
+  };
   $('pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') connectWifi(); });
   $('pwShow').onclick = () => { $('pw').type = $('pw').type === 'password' ? 'text' : 'password'; };
   setStep(1);
@@ -212,7 +231,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (mobile) {
     $('noBt').style.display = 'block';
-    $('noBt').innerHTML = '이 페이지는 <b>노트북(랩탑) 전용</b>이에요 — 휴대폰 브라우저에는 블루투스 기능이 없어요.<br>아이폰에서는 <b>GroundingCare 앱</b>으로 똑같이 할 수 있어요.';
+    $('noBt').innerHTML = '이 페이지는 <b>노트북(랩탑) 전용</b>이에요. 휴대폰 브라우저에는 블루투스 기능이 없어요.<br>아이폰에서는 <b>GroundingCare 앱</b>으로 똑같이 할 수 있어요.';
   } else if (!navigator.bluetooth) {
     $('noBt').style.display = 'block';
   } else if (!isSecureContext) {

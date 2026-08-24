@@ -1,4 +1,4 @@
-// gsprov.js 전체 절차 검증 — device_sim.py(공식 pb2 + cryptography = '진짜 허브' 역할)와 대조.
+// gsprov.js 전체 절차 검증. device_sim.py(공식 pb2 + cryptography = '진짜 허브' 역할)와 대조한다.
 // 실행:  PROTOCOMM_PY=<esp-idf>/components/protocomm/python NETPROV_PY=<network_provisioning>/python \
 //        node app/web/test/run_test.mjs
 import { spawn } from 'node:child_process';
@@ -49,7 +49,7 @@ const ver = await s.version();
 ok(ver && ver.prov && ver.prov.cap.includes('wifi_scan'), 'proto-ver JSON');
 
 await s.handshake();
-ok(true, 'Security1 핸드셰이크 (X25519+PoP+AES-CTR 양방향 검증 — 파이썬 cryptography와 대조)');
+ok(true, 'Security1 핸드셰이크 (X25519+PoP+AES-CTR 양방향 검증, 파이썬 cryptography와 대조)');
 
 const aps = await s.scanWifi();
 ok(aps.length === 5, '스캔: 6개 중 중복 1개 제거 → 5개 (실제 ' + aps.length + ')');
@@ -76,6 +76,6 @@ await s2.setWifi('우리집 공유기', 'wrong-password');
 st = await s2.wifiStatus();
 ok(st.state === 'failed' && st.reason.includes('비밀번호'), '틀린 비밀번호 → 실패 이유 파싱 (' + st.reason + ')');
 
-console.log('\n🎉 전부 통과 (' + passed + '개) — gsprov.js 는 실제 허브 프로토콜과 바이트 호환');
+console.log('\n🎉 전부 통과 (' + passed + '개). gsprov.js 는 실제 허브 프로토콜과 바이트 호환');
 sim.stdin.end();
 process.exit(0);

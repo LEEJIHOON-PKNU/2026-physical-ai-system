@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" style="color:#17211E;background:#ffffff;font-family:Apple SD Gothic Neo,Noto Sans KR,sans-serif" viewBox="0 0 980 420" role="img" aria-label="가정용 공유기에 붙은 노드 3개가 ESP-NOW로 서로 사운딩하고, 자동 선출된 허브 노드가 특징을 모아 상태를 정하고, 폰·알림 유닛·(학습 때만) 노트북으로 전달하는 구조">
+<svg xmlns="http://www.w3.org/2000/svg" style="color:#17211E;background:#ffffff;font-family:Apple SD Gothic Neo,Noto Sans KR,sans-serif" viewBox="0 0 980 460" role="img" aria-label="가정용 공유기에 붙은 보드 4대 가운데 허브 1대와 센서 3대가 ESP-NOW로 서로 사운딩해 12개 방향 CSI 링크를 만들고, 허브가 특징을 모아 상태를 정해 폰·알림 유닛·(학습 때만) 노트북으로 전달하는 구조">
       <defs>
         <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
         <marker id="arT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0F8B8D"/></marker>
@@ -7,24 +7,32 @@
       <rect x="20" y="30" width="520" height="360" rx="10" fill="none" stroke="currentColor" stroke-dasharray="6 5" opacity=".5"/>
       <text x="32" y="54" font-size="12" opacity=".7">집 (가정용 Wi-Fi 공유기 1대)</text>
       <rect x="230" y="44" width="90" height="30" rx="6" fill="none" stroke="currentColor"/><text x="275" y="64" font-size="12" text-anchor="middle">공유기 2.4 GHz</text>
-      <g font-size="12" text-anchor="middle">
-        <rect x="60" y="120" width="120" height="48" rx="6" fill="none" stroke="#0F8B8D" stroke-width="2.5"/><text x="120" y="139" font-weight="700">node-a = 허브</text><text x="120" y="156" opacity=".75">자동 선출 · 웹 API</text>
-        <rect x="360" y="120" width="120" height="48" rx="6" fill="none" stroke="currentColor"/><text x="420" y="139" font-weight="600">node-b</text><text x="420" y="156" opacity=".75">센서</text>
-        <rect x="210" y="320" width="120" height="48" rx="6" fill="none" stroke="currentColor"/><text x="270" y="339" font-weight="600">node-c</text><text x="270" y="356" opacity=".75">센서</text>
-      </g>
+
       <g stroke="#0F8B8D" stroke-width="2" fill="none" marker-start="url(#arT)" marker-end="url(#arT)">
-        <line x1="186" y1="138" x2="354" y2="138"/><line x1="186" y1="154" x2="354" y2="154" opacity=".45"/>
-        <line x1="150" y1="174" x2="240" y2="316"/><line x1="168" y1="174" x2="258" y2="316" opacity=".45"/>
-        <line x1="390" y1="174" x2="300" y2="316"/><line x1="372" y1="174" x2="282" y2="316" opacity=".45"/>
+        <line x1="184" y1="130" x2="356" y2="130"/><line x1="184" y1="146" x2="356" y2="146" opacity=".45"/>
+        <line x1="110" y1="164" x2="110" y2="296"/><line x1="126" y1="164" x2="126" y2="296" opacity=".45"/>
+        <line x1="414" y1="164" x2="414" y2="296"/><line x1="430" y1="164" x2="430" y2="296" opacity=".45"/>
+        <line x1="184" y1="318" x2="356" y2="318"/><line x1="184" y1="334" x2="356" y2="334" opacity=".45"/>
+        <line x1="188" y1="162" x2="352" y2="298"/><line x1="352" y1="162" x2="188" y2="298"/>
       </g>
-      <text x="270" y="235" font-size="12" fill="#0F8B8D" text-anchor="middle" font-weight="600">ESP-NOW 사운딩 50 Hz (Wi-Fi 6 HE20)</text>
-      <text x="270" y="252" font-size="12" fill="#0F8B8D" text-anchor="middle">3 노드 = 6 개 방향 CSI 링크 · 각 노드가 특징으로 요약</text>
+
+      <rect x="238" y="176" width="64" height="80" fill="#ffffff"/>
+      <g transform="translate(270,190)" stroke="currentColor" fill="none" stroke-width="2"><circle cx="0" cy="0" r="7"/><line x1="0" y1="7" x2="0" y2="32"/><line x1="-12" y1="18" x2="12" y2="18"/><line x1="0" y1="32" x2="-10" y2="52"/><line x1="0" y1="32" x2="10" y2="52"/></g>
+      <text x="270" y="252" font-size="11" text-anchor="middle" opacity=".75">사람</text>
+
+      <g font-size="12" text-anchor="middle">
+        <rect x="55" y="112" width="125" height="48" rx="6" fill="#ffffff" stroke="#0F8B8D" stroke-width="2.5"/><text x="117" y="131" font-weight="700">node 1 = 허브</text><text x="117" y="148" opacity=".75">hub.bin · 웹 API</text>
+        <rect x="360" y="112" width="125" height="48" rx="6" fill="#ffffff" stroke="currentColor"/><text x="422" y="131" font-weight="600">node 2</text><text x="422" y="148" opacity=".75">센서 · sensor.bin</text>
+        <rect x="55" y="300" width="125" height="48" rx="6" fill="#ffffff" stroke="currentColor"/><text x="117" y="319" font-weight="600">node 3</text><text x="117" y="336" opacity=".75">센서 · sensor.bin</text>
+        <rect x="360" y="300" width="125" height="48" rx="6" fill="#ffffff" stroke="currentColor"/><text x="422" y="319" font-weight="600">node 4</text><text x="422" y="336" opacity=".75">센서 · sensor.bin</text>
+      </g>
+
       <g stroke="currentColor" stroke-width="1.3" fill="none" marker-end="url(#ar)" stroke-dasharray="3 3">
-        <path d="M354 128 C 280 100, 220 100, 182 128"/><path d="M216 324 C 140 300, 120 230, 118 172"/>
+        <path d="M358 118 C 300 92, 230 92, 178 116"/>
+        <path d="M358 306 C 300 274, 210 210, 178 164"/>
       </g>
-      <text x="255" y="98" font-size="11" opacity=".75">특징+레이더 2 Hz → 허브</text>
-      <g transform="translate(470,260)" stroke="currentColor" fill="none" stroke-width="2"><circle cx="0" cy="0" r="7"/><line x1="0" y1="7" x2="0" y2="32"/><line x1="-12" y1="18" x2="12" y2="18"/><line x1="0" y1="32" x2="-10" y2="52"/><line x1="0" y1="32" x2="10" y2="52"/></g>
-      <text x="470" y="330" font-size="11" text-anchor="middle" opacity=".75">사람</text>
+      <text x="268" y="88" font-size="11" text-anchor="middle" opacity=".75">특징 + 레이더 2 Hz → 허브</text>
+
       <g font-size="12" text-anchor="middle">
         <rect x="640" y="60" width="170" height="44" rx="6" fill="none" stroke="currentColor"/><text x="725" y="79" font-weight="600">폰 브라우저 / iPhone 앱</text><text x="725" y="95" opacity=".75">groundingsense.local</text>
         <rect x="640" y="124" width="170" height="44" rx="6" fill="none" stroke="currentColor"/><text x="725" y="143" font-weight="600">알림 유닛 (키트)</text><text x="725" y="159" opacity=".75">OLED · 부저 · 네오픽셀</text>
@@ -32,11 +40,18 @@
         <rect x="640" y="270" width="170" height="56" rx="6" fill="none" stroke="#B86A12"/><text x="725" y="290" font-weight="600" fill="#B86A12">랩 스테이션 (노트북)</text><text x="725" y="306" opacity=".75">학습 때만: 원본 CSI 기록</text><text x="725" y="320" opacity=".75">+ 카메라 자동 라벨</text>
         <rect x="850" y="124" width="110" height="44" rx="6" fill="none" stroke="currentColor" stroke-dasharray="4 3"/><text x="905" y="143" font-weight="600">LTE 라우터</text><text x="905" y="159" opacity=".75">음영 지역 보강</text>
       </g>
-      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ar)">
-        <line x1="182" y1="126" x2="638" y2="82"/><line x1="182" y1="144" x2="638" y2="146"/><line x1="182" y1="160" x2="638" y2="210"/>
+      <g stroke="currentColor" fill="none">
+        <path d="M180 118 C 268 74, 430 56, 612 62" stroke-width="1.5"/>
+        <path d="M612 62 L612 210" stroke-width="1.2" opacity=".7"/>
       </g>
-      <path d="M638 298 C 560 298, 500 220, 182 164" stroke="#B86A12" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-start="url(#ar)"/>
-      <text x="330" y="292" font-size="11" fill="#B86A12">녹화 중일 때만 원본 CSI UDP</text>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+        <line x1="612" y1="82" x2="636" y2="82"/><line x1="612" y1="146" x2="636" y2="146"/><line x1="612" y1="210" x2="636" y2="210"/>
+      </g>
+      <path d="M638 298 C 560 300, 500 230, 182 158" stroke="#B86A12" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-start="url(#ar)"/>
+      <text x="330" y="268" font-size="11" fill="#B86A12">녹화 중일 때만 원본 CSI UDP</text>
       <path d="M320 59 C 500 59, 700 80, 848 146" stroke="currentColor" stroke-width="1" fill="none" stroke-dasharray="2 3"/>
       <text x="560" y="44" font-size="10" opacity=".6">같은 SSID로 두면 코드 변경 없음</text>
+
+      <text x="20" y="416" font-size="12" fill="#0F8B8D" font-weight="600">ESP-NOW 사운딩 50 Hz (Wi-Fi 6 HE20)</text>
+      <text x="20" y="436" font-size="12" fill="#0F8B8D">보드 4대가 모두 송·수신 = 방향성 CSI 링크 12개 · 각 보드가 특징으로 요약</text>
     </svg>
