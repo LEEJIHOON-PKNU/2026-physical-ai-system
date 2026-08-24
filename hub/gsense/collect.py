@@ -207,9 +207,12 @@ class Collector:
 
     # --------------------------------------------------------- label fusion
     def window_label(self, t0: float, t1: float) -> tuple[Optional[str], str]:
-        m = [l for (tt, l) in self.manual if t0 <= tt <= t1 or (tt < t0 and t0 - tt < 3.0)]
+        # a pressed label stays active until the next button or session stop --
+        # matching what the UI says (the old 3 s expiry silently unlabelled the
+        # rest of manual sessions; /api/record/start clears the deque)
+        m = [(tt, l) for (tt, l) in self.manual if tt <= t1]
         if m:
-            return m[-1], "manual"
+            return max(m)[1], "manual"
         cams = [LABEL_MAP.get(a) for (tt, s, a) in self.cam_labels if t0 <= tt <= t1]
         cams = [c for c in cams if c]
         if cams:

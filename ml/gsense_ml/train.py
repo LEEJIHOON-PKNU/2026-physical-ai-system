@@ -62,15 +62,46 @@ EDGE_FEATURES = [
 EDGE_CLASSES = ["empty", "still", "walk", "run", "lie", "sit", "fall"]      # edge::CLS_* order
 
 
-def load_db(path: str, sessions: list[str] | None):
+def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5):
+    """Load windows and, for manually labelled sessions, REBUILD the labels from
+    the button-press timeline (stored rows in gsense.db stay untouched):
+      * a press labels every window from press+trim_lead until the next press or
+        the session end -- recovering the tails the old 3 s expiry dropped
+        (incl. the unlabelled empty-room windows of the 빈방 sessions)
+      * the first trim_lead seconds after a press are unlabelled: with no
+        countdown they contain "getting into position", not the labelled action
+    Sessions without manual presses (camera-labelled) keep their stored labels."""
     sys.path.insert(0, str(HUB))
     from gsense.db import DB   # noqa: E402
     db = DB(path)
-    X, y, names, groups, t = db.dataset(sessions, return_t=True)
+    X, y, names, groups, t = db.dataset(sessions, return_t=True, include_unlabelled=True)
     subj = {sid: (sub or "").strip() for sid, sub in db.conn.execute("SELECT id, subject FROM sessions")}
+    presses: dict[str, list] = {}
+    for sid, tp, lab in db.conn.execute("SELECT session, t, label FROM labels WHERE source IN ('manual','button') ORDER BY session, t"):
+        presses.setdefault(sid, []).append((float(tp), lab))
     db.close()
     if X.size == 0:
         raise SystemExit("no labelled windows in the database yet (record a session with the camera or a protocol first)")
+    y = np.array([str(v) for v in y], dtype=object)
+    recovered = trimmed = 0
+    for sid, ev in presses.items():
+        for i in np.flatnonzero(groups == sid):
+            ti = float(t[i])
+            prev = None
+            for tp, lab in ev:
+                if tp <= ti:
+                    prev = (tp, lab)
+                else:
+                    break
+            new = prev[1] if prev is not None and ti >= prev[0] + trim_lead else ""
+            old = y[i]
+            if new and not old:
+                recovered += 1
+            elif old and not new:
+                trimmed += 1
+            y[i] = new
+    if recovered or trimmed:
+        print(f"[train] manual-label rebuild (lead trim {trim_lead}s): +{recovered} tail windows recovered, -{trimmed} lead windows trimmed")
     people = np.array([subj.get(g) or g for g in groups])   # person for honest CV; falls back to session id
     return X, y, names, groups, people, t
 
@@ -135,18 +166,26 @@ def main(argv=None):
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
     ap.add_argument("--name", default="GroundingSun", help="model display name (shown by the hub as meta.name)")
+    ap.add_argument("--trim-lead", type=float, default=2.5,
+                    help="seconds after a manual button press to leave unlabelled (getting-into-position time; "
+                         "2.5 chosen by sweep: best person-transfer macro-F1, fall recall 0.20->0.32)")
     a = ap.parse_args(argv)
 
     if a.db:
-        X, y, names, groups, people, t = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None)
+        X, y, names, groups, people, t = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None,
+                                                 trim_lead=a.trim_lead)
     elif a.dataset:
         X, y, names, groups, people, t = load_npz(a.dataset)
     else:
         raise SystemExit("give a dataset .npz or --db")
     sys.path.insert(0, str(HUB))
     from gsense.context import augment_matrix, augment_names   # noqa: E402
+    Xa = augment_matrix(X, t, groups)         # context over the FULL timeline (matches what live inference sees),
+    keep = np.array([bool(v) for v in y])     # then unlabelled / trimmed windows leave the training set
+    X, Xa, groups, people, t = X[keep], Xa[keep], groups[keep], people[keep], t[keep]
+    y = np.array([str(v) for v in y[keep]])
     E = edge_matrix(X, names)                 # edge tree: raw features only (no context buffer on the board)
-    Xa, names_a = augment_matrix(X, t, groups), augment_names(names)
+    names_a = augment_names(names)
     labels = sorted(set(y.tolist()))
     yi = np.array([labels.index(v) for v in y])
     report: dict = {"n": int(len(y)), "classes": dict(Counter(y.tolist())), "sessions": sorted(set(groups.tolist())),

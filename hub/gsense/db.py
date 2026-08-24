@@ -199,14 +199,20 @@ class DB:
             out["path"] = str(self.path)
             return out
 
-    def dataset(self, sessions: Optional[Iterable[str]] = None, min_per_class: int = 1, return_t: bool = False):
-        """Labelled windows -> (X, y, feature_names, groups[, t]).  Mixed feature sets are aligned by name."""
+    def dataset(self, sessions: Optional[Iterable[str]] = None, min_per_class: int = 1, return_t: bool = False,
+                include_unlabelled: bool = False):
+        """Labelled windows -> (X, y, feature_names, groups[, t]).  Mixed feature sets are aligned by name.
+        include_unlabelled=True also returns windows whose label is empty (y == "") so the
+        training pipeline can rebuild labels from the manual press timeline."""
         with self.lock:
             self.flush()
-            q = "SELECT session, t, label, feature_set, features FROM windows WHERE label IS NOT NULL AND label!=''"
+            cond = [] if include_unlabelled else ["label IS NOT NULL AND label!=''"]
             args: tuple = ()
             if sessions:
-                sl = list(sessions); q += f" AND session IN ({','.join('?' * len(sl))})"; args = tuple(sl)
+                sl = list(sessions); cond.append(f"session IN ({','.join('?' * len(sl))})"); args = tuple(sl)
+            q = "SELECT session, t, label, feature_set, features FROM windows"
+            if cond:
+                q += " WHERE " + " AND ".join(cond)
             rows = self.conn.execute(q, args).fetchall()
             fsets = {r[0]: json.loads(r[1]) for r in self.conn.execute("SELECT id, names FROM feature_sets").fetchall()}
         rows.sort(key=lambda r: (r[0], r[1]))
@@ -223,7 +229,7 @@ class DB:
                 k = m.get(n)
                 if k is not None and k < v.size:
                     X[r_i, j] = v[k]
-            y.append(label); groups.append(sid)
+            y.append(label or ""); groups.append(sid)
         y = np.array(y); groups = np.array(groups)
         t_arr = np.array([r[1] for r in rows], dtype=np.float64)
         if min_per_class > 1:

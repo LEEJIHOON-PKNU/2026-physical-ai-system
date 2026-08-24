@@ -194,6 +194,7 @@ def calibrate(seconds: float = 10.0):
 # ------------------------------------------------------------------ recording / labels
 @app.post("/api/record/start")
 def record_start(req: RecordReq):
+    hub.collector.manual.clear()          # a label pressed in the previous session must not leak into this one
     sid = hub.set_recording(True, req.name, req.meta)
     return {"ok": True, "session_id": sid, "dir": str(hub.store.session_dir)}
 

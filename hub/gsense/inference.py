@@ -210,6 +210,8 @@ class Engine:
                     cur = self._act_hold if self._act_hold in labs else None
                     if cur is None or labs[k] == cur or self._p_ema[k] >= self._p_ema[labs.index(cur)] + 0.08:
                         self._act_hold = labs[k]
+                    if "fall" in labs and float(p[labs.index("fall")]) >= 0.6:
+                        self._act_hold = "fall"          # 낙상은 순간 사건: 평활을 기다리지 않는다
                     activity = self._act_hold
                     conf = float(self._p_ema[labs.index(activity)])
                     if self.model.merge4:
