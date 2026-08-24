@@ -357,6 +357,7 @@ def main(argv=None):
     with open(a.out, "wb") as f:
         pickle.dump(bundle, f)
     print(f"[train] saved {a.out}  (hub loads it via GS_MODEL or ml/models/latest.pkl)")
+    edge_ok = set(labels) <= set(EDGE_CLASSES)   # e.g. --states4 trains on merged Korean labels, not exportable
     if a.export_c and not edge_ok:
         print("[train] edge export skipped (no firmware-vocabulary rows in this mode)")
         a.export_c = None

@@ -26,11 +26,25 @@ th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase}
 .stale{opacity:.35}
 .pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
 .pill.fall{background:var(--crit);color:#fff}
+button{background:var(--accent);color:#03201f;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer}
+button.red{background:var(--crit);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.lab button{flex:1 1 28%;min-width:88px;padding:14px 6px;font-size:15px;background:#1e2a28;color:var(--ink);border:1px solid var(--line)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);margin-right:6px}
+.dot.on{background:var(--crit);animation:b 1s infinite}
+@keyframes b{50%{opacity:.3}}
 </style>
 </head>
 <body><div class="w">
 <h1>모델 테스트</h1>
 <div class="sub">지금 예측되는 활동을 실시간으로 보여줍니다. 값이 바뀔 때마다 아래 표에 기록되니, 방금 한 동작이랑 맞는지 눈으로 확인하세요.</div>
+
+<div class="c">
+  <div class="row"><span id="recdot" class="dot"></span><b id="rectxt">대기</b></div>
+  <div class="row lab" id="labels"></div>
+  <div class="row"><button class="red" id="stopbtn" onclick="stopSession()" disabled>■ 중지</button></div>
+</div>
 
 <div class="c">
   <div id="big">연결 중…</div>
@@ -53,10 +67,34 @@ th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase}
 
 <script>
 const A = {empty:"비어 있음", still:"가만히 있음", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
+const LABELS = [["empty","비어 있음"],["still","가만히 있음"],["walk","걷기"],["run","뛰기"],["lie","눕기"],["sit","앉기"],["fall","낙상"]];
 const ST = {absent:"부재", present_still:"재실 · 정지", moving:"활동 중", fall_suspect:"낙상 의심"};
 const $ = id => document.getElementById(id);
-let lastActivity = null;
+const api = (p, o) => fetch(p, o).then(r => r.json());
+const post = (p, b) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(b || {})});
+let status = {}, lastActivity = null;
 const rows = [];
+
+const READY_MS = 2000;
+async function countdown(btn, ms) {
+  const orig = btn.textContent;
+  for (let left = Math.ceil(ms / 1000); left > 0; left--) { btn.textContent = `준비… ${left}`; await new Promise(r => setTimeout(r, 1000)); }
+  btn.textContent = orig;
+}
+const lab = $("labels");
+LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => manual(k, b); lab.appendChild(b); });
+window.manual = async (k, btn) => {
+  if (!status.recording) {
+    lab.querySelectorAll("button").forEach(b => b.disabled = true);
+    await countdown(btn, READY_MS);
+    lab.querySelectorAll("button").forEach(b => b.disabled = false);
+    await post("/api/record/start", {name: "test", meta: {device: navigator.userAgent.slice(0, 60)}});
+    for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await tick(); }
+  }
+  await post("/api/labels", {label: k, source: "manual"});
+  [...lab.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));
+};
+window.stopSession = async () => { await post("/api/record/stop"); await tick(); };
 
 function logRow(t, activity, conf, state) {
   rows.unshift({t, activity, conf, state});
@@ -72,8 +110,12 @@ function logRow(t, activity, conf, state) {
 
 async function tick() {
   try {
-    const s = await fetch("/api/state").then(r => r.json());
+    status = await fetch("/api/collect/status").then(r => r.json());
+    const s = status.state || {};
     document.body.classList.remove("stale");
+    $("recdot").className = "dot " + (status.recording ? "on" : "");
+    $("rectxt").textContent = status.recording ? "녹화 중" : "대기";
+    $("stopbtn").disabled = !status.recording;
     $("big").textContent = A[s.activity] || s.activity || "—";
     $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
     $("state").textContent = ST[s.state] || s.state || "";
