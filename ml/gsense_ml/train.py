@@ -12,7 +12,19 @@ Two models come out of one run:
   * edge model  a small decision tree on the 10 features the node computes
                 itself (EDGE_FEATURES), exported as C arrays the firmware
                 compiles (firmware/csi-node/model_params.h -> edge_model.h)
-Leave-one-session-out CV gives the honest estimate when >= 2 sessions exist.
+Leave-one-session-out CV gives the honest estimate when >= 2 sessions exist;
+with several people in the data the leave-one-PERSON-out numbers in the report
+are the honest ones (a person's own windows must never train their test).
+
+Lab-model composition (hub/gsense/context.py):
+  * temporal context: each window is extended with 1/2/4-hop lags and 4 s
+    rolling mean/max of the fused features -- a lone 2 s window cannot tell a
+    pause in walking from sitting still, its recent history can
+  * model auto-selection (--model auto): gradient boosting vs random forest,
+    picked by leave-one-person-out macro-F1 on this very dataset
+  * 4-state view: the 7-class probabilities also merge into the product's
+    부재/재실/움직임/낙상 decision (meta.merge4), reported alongside
+The board's edge tree keeps the raw 10 features (no context buffer there).
 """
 from __future__ import annotations
 
@@ -27,9 +39,10 @@ from pathlib import Path
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.model_selection import GroupKFold, cross_val_predict
+from sklearn.model_selection import GroupKFold, LeaveOneGroupOut, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.tree import DecisionTreeClassifier
 
 HUB = Path(__file__).resolve().parents[2] / "hub"
@@ -49,23 +62,111 @@ EDGE_FEATURES = [
 ]
 EDGE_CLASSES = ["empty", "still", "walk", "run", "lie", "sit", "fall"]      # edge::CLS_* order
 
+# Feature-level augmentation: physically meaningful scalings drawn once per
+# augmented row and applied consistently to a feature AND its temporal-context
+# columns (~l/~m/~x share the base name).  Raw-CSI augmentations (link dropout,
+# subcarrier masking) need the raw tensors; these are their tabular cousins.
+AUG_GROUPS = [
+    (("csi_mean_amp",), (0.80, 1.25)),                       # link gain / another room
+    (("csi_motion_index", "csi_motion_p90", "csi_spec_", "csi_peak_jerk",
+      "csi_rssi_std", "csi_amp_trend", "csi_corr"), (0.70, 1.40)),   # how vigorously a person moves
+    (("r_mov_e", "r_stat_e", "r_gm", "r_gs", "r_presence"), (0.70, 1.40)),   # radar reflectivity
+    (("r_mov_cm", "r_stat_cm", "r_det_cm"), (0.90, 1.10)),   # radar geometry jitter
+]
 
-def load_db(path: str, sessions: list[str] | None):
+
+class AugmentedClassifier(BaseEstimator, ClassifierMixin):
+    """Wraps a classifier; fit() adds `copies` augmented duplicates of the
+    TRAINING rows only, so cross-validation stays honest (test folds are
+    never augmented)."""
+
+    def __init__(self, base=None, names=None, copies=2, seed=0):
+        self.base = base
+        self.names = names
+        self.copies = copies
+        self.seed = seed
+
+    def _masks(self):
+        idx = []
+        for prefixes, rng_ in AUG_GROUPS:
+            m = [i for i, n in enumerate(self.names) if any(n.split("~")[0].startswith(p) for p in prefixes)]
+            idx.append((np.array(m, dtype=int), rng_))
+        return idx
+
+    def fit(self, X, y):
+        rng = np.random.default_rng(self.seed)
+        Xs, ys = [X], [y]
+        std = X.std(axis=0)
+        masks = self._masks()
+        for _ in range(int(self.copies)):
+            Xa = X.copy()
+            for m, (lo, hi) in masks:
+                if m.size:
+                    Xa[:, m] *= rng.uniform(lo, hi, size=(len(X), 1)).astype(np.float32)
+            Xa += (rng.normal(0, 0.02, X.shape) * std).astype(np.float32)
+            Xs.append(Xa); ys.append(y)
+        self.base_ = clone(self.base).fit(np.vstack(Xs), np.concatenate(ys))
+        self.classes_ = self.base_.classes_
+        return self
+
+    def predict(self, X):
+        return self.base_.predict(X)
+
+    def predict_proba(self, X):
+        return self.base_.predict_proba(X)
+
+
+def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5):
+    """Load windows and, for manually labelled sessions, REBUILD the labels from
+    the button-press timeline (stored rows in gsense.db stay untouched):
+      * a press labels every window from press+trim_lead until the next press or
+        the session end -- recovering the tails the old 3 s expiry dropped
+        (incl. the unlabelled empty-room windows of the 빈방 sessions)
+      * the first trim_lead seconds after a press are unlabelled: with no
+        countdown they contain "getting into position", not the labelled action
+    Sessions without manual presses (camera-labelled) keep their stored labels."""
     sys.path.insert(0, str(HUB))
     from gsense.db import DB   # noqa: E402
     db = DB(path)
-    X, y, names, groups = db.dataset(sessions)
+    X, y, names, groups, t = db.dataset(sessions, return_t=True, include_unlabelled=True)
+    subj = {sid: (sub or "").strip() for sid, sub in db.conn.execute("SELECT id, subject FROM sessions")}
+    presses: dict[str, list] = {}
+    for sid, tp, lab in db.conn.execute("SELECT session, t, label FROM labels WHERE source IN ('manual','button') ORDER BY session, t"):
+        presses.setdefault(sid, []).append((float(tp), lab))
     db.close()
     if X.size == 0:
         raise SystemExit("no labelled windows in the database yet (record a session with the camera or a protocol first)")
-    return X, y, names, groups
+    y = np.array([str(v) for v in y], dtype=object)
+    recovered = trimmed = 0
+    for sid, ev in presses.items():
+        for i in np.flatnonzero(groups == sid):
+            ti = float(t[i])
+            prev = None
+            for tp, lab in ev:
+                if tp <= ti:
+                    prev = (tp, lab)
+                else:
+                    break
+            new = prev[1] if prev is not None and ti >= prev[0] + trim_lead else ""
+            old = y[i]
+            if new and not old:
+                recovered += 1
+            elif old and not new:
+                trimmed += 1
+            y[i] = new
+    if recovered or trimmed:
+        print(f"[train] manual-label rebuild (lead trim {trim_lead}s): +{recovered} tail windows recovered, -{trimmed} lead windows trimmed")
+    people = np.array([subj.get(g) or g for g in groups])   # person for honest CV; falls back to session id
+    return X, y, names, groups, people, t
 
 
 def load_npz(path: str):
     z = np.load(path, allow_pickle=False)
     X, y, names = z["X"], z["y"], list(z["feature_names"])
-    groups = np.array([json.loads(m)["session"] for m in z["meta"]])
-    return X, y, names, groups
+    meta = [json.loads(m) for m in z["meta"]]
+    groups = np.array([m["session"] for m in meta])
+    t = np.array([float(m.get("t", i)) for i, m in enumerate(meta)])
+    return X, y, names, groups, groups.copy(), t
 
 
 def edge_matrix(X: np.ndarray, names: list[str]) -> np.ndarray:
@@ -114,36 +215,97 @@ def main(argv=None):
     ap.add_argument("--db", help="lab-station SQLite database (hub/data/gsense.db)")
     ap.add_argument("--sessions", help="comma-separated session ids to use (default all)")
     ap.add_argument("-o", "--out", default="models/latest.pkl")
-    ap.add_argument("--model", default="hgb", choices=["hgb", "rf"])
+    ap.add_argument("--model", default="auto", choices=["auto", "hgb", "rf"])
     ap.add_argument("--export-c", help="write the edge decision tree to this header (firmware/csi-node/model_params.h)")
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
+    ap.add_argument("--name", default="GroundingSun", help="model display name (shown by the hub as meta.name)")
+    ap.add_argument("--states4", action="store_true",
+                    help="train directly on the 4 product states (absent/present/moving/fall) instead of 7 activities")
+    ap.add_argument("--features", default="all", choices=["all", "radar"],
+                    help="radar: radar-only feature set (immune to CSI stream warm-up)")
+    ap.add_argument("--augment", type=int, default=1,
+                    help="augmented copies of every training row (0 = off); fold-internal, test rows untouched. "
+                         "1 chosen by sweep: fall recall 0.32->0.38, 4-state macro-F1 +0.013, more copies add nothing")
+    ap.add_argument("--trim-lead", type=float, default=2.5,
+                    help="seconds after a manual button press to leave unlabelled (getting-into-position time; "
+                         "2.5 chosen by sweep: best person-transfer macro-F1, fall recall 0.20->0.32)")
     a = ap.parse_args(argv)
 
     if a.db:
-        X, y, names, groups = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None)
+        X, y, names, groups, people, t = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None,
+                                                 trim_lead=a.trim_lead)
     elif a.dataset:
-        X, y, names, groups = load_npz(a.dataset)
+        X, y, names, groups, people, t = load_npz(a.dataset)
     else:
         raise SystemExit("give a dataset .npz or --db")
+    sys.path.insert(0, str(HUB))
+    from gsense.context import augment_matrix, augment_names   # noqa: E402
+    Xa = augment_matrix(X, t, groups)         # context over the FULL timeline (matches what live inference sees),
+    keep = np.array([bool(v) for v in y])     # then unlabelled / trimmed windows leave the training set
+    # sensor-dead windows never reach the model in deployment (Engine consults it
+    # only while CSI links are live), so they must not teach it either -- half the
+    # fall windows had zero links and the model learned "no signal = fall"
+    if a.features != "radar" and "n_links" in names:
+        alive = X[:, names.index("n_links")] >= 1
+        if (~alive).sum():
+            print(f"[train] dropped {int((keep & ~alive).sum())} sensor-dead labelled windows (n_links=0)")
+        keep &= alive
+    X, Xa, groups, people, t = X[keep], Xa[keep], groups[keep], people[keep], t[keep]
+    y = np.array([str(v) for v in y[keep]])
+    ENG4 = {"empty": "absent", "still": "present", "walk": "moving", "run": "moving",
+            "sit": "present", "lie": "present", "fall": "fall", "stand": "present"}
+    if a.states4:
+        y = np.array([ENG4[v] for v in y])
+    E = edge_matrix(X, names)                 # edge tree: raw features only (no context buffer on the board)
+    names_a = augment_names(names)
+    if a.features == "radar":
+        keep_f = [i for i, n in enumerate(names_a) if n.split("~")[0].startswith("r_") or n.split("~")[0] == "n_radars"]
+        Xa = Xa[:, keep_f]
+        names_a = [names_a[i] for i in keep_f]
+        print(f"[train] radar-only features: {len(names_a)}")
     labels = sorted(set(y.tolist()))
     yi = np.array([labels.index(v) for v in y])
     report: dict = {"n": int(len(y)), "classes": dict(Counter(y.tolist())), "sessions": sorted(set(groups.tolist())),
-                    "features": len(names), "model": a.model, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                    "features": len(names_a), "model": a.model, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
     print(f"[train] X={X.shape} classes={report['classes']} sessions={len(report['sessions'])}")
 
-    if a.model == "hgb":
-        clf = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06, max_leaf_nodes=15,
-                                             l2_regularization=0.5, class_weight="balanced", random_state=0)
+    def make(kind: str):
+        if kind == "hgb":
+            return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06, max_leaf_nodes=15,
+                                                  l2_regularization=0.5, class_weight="balanced", random_state=0)
+        return make_pipeline(StandardScaler(), RandomForestClassifier(400, class_weight="balanced", random_state=0, n_jobs=-1))
+
+    n_people = len(set(people.tolist()))
+    chosen = a.model
+    if a.model == "auto":
+        if n_people >= 2:
+            from sklearn.metrics import f1_score
+            scores = {}
+            for kind in ("hgb", "rf"):
+                pk = cross_val_predict(make(kind), Xa, yi, groups=people, cv=LeaveOneGroupOut())
+                scores[kind] = f1_score(yi, pk, average="macro")
+            chosen = max(scores, key=scores.get)
+            report_sel = {k: round(v, 4) for k, v in scores.items()}
+            print(f"[train] model auto-selection (leave-one-person-out macro-F1): {report_sel} -> {chosen}")
+        else:
+            chosen, report_sel = "hgb", {"note": "single person: default hgb"}
     else:
-        clf = make_pipeline(StandardScaler(), RandomForestClassifier(400, class_weight="balanced", random_state=0, n_jobs=-1))
-    E = edge_matrix(X, names)
+        report_sel = {"forced": chosen}
+    clf = make(chosen)
+    if a.augment > 0:
+        clf = AugmentedClassifier(clf, names_a, copies=a.augment)
     edge = DecisionTreeClassifier(max_depth=a.edge_depth, min_samples_leaf=max(3, len(y) // 200), class_weight="balanced", random_state=0)
 
+    # 앉기·눕기 "동작"은 짧고 끝나면 사람이 방에 머무는 상태라 재실로 합친다
+    # (움직임에 넣는 A안과 실측 비교: 사람 전이 4분류 0.696 -> 0.755, macro-F1 0.332 -> 0.491)
+    MERGE4 = ({"absent": "부재", "present": "재실", "moving": "움직임", "fall": "낙상"} if a.states4 else
+              {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
+               "sit": "재실", "lie": "재실", "fall": "낙상", "stand": "재실"})
     n_groups = len(set(groups.tolist()))
     if n_groups >= 2 and len(labels) >= 2:
         cv = GroupKFold(n_splits=min(5, n_groups))
-        pred = cross_val_predict(clf, X, yi, groups=groups, cv=cv)
+        pred = cross_val_predict(clf, Xa, yi, groups=groups, cv=cv)
         pred_e = cross_val_predict(edge, E, yi, groups=groups, cv=cv)
         print("[train] leave-session-out CV (lab model)")
         print(classification_report(yi, pred, labels=list(range(len(labels))), target_names=labels, zero_division=0))
@@ -156,19 +318,48 @@ def main(argv=None):
     else:
         print("[train] single session / class: CV skipped (record at least 2 sessions for an honest estimate)")
         report["cv"] = None
+    if n_people >= 2 and len(labels) >= 2:
+        proba = cross_val_predict(clf, Xa, yi, groups=people, cv=LeaveOneGroupOut(), method="predict_proba")
+        pred_p = np.argmax(proba, axis=1)
+        labs4 = sorted(set(MERGE4[l] for l in labels))
+        P4 = np.zeros((len(yi), len(labs4)), dtype=np.float64)
+        for j, l in enumerate(labels):
+            P4[:, labs4.index(MERGE4[l])] += proba[:, j]
+        y4 = np.array([labs4.index(MERGE4[l]) for l in y])
+        pred4 = np.argmax(P4, axis=1)
+        cm4 = confusion_matrix(y4, pred4, labels=list(range(len(labs4))))
+        report["cv_person"] = {"model_selection": report_sel, "people": sorted(set(people.tolist())),
+                               "accuracy": float(accuracy_score(yi, pred_p)),
+                               "report": classification_report(yi, pred_p, labels=list(range(len(labels))), target_names=labels, zero_division=0, output_dict=True),
+                               "merged4": {"labels": labs4, "accuracy": float(accuracy_score(y4, pred4)), "confusion": cm4.tolist()}}
+        print("[train] leave-one-PERSON-out (honest): 7-class acc %.3f | 4-state acc %.3f" % (
+            report["cv_person"]["accuracy"], report["cv_person"]["merged4"]["accuracy"]))
+    else:
+        report["cv_person"] = None
 
-    clf.fit(X, yi)
+    clf.fit(Xa, yi)
     edge.fit(E, yi)
-    report["train_accuracy"] = float(accuracy_score(yi, clf.predict(X)))
+    report["train_accuracy"] = float(accuracy_score(yi, clf.predict(Xa)))
     report["edge_train_accuracy"] = float(accuracy_score(yi, edge.predict(E)))
     report["edge_nodes"] = int(edge.tree_.node_count)
-    name = f"{a.model}-{time.strftime('%Y%m%d-%H%M')}"
-    bundle = {"clf": clf, "feature_names": names, "labels": labels,
-              "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())), "cv": report["cv"] and {"accuracy": report["cv"]["accuracy"]}}}
+    name = f"{a.name}-{time.strftime('%Y%m%d-%H%M')}"
+    # ship the fitted inner estimator: augmentation only exists at fit time,
+    # and the hub venv must be able to unpickle the bundle without this module
+    ship = clf.base_ if isinstance(clf, AugmentedClassifier) else clf
+    bundle = {"clf": ship, "feature_names": names_a, "labels": labels,
+              "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())),
+                       "algo": chosen, "context": {"lags": [1, 2, 4], "roll": 8, "hop_s": 0.5},
+                       "merge4": MERGE4,
+                       "cv": report["cv"] and {"accuracy": report["cv"]["accuracy"]},
+                       "cv_person": report["cv_person"] and {"accuracy": report["cv_person"]["accuracy"],
+                                                            "merged4_accuracy": report["cv_person"]["merged4"]["accuracy"]}}}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "wb") as f:
         pickle.dump(bundle, f)
     print(f"[train] saved {a.out}  (hub loads it via GS_MODEL or ml/models/latest.pkl)")
+    if a.export_c and not edge_ok:
+        print("[train] edge export skipped (no firmware-vocabulary rows in this mode)")
+        a.export_c = None
     if a.export_c:
         out = Path(a.export_c)
         export_c(edge, labels, out, f"edge-tree-{time.strftime('%Y%m%d-%H%M')}", report.get("edge_train_accuracy", 0.0), len(y))

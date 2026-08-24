@@ -19,6 +19,7 @@ from typing import Optional
 import numpy as np
 
 from . import features as F
+from .context import ContextBuffer, augment_names
 from .store import Store
 
 STATES = ("absent", "present_still", "moving", "fall_suspect")
@@ -67,6 +68,19 @@ class ModelBundle:
         self.feature_names: list[str] = obj["feature_names"]
         self.labels: list[str] = obj["labels"]
         self.meta: dict = obj.get("meta", {})
+        self.wants_context: bool = bool(self.meta.get("context"))
+        # a bundle trained on CSI features must not judge from a dead stream
+        # (zero-filled CSI looks like the sensor-dead fall windows of old data)
+        self.needs_csi: bool = any(n.split("~")[0].startswith("csi_") for n in self.feature_names)
+        self.merge4: dict = self.meta.get("merge4") or {}
+
+    def _align(self, x: np.ndarray, names: list[str]) -> np.ndarray:
+        idx = {n: i for i, n in enumerate(names)}
+        return np.array([x[idx[n]] if n in idx else 0.0 for n in self.feature_names], dtype=np.float32)[None, :]
+
+    def predict_proba(self, x: np.ndarray, names: list[str]) -> np.ndarray:
+        """Class probabilities in self.labels order (requires a proba-capable clf)."""
+        return self.clf.predict_proba(self._align(x, names))[0]
 
     def predict(self, x: np.ndarray, names: list[str]) -> tuple[str, float]:
         # align features by name (robust to added/removed columns)
@@ -92,6 +106,11 @@ class Engine:
         self.last_impulse_t: float = 0.0
         self.state = RoomState()
         self.baseline: Optional[float] = None
+        self.ctx = ContextBuffer()                    # temporal-context features for the lab model
+        self._names_a: tuple[list[str], list[str]] = ([], [])   # cache: raw names -> augmented names
+        self._p_ema: Optional[np.ndarray] = None      # smoothed class probabilities
+        self._quiet: deque = deque(maxlen=240)        # radar-absent motion samples for auto-calibration
+        self._act_hold: Optional[str] = None          # hysteresis: current activity
         self.last_x: Optional[np.ndarray] = None
         self.last_names: list[str] = []
         self.still_since: float = 0.0
@@ -126,6 +145,18 @@ class Engine:
                     out[nid] = F.radar_features(frames)
         return out
 
+    def _auto_calibrate(self) -> None:
+        """Firmware feature 12, lab-side: when the radar has said "nobody here"
+        long enough, this room's own quiet motion floor sets the thresholds.
+        Without it the defaults (tuned for quiet homes) sit far below the floor
+        of a busy classroom and the rule engine can never see "stillness"."""
+        base = float(np.percentile(self._quiet, 90))
+        self.baseline = base
+        self.th.motion_on = max(0.02, base * 2.2)
+        self.th.motion_off = max(0.012, base * 1.4)
+        print(f"[inference] auto-calibrated from {len(self._quiet)} quiet windows: "
+              f"floor {base:.3f} -> on {self.th.motion_on:.3f} / off {self.th.motion_off:.3f}")
+
     def calibrate(self, seconds: float = 10.0) -> dict:
         """Empty-room baseline: set motion thresholds relative to the quiet floor."""
         vals = [m for (t, m, j, p) in self.history if time.time() - t <= seconds]
@@ -154,6 +185,12 @@ class Engine:
 
         # presence: radar static/moving energy OR CSI motion
         radar_present = r_state in (1, 2, 3) and (r_stat_e >= self.th.radar_presence_energy or r_mov_e >= 30)
+        # auto-calibration: the radar (threshold-independent) vouches the room is
+        # empty; those windows teach us this room's CSI motion floor
+        if rf and not radar_present and lf:
+            self._quiet.append(motion)
+            if self.baseline is None and len(self._quiet) >= 60:      # ~30 s of radar-quiet
+                self._auto_calibrate()
         prev = self.state.state
         csi_moving = motion >= self.th.motion_on or (prev in ("moving",) and motion >= self.th.motion_off)
         present = radar_present or csi_moving
@@ -176,12 +213,42 @@ class Engine:
 
         activity, conf, model_name = {"absent": "empty", "present_still": "still", "moving": "walk",
                                       "fall_suspect": "fall"}[state], 0.6, "rules"
-        if self.model is not None and (lf or rf):
+        state4 = {"absent": "부재", "present_still": "재실", "moving": "움직임", "fall_suspect": "낙상"}[state]
+        model_ready = self.model is not None and (lf or rf) and (lf or not self.model.needs_csi)
+        if model_ready:
             try:
-                activity, conf = self.model.predict(x, names)
+                x_in, names_in = x, names
+                if self.model.wants_context:
+                    x_in = self.ctx.push(now, x)
+                    if self._names_a[0] != names:
+                        self._names_a = (list(names), augment_names(names))
+                    names_in = self._names_a[1]
+                if hasattr(self.model.clf, "predict_proba"):
+                    # probability smoothing (EMA) + hysteresis: the label only switches
+                    # when the challenger clearly beats the incumbent -- no flicker
+                    p = self.model.predict_proba(x_in, names_in)
+                    self._p_ema = p if self._p_ema is None or len(self._p_ema) != len(p) else 0.5 * p + 0.5 * self._p_ema
+                    labs = self.model.labels
+                    k = int(np.argmax(self._p_ema))
+                    cur = self._act_hold if self._act_hold in labs else None
+                    if cur is None or labs[k] == cur or self._p_ema[k] >= self._p_ema[labs.index(cur)] + 0.08:
+                        self._act_hold = labs[k]
+                    if "fall" in labs and float(p[labs.index("fall")]) >= 0.6:
+                        self._act_hold = "fall"          # 낙상은 순간 사건: 평활을 기다리지 않는다
+                    activity = self._act_hold
+                    conf = float(self._p_ema[labs.index(activity)])
+                    if self.model.merge4:
+                        agg: dict[str, float] = {}
+                        for j, l in enumerate(labs):
+                            m4 = self.model.merge4.get(l, l)
+                            agg[m4] = agg.get(m4, 0.0) + float(self._p_ema[j])
+                        state4 = max(agg, key=agg.get)
+                else:
+                    activity, conf = self.model.predict(x_in, names_in)
                 model_name = self.model.meta.get("name", "model")
                 if activity == "fall" and conf > 0.7:
                     state = "fall_suspect"
+                    state4 = "낙상"
             except Exception as e:  # noqa: BLE001
                 model_name = f"rules (model error: {e})"
 
@@ -209,7 +276,8 @@ class Engine:
                                motion_index=round(motion, 4), presence_score=round(presence_score, 3),
                                radar_state=r_state, radar_distance_cm=r_dist, n_links=len(lf), n_radars=len(rf),
                                t=now, model=model_name,
-                               extras={"jerk": round(jerk, 4), "radar_static_e": r_stat_e, "radar_moving_e": r_mov_e,
+                               extras={"state4": state4,
+                                       "jerk": round(jerk, 4), "radar_static_e": r_stat_e, "radar_moving_e": r_mov_e,
                                        "thresholds": {"on": round(self.th.motion_on, 4), "off": round(self.th.motion_off, 4)},
                                        "links": {k: round(float(v[0]), 4) for k, v in lf.items()},
                                        "vitals": {"bpm": round(vit["bpm"], 1), "conf": round(vit["conf"], 2), "node": vit["node"]},
