@@ -42,8 +42,11 @@ button:disabled{opacity:.4;cursor:default}
 
 <div class="c">
   <div class="row"><span id="recdot" class="dot"></span><b id="rectxt">대기</b></div>
-  <div class="row lab" id="labels"></div>
-  <div class="row"><button class="red" id="stopbtn" onclick="stopSession()" disabled>■ 중지</button></div>
+  <div class="sub" style="margin:0 0 8px">라벨은 안 붙입니다 -- 이건 순수하게 모델이 뭐라고 판단하는지만 보는 페이지라, 여기서 만든 창은 학습 데이터로 안 들어갑니다.</div>
+  <div class="row">
+    <button id="startbtn" onclick="startTest()">● 시작 (2초 대기 후 판정 시작)</button>
+    <button class="red" id="stopbtn" onclick="stopSession()" disabled>■ 중지</button>
+  </div>
 </div>
 
 <div class="c">
@@ -67,7 +70,6 @@ button:disabled{opacity:.4;cursor:default}
 
 <script>
 const A = {empty:"비어 있음", still:"가만히 있음", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
-const LABELS = [["empty","비어 있음"],["still","가만히 있음"],["walk","걷기"],["run","뛰기"],["lie","눕기"],["sit","앉기"],["fall","낙상"]];
 const ST = {absent:"부재", present_still:"재실 · 정지", moving:"활동 중", fall_suspect:"낙상 의심"};
 const $ = id => document.getElementById(id);
 const api = (p, o) => fetch(p, o).then(r => r.json());
@@ -76,23 +78,17 @@ let status = {}, lastActivity = null;
 const rows = [];
 
 const READY_MS = 2000;
-async function countdown(btn, ms) {
+window.startTest = async () => {
+  if (status.recording) return;
+  const btn = $("startbtn");
+  btn.disabled = true;
   const orig = btn.textContent;
-  for (let left = Math.ceil(ms / 1000); left > 0; left--) { btn.textContent = `준비… ${left}`; await new Promise(r => setTimeout(r, 1000)); }
+  for (let left = Math.ceil(READY_MS / 1000); left > 0; left--) { btn.textContent = `준비… ${left}`; await new Promise(r => setTimeout(r, 1000)); }
   btn.textContent = orig;
-}
-const lab = $("labels");
-LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => manual(k, b); lab.appendChild(b); });
-window.manual = async (k, btn) => {
-  if (!status.recording) {
-    lab.querySelectorAll("button").forEach(b => b.disabled = true);
-    await countdown(btn, READY_MS);
-    lab.querySelectorAll("button").forEach(b => b.disabled = false);
-    await post("/api/record/start", {name: "test", meta: {device: navigator.userAgent.slice(0, 60)}});
-    for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await tick(); }
-  }
-  await post("/api/labels", {label: k, source: "manual"});
-  [...lab.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  // no label posted on purpose -- this session is for watching, not for training data
+  await post("/api/record/start", {name: "test", meta: {device: navigator.userAgent.slice(0, 60)}});
+  for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await tick(); }
+  btn.disabled = false;
 };
 window.stopSession = async () => { await post("/api/record/stop"); await tick(); };
 
@@ -116,6 +112,7 @@ async function tick() {
     $("recdot").className = "dot " + (status.recording ? "on" : "");
     $("rectxt").textContent = status.recording ? "녹화 중" : "대기";
     $("stopbtn").disabled = !status.recording;
+    $("startbtn").disabled = status.recording;
     $("big").textContent = A[s.activity] || s.activity || "—";
     $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
     $("state").textContent = ST[s.state] || s.state || "";
