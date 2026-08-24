@@ -116,7 +116,7 @@ class AugmentedClassifier(BaseEstimator, ClassifierMixin):
         return self.base_.predict_proba(X)
 
 
-def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5):
+def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5, fall_min_jerk: float | None = 0.25):
     """Load windows and, for manually labelled sessions, REBUILD the labels from
     the button-press timeline (stored rows in gsense.db stay untouched):
       * a press labels every window from press+trim_lead until the next press or
@@ -156,6 +156,18 @@ def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5):
             y[i] = new
     if recovered or trimmed:
         print(f"[train] manual-label rebuild (lead trim {trim_lead}s): +{recovered} tail windows recovered, -{trimmed} lead windows trimmed")
+    # a manual "fall" press stays in effect until the next press or session end, so a clip
+    # recorded as still -> fall -> still (stand there, fall, lie still, stop) labels the
+    # stillness before/after the fall as "fall" too.  A real fall is an impulsive motion
+    # (rules.py uses the same 0.25 jerk threshold for "impulsive"); anything calmer than
+    # that within a fall span is the surrounding stillness, not the fall itself.
+    if fall_min_jerk is not None and "csi_peak_jerk_max" in names:
+        j = X[:, names.index("csi_peak_jerk_max")]
+        weak = (y == "fall") & (j < fall_min_jerk)
+        if weak.any():
+            print(f"[train] dropped {int(weak.sum())} low-motion 'fall' windows (jerk < {fall_min_jerk} -- "
+                  f"pre/post-fall stillness caught by the sticky label, not the fall itself)")
+            y = y.copy(); y[weak] = ""
     people = np.array([subj.get(g) or g for g in groups])   # person for honest CV; falls back to session id
     return X, y, names, groups, people, t
 
@@ -230,11 +242,16 @@ def main(argv=None):
     ap.add_argument("--trim-lead", type=float, default=2.5,
                     help="seconds after a manual button press to leave unlabelled (getting-into-position time; "
                          "2.5 chosen by sweep: best person-transfer macro-F1, fall recall 0.20->0.32)")
+    ap.add_argument("--fall-min-jerk", type=float, default=0.25,
+                    help="drop 'fall'-labelled windows below this peak-jerk (same threshold rules.py uses for "
+                         "'impulsive') -- a sticky fall label also covers the still seconds before/after the "
+                         "fall itself; 0 or negative disables this filter")
     a = ap.parse_args(argv)
+    fall_min_jerk = a.fall_min_jerk if a.fall_min_jerk and a.fall_min_jerk > 0 else None
 
     if a.db:
         X, y, names, groups, people, t = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None,
-                                                 trim_lead=a.trim_lead)
+                                                 trim_lead=a.trim_lead, fall_min_jerk=fall_min_jerk)
     elif a.dataset:
         X, y, names, groups, people, t = load_npz(a.dataset)
     else:

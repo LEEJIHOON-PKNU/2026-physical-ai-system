@@ -44,7 +44,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="row"><span id="recdot" class="dot"></span><b id="rectxt">대기</b></div>
   <div class="sub" style="margin:0 0 8px">라벨은 안 붙입니다 -- 이건 순수하게 모델이 뭐라고 판단하는지만 보는 페이지라, 여기서 만든 창은 학습 데이터로 안 들어갑니다.</div>
   <div class="row">
-    <button id="startbtn" onclick="startTest()">● 시작 (2초 대기 후 판정 시작)</button>
+    <button id="startbtn" onclick="startTest()">● 시작</button>
     <button class="red" id="stopbtn" onclick="stopSession()" disabled>■ 중지</button>
   </div>
 </div>
@@ -77,15 +77,12 @@ const post = (p, b) => api(p, {method:"POST", headers:{"Content-Type":"applicati
 let status = {}, lastActivity = null;
 const rows = [];
 
-const READY_MS = 2000;
 window.startTest = async () => {
   if (status.recording) return;
   const btn = $("startbtn");
   btn.disabled = true;
-  const orig = btn.textContent;
-  for (let left = Math.ceil(READY_MS / 1000); left > 0; left--) { btn.textContent = `준비… ${left}`; await new Promise(r => setTimeout(r, 1000)); }
-  btn.textContent = orig;
-  // no label posted on purpose -- this session is for watching, not for training data
+  // no countdown, no label -- this just flips recording on so the model has data to run on;
+  // the session isn't for training data, so there's no hand-motion contamination to guard against
   await post("/api/record/start", {name: "test", meta: {device: navigator.userAgent.slice(0, 60)}});
   for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await tick(); }
   btn.disabled = false;
