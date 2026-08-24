@@ -42,6 +42,7 @@ from sklearn.metrics import accuracy_score, classification_report, confusion_mat
 from sklearn.model_selection import GroupKFold, LeaveOneGroupOut, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.tree import DecisionTreeClassifier
 
 HUB = Path(__file__).resolve().parents[2] / "hub"
@@ -60,6 +61,59 @@ EDGE_FEATURES = [
     ("still_min", "v_still_s", 1.0 / 60.0),
 ]
 EDGE_CLASSES = ["empty", "still", "walk", "run", "lie", "sit", "fall"]      # edge::CLS_* order
+
+# Feature-level augmentation: physically meaningful scalings drawn once per
+# augmented row and applied consistently to a feature AND its temporal-context
+# columns (~l/~m/~x share the base name).  Raw-CSI augmentations (link dropout,
+# subcarrier masking) need the raw tensors; these are their tabular cousins.
+AUG_GROUPS = [
+    (("csi_mean_amp",), (0.80, 1.25)),                       # link gain / another room
+    (("csi_motion_index", "csi_motion_p90", "csi_spec_", "csi_peak_jerk",
+      "csi_rssi_std", "csi_amp_trend", "csi_corr"), (0.70, 1.40)),   # how vigorously a person moves
+    (("r_mov_e", "r_stat_e", "r_gm", "r_gs", "r_presence"), (0.70, 1.40)),   # radar reflectivity
+    (("r_mov_cm", "r_stat_cm", "r_det_cm"), (0.90, 1.10)),   # radar geometry jitter
+]
+
+
+class AugmentedClassifier(BaseEstimator, ClassifierMixin):
+    """Wraps a classifier; fit() adds `copies` augmented duplicates of the
+    TRAINING rows only, so cross-validation stays honest (test folds are
+    never augmented)."""
+
+    def __init__(self, base=None, names=None, copies=2, seed=0):
+        self.base = base
+        self.names = names
+        self.copies = copies
+        self.seed = seed
+
+    def _masks(self):
+        idx = []
+        for prefixes, rng_ in AUG_GROUPS:
+            m = [i for i, n in enumerate(self.names) if any(n.split("~")[0].startswith(p) for p in prefixes)]
+            idx.append((np.array(m, dtype=int), rng_))
+        return idx
+
+    def fit(self, X, y):
+        rng = np.random.default_rng(self.seed)
+        Xs, ys = [X], [y]
+        std = X.std(axis=0)
+        masks = self._masks()
+        for _ in range(int(self.copies)):
+            Xa = X.copy()
+            for m, (lo, hi) in masks:
+                if m.size:
+                    Xa[:, m] *= rng.uniform(lo, hi, size=(len(X), 1)).astype(np.float32)
+            Xa += (rng.normal(0, 0.02, X.shape) * std).astype(np.float32)
+            Xs.append(Xa); ys.append(y)
+        self.base_ = clone(self.base).fit(np.vstack(Xs), np.concatenate(ys))
+        self.classes_ = self.base_.classes_
+        return self
+
+    def predict(self, X):
+        return self.base_.predict(X)
+
+    def predict_proba(self, X):
+        return self.base_.predict_proba(X)
 
 
 def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5):
@@ -166,6 +220,9 @@ def main(argv=None):
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
     ap.add_argument("--name", default="GroundingSun", help="model display name (shown by the hub as meta.name)")
+    ap.add_argument("--augment", type=int, default=1,
+                    help="augmented copies of every training row (0 = off); fold-internal, test rows untouched. "
+                         "1 chosen by sweep: fall recall 0.32->0.38, 4-state macro-F1 +0.013, more copies add nothing")
     ap.add_argument("--trim-lead", type=float, default=2.5,
                     help="seconds after a manual button press to leave unlabelled (getting-into-position time; "
                          "2.5 chosen by sweep: best person-transfer macro-F1, fall recall 0.20->0.32)")
@@ -215,6 +272,8 @@ def main(argv=None):
     else:
         report_sel = {"forced": chosen}
     clf = make(chosen)
+    if a.augment > 0:
+        clf = AugmentedClassifier(clf, names_a, copies=a.augment)
     edge = DecisionTreeClassifier(max_depth=a.edge_depth, min_samples_leaf=max(3, len(y) // 200), class_weight="balanced", random_state=0)
 
     # 앉기·눕기 "동작"은 짧고 끝나면 사람이 방에 머무는 상태라 재실로 합친다
@@ -262,7 +321,10 @@ def main(argv=None):
     report["edge_train_accuracy"] = float(accuracy_score(yi, edge.predict(E)))
     report["edge_nodes"] = int(edge.tree_.node_count)
     name = f"{a.name}-{time.strftime('%Y%m%d-%H%M')}"
-    bundle = {"clf": clf, "feature_names": names_a, "labels": labels,
+    # ship the fitted inner estimator: augmentation only exists at fit time,
+    # and the hub venv must be able to unpickle the bundle without this module
+    ship = clf.base_ if isinstance(clf, AugmentedClassifier) else clf
+    bundle = {"clf": ship, "feature_names": names_a, "labels": labels,
               "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())),
                        "algo": chosen, "context": {"lags": [1, 2, 4], "roll": 8, "hop_s": 0.5},
                        "merge4": MERGE4,
