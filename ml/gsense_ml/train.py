@@ -134,6 +134,7 @@ def main(argv=None):
     ap.add_argument("--export-c", help="write the edge decision tree to this header (firmware/csi-node/model_params.h)")
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
+    ap.add_argument("--name", default="GroundingSun", help="model display name (shown by the hub as meta.name)")
     a = ap.parse_args(argv)
 
     if a.db:
@@ -221,10 +222,10 @@ def main(argv=None):
     report["train_accuracy"] = float(accuracy_score(yi, clf.predict(Xa)))
     report["edge_train_accuracy"] = float(accuracy_score(yi, edge.predict(E)))
     report["edge_nodes"] = int(edge.tree_.node_count)
-    name = f"{chosen}-ctx-{time.strftime('%Y%m%d-%H%M')}"
+    name = f"{a.name}-{time.strftime('%Y%m%d-%H%M')}"
     bundle = {"clf": clf, "feature_names": names_a, "labels": labels,
               "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())),
-                       "context": {"lags": [1, 2, 4], "roll": 8, "hop_s": 0.5},
+                       "algo": chosen, "context": {"lags": [1, 2, 4], "roll": 8, "hop_s": 0.5},
                        "merge4": MERGE4,
                        "cv": report["cv"] and {"accuracy": report["cv"]["accuracy"]},
                        "cv_person": report["cv_person"] and {"accuracy": report["cv_person"]["accuracy"],
