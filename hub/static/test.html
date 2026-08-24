@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GroundingSense 모델 테스트</title>
+<style>
+:root{--bg:#0f1614;--card:#172020;--ink:#e7eeeb;--ink2:#b6c2bd;--mute:#86948f;--line:#2b3937;--accent:#3fb7b8;--ok:#4cc07a;--warn:#e0a24a;--crit:#e26a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;font-size:16px}
+.w{max-width:720px;margin:0 auto;padding:16px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:18px;margin:4px 0 14px}
+.sub{color:var(--mute);font-size:13px;margin:-8px 0 16px}
+#big{font-size:15vmin;font-weight:800;text-align:center;line-height:1;margin:10px 0}
+#conf{text-align:center;color:var(--ink2);font-size:16px;margin-bottom:8px}
+#state{text-align:center;font-size:14px;color:var(--mute)}
+.meta{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.meta div{text-align:center;min-width:70px}
+.meta b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.meta span{font-size:11px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase}
+.log{max-height:320px;overflow:auto}
+.stale{opacity:.35}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+.pill.fall{background:var(--crit);color:#fff}
+</style>
+</head>
+<body><div class="w">
+<h1>모델 테스트</h1>
+<div class="sub">지금 예측되는 활동을 실시간으로 보여줍니다. 값이 바뀔 때마다 아래 표에 기록되니, 방금 한 동작이랑 맞는지 눈으로 확인하세요.</div>
+
+<div class="c">
+  <div id="big">연결 중…</div>
+  <div id="conf"></div>
+  <div id="state"></div>
+  <div class="meta">
+    <div><b id="nodes">–</b><span>노드</span></div>
+    <div><b id="motion">–</b><span>모션</span></div>
+    <div><b id="radar">–</b><span>레이더</span></div>
+    <div><b id="model">–</b><span>모델</span></div>
+  </div>
+</div>
+
+<div class="c">
+  <h1 style="font-size:14px;margin-bottom:8px">기록 (값이 바뀐 시점만)</h1>
+  <div class="log">
+    <table><thead><tr><th>시각</th><th>활동</th><th>신뢰도</th><th>상태</th></tr></thead><tbody id="log"></tbody></table>
+  </div>
+</div>
+
+<script>
+const A = {empty:"비어 있음", still:"가만히 있음", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
+const ST = {absent:"부재", present_still:"재실 · 정지", moving:"활동 중", fall_suspect:"낙상 의심"};
+const $ = id => document.getElementById(id);
+let lastActivity = null;
+const rows = [];
+
+function logRow(t, activity, conf, state) {
+  rows.unshift({t, activity, conf, state});
+  if (rows.length > 200) rows.pop();
+  const tb = $("log");
+  tb.innerHTML = rows.map(r => {
+    const time = new Date(r.t * 1000).toLocaleTimeString("ko-KR", {hour12: false});
+    const isFall = r.activity === "fall";
+    return `<tr><td>${time}</td><td>${isFall ? `<span class="pill fall">${A[r.activity] || r.activity}</span>` : (A[r.activity] || r.activity)}</td>` +
+           `<td>${Math.round(r.conf * 100)}%</td><td>${ST[r.state] || r.state}</td></tr>`;
+  }).join("");
+}
+
+async function tick() {
+  try {
+    const s = await fetch("/api/state").then(r => r.json());
+    document.body.classList.remove("stale");
+    $("big").textContent = A[s.activity] || s.activity || "—";
+    $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
+    $("state").textContent = ST[s.state] || s.state || "";
+    $("nodes").textContent = s.n_links ?? "–";
+    $("motion").textContent = (s.motion_index ?? 0).toFixed(2);
+    $("radar").textContent = s.n_radars ? (s.radar_distance_cm ? `${(s.radar_distance_cm / 100).toFixed(1)}m` : "감지") : "없음";
+    $("model").textContent = s.model || "–";
+    if (s.activity !== lastActivity) { logRow(s.t, s.activity, s.confidence || 0, s.state); lastActivity = s.activity; }
+  } catch (e) {
+    document.body.classList.add("stale");
+    $("big").textContent = "연결 끊김";
+  }
+}
+tick();
+setInterval(tick, 500);
+</script>
+</div></body>
+</html>
