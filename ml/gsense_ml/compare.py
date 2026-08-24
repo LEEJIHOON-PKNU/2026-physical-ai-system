@@ -89,6 +89,7 @@ def print_table(rows) -> None:
 def replay(rows, db_path: str, sid: str) -> None:
     from gsense.context import ContextBuffer, augment_names
     from gsense.db import DB
+    from gsense.smoother import ActivitySmoother
     db = DB(db_path)
     X, y, names, groups, t = db.dataset([sid], return_t=True, include_unlabelled=True)
     db.close()
@@ -104,7 +105,7 @@ def replay(rows, db_path: str, sid: str) -> None:
         if not r["ok"]:
             continue
         m = r["bundle"]
-        cb, ema, act = ContextBuffer(), None, None
+        cb, sm = ContextBuffer(), ActivitySmoother()
         na = augment_names(names) if m.wants_context else names
         nl_i = names.index("n_links") if "n_links" in names else None
         nr_i = names.index("n_radars") if "n_radars" in names else None
@@ -115,13 +116,7 @@ def replay(rows, db_path: str, sid: str) -> None:
                 out.append("-")                    # 배포 가드: CSI 죽으면 모델 대신 규칙 엔진
                 continue
             x_in = cb.push(float(t[i]), X[i]) if m.wants_context else X[i]
-            p = m.predict_proba(x_in, na)
-            ema = p if ema is None else 0.5 * p + 0.5 * ema
-            k = int(np.argmax(ema))
-            if act is None or m.labels[k] == act or ema[k] >= ema[m.labels.index(act)] + 0.08:
-                act = m.labels[k]
-            if "fall" in m.labels and p[m.labels.index("fall")] >= 0.6:
-                act = "fall"
+            act, _ = sm.update(m.predict_proba(x_in, na), m.labels)
             out.append(act)
         lab = np.array(y)[order]
         mvalid = np.array([bool(v) for v in lab])

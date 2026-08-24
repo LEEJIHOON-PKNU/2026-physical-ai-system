@@ -21,10 +21,10 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 2. 그 다음 한 가지만 묻는다: **"지금 뭘 할까요?"** (선택지: ① 조립 확인 ② 보드에 프로그램 넣기 ③ 노트북 수집 프로그램 켜고 데이터 모으기 ④ 학습해서 보드에 반영 ⑤ 케이스/대시보드/앱). `state.json`의 `boards`를 보고 자연스러운 다음 단계를 첫 번째로 추천한다 (허브 없음 → ② 허브, 센서 3개 미만 → ② 센서, 다 됨 → ③ …).
 
 ## 1. 조립 확인 (사용자는 보고 답하기만)
-`docs/HARDWARE_GUIDE.md`(기본 경로, 이것부터), `docs/PERFBOARD_NODE.md`, `docs/WIRING.md`, `bom/BOM.md`를 읽고 **그림을 Read로 열어 보여주며** 순서대로 묻는다: `docs/figures/perfboard_node.png`(만능기판 배치), `docs/figures/power_path.svg`(전원), `docs/figures/roles_and_ids.svg`(역할·번호), `docs/figures/enclosure_exploded.png`(케이스).
-순서: ① 기판 작은 부품(PTC·MOSFET·C1·R1·R2·LED, 극성) ② 스위치·18650 홀더·XIAO 핀헤더(USB-C가 기판 왼쪽) ③ J2→XIAO BAT 패드 2가닥 ④ **전원 검사**: 배터리 넣고 스위치 ON → 녹색 LED, 멀티미터 VSYS 3.6~4.2 V, 쇼트 없음 ⑤ 만능기판 레이더 어댑터(핀 1·3·5→E2/E3/E4, 2·4→F열, 하네스 A2~A6→ J2.1 B+, U1.GND, U1.D6, U1.D7, U1.D5) ⑥ 배터리 센스 분압→D0 ⑦ 안테나 IPEX '딸깍' + RP-SMA 옆면.
+`docs/HARDWARE_GUIDE.md`(이것만 따라 하면 된다)와 `bom/BOM.md`를 읽고 **그림을 Read로 열어 보여주며** 순서대로 묻는다: `docs/figures/node_wiring.png`(점퍼선 5가닥), `docs/figures/node_exploded.png`(케이스에 넣기), `docs/figures/power_path.svg`(전원), `docs/figures/roles_and_ids.svg`(역할·번호).
+**인두도 납도 쓰지 않는다.** 순서: ① 점퍼선 5가닥을 XIAO 와 레이더 핀에 꽂기(5V–VCC 빨강, GND–GND 검정, D7–TX 초록, D6–RX 노랑, D5–OUT 보라) ② 안테나 IPEX 를 XIAO 소켓에 '딸깍' ③ 안테나 막대를 케이스 오른쪽 끝 구멍에 끼우고 너트 조이기 ④ XIAO(USB-C 가 왼쪽 벽)와 레이더(무늬면 위)를 각자 자리에 얹기 ⑤ 남는 선을 아래 빈 공간으로 밀어 넣고 뚜껑 '딸깍' ⑥ USB 꽂고 시리얼에 `[radar] ok` 확인.
 노드에 붙는 센서는 **레이더 하나뿐**이다(PIR·부저는 쓰지 않는다). 키트의 PIR/부저를 노드에 달라고 하지 않는다.
-안전 문구를 꼭 말한다: 납땜 중엔 배터리 빼기, 셀 극성 반대 금지, 레이더는 3.6 V에서도 동작하는지 나중에 로그로 확인.
+꼭 말할 것: 빨강·검정을 반대로 꽂으면 레이더가 죽는다. 커넥터가 덜 들어가면 보드가 자리에 안 앉으니 억지로 누르지 말고 다시 꽂는다. 배터리는 이번에 쓰지 않는다.
 
 ## 2. 보드에 프로그램 넣기 (보드 4개 = 허브 1 + 센서 3, 완전 자동)
 구조(v0.7, `docs/FIRMWARE_GUIDE.md`): 프로그램은 두 가지뿐이다. **`hub.bin`은 딱 1대**(집 공유기에 붙는 대표), **`sensor.bin`은 나머지 3대에 똑같이**(설정 0. Wi-Fi 비밀번호도 번호도 없고 허브가 번호 2·3·4를 자동으로 준다). 서버(노트북 `start_lab.sh`)는 허브가 비콘으로 스스로 찾고, 빈 방 기준선도 레이더를 보고 자동으로 잡는다. 보드 4대 모두 이 구조로 구워져 검증까지 끝났다(허브 = MAC A0:F2:62:85:C6:C0).
@@ -53,9 +53,10 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 3. `http://groundingsense.local/api/config` 의 `model`이 `edge-tree-날짜`로 바뀌면 성공.
 
 ## 5. 나머지
-- 케이스 출력은 `enclosure/print/README.md` 대로. `CSI-NODE-PWR_v26_2plates.3mf` 하나를 열면 플레이트 2장(1: 트레이+쿠폰, 2: 커버+스탠드). **1 → 2 순서**로, 1번을 찍고 쿠폰으로 치수를 맞춰 본 뒤 2번을 건다. 검정 PETG Basic.
-  프리셋이 붙었는지 **반드시 눈으로 확인**시킨다(안 붙으면 서포트가 빠진 채로 출력된다): 필라멘트 `PETG Basic Black GS v25d`, 프로세스 `0.20mm PETG GroundingSense v25d`(앞에 `*`가 있으면 이름 왼쪽 ↺ 클릭). 슬라이스 후 **플레이트 1 ≈ 44.8 g / 1h49m**, **플레이트 2 ≈ 105.5 g / 4h16m**(서포트 23 g)이면 정상.
-  팀원 PC에 프리셋이 없으면 「파일 › 가져오기 › 설정 가져오기」로 `petg_overrides.json`과 `petg_filament.json`을 넣는다.
+- 케이스 출력은 `enclosure/print/README.md` 대로. **쿠폰 판(`CSI-NODE_v27_coupon.3mf`)을 맨 처음 한 번** 찍어 실제 XIAO 에 점퍼선을 꽂은 채 얹어 보고, 덜컹거리지 않으면 **노드 판(`CSI-NODE_v27_node.3mf`)을 노드 수만큼** 찍는다. 검정 PETG Basic, 서포트는 쓰지 않는다.
+  설정이 붙었는지 **눈으로 확인**시킨다. 프로세스 이름은 `* 0.20mm Standard @BBL A1M`로 뜨는 게 정상이고(프리셋을 안 넣은 컴퓨터에서는 프로젝트가 들고 온 값이 "수정됨"으로 얹힌다), 이름 대신 **강도 › 벽 수 = 3(주황색)** 과 **서포트 › 서포트 활성화 = 꺼짐**을 보게 한다. 프로세스 이름 왼쪽 **↺ 는 절대 누르지 않게** 한다(누르면 서포트가 켜진 기본값으로 돌아간다). 슬라이스 후 **쿠폰 ≈ 11 g / 44분**, **노드 판 ≈ 46 g / 2h16m**(서포트 0)이면 정상.
+  팀원 PC에 프리셋이 없으면 「파일 › 가져오기 › 설정 가져오기」로 `petg_process.json`과 `petg_filament.json`을 넣는다.
+  치수가 어긋나면 `enclosure/spec.py`의 `DUPONT_SHELL_LEN_MM`을 실측값으로 고치고 `python3 enclosure/build.py` → `enclosure/print/make_print.sh`.
 - 대시보드: `cd web && npm install && npm run dev` → `http://localhost:3000`. iPhone 앱: `app/ios` + `xcodegen generate`(Mac).
 - 프로젝트 전체 그림(팀원용 플레이북): `docs/PLAYBOOK.md` (GitHub에서 바로 읽힘). 발표용 HTML 버전: `docs/playbook.html`.
 

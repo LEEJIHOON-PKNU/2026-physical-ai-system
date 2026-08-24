@@ -20,6 +20,7 @@ import numpy as np
 
 from . import features as F
 from .context import ContextBuffer, augment_names
+from .smoother import ActivitySmoother
 from .store import Store
 
 STATES = ("absent", "present_still", "moving", "fall_suspect")
@@ -108,9 +109,8 @@ class Engine:
         self.baseline: Optional[float] = None
         self.ctx = ContextBuffer()                    # temporal-context features for the lab model
         self._names_a: tuple[list[str], list[str]] = ([], [])   # cache: raw names -> augmented names
-        self._p_ema: Optional[np.ndarray] = None      # smoothed class probabilities
+        self.smoother = ActivitySmoother()            # EMA + 히스테리시스 + 전이 개연성 + 낙상 fast-path
         self._quiet: deque = deque(maxlen=240)        # radar-absent motion samples for auto-calibration
-        self._act_hold: Optional[str] = None          # hysteresis: current activity
         self.last_x: Optional[np.ndarray] = None
         self.last_names: list[str] = []
         self.still_since: float = 0.0
@@ -224,24 +224,20 @@ class Engine:
                         self._names_a = (list(names), augment_names(names))
                     names_in = self._names_a[1]
                 if hasattr(self.model.clf, "predict_proba"):
-                    # probability smoothing (EMA) + hysteresis: the label only switches
-                    # when the challenger clearly beats the incumbent -- no flicker
-                    p = self.model.predict_proba(x_in, names_in)
-                    self._p_ema = p if self._p_ema is None or len(self._p_ema) != len(p) else 0.5 * p + 0.5 * self._p_ema
                     labs = self.model.labels
-                    k = int(np.argmax(self._p_ema))
-                    cur = self._act_hold if self._act_hold in labs else None
-                    if cur is None or labs[k] == cur or self._p_ema[k] >= self._p_ema[labs.index(cur)] + 0.08:
-                        self._act_hold = labs[k]
-                    if "fall" in labs and float(p[labs.index("fall")]) >= 0.6:
-                        self._act_hold = "fall"          # 낙상은 순간 사건: 평활을 기다리지 않는다
-                    activity = self._act_hold
-                    conf = float(self._p_ema[labs.index(activity)])
+                    p = self.model.predict_proba(x_in, names_in)
+                    activity, conf = self.smoother.update(p, labs)
+                    # 2단계 낙상: 모델의 순간 의심(확신 낮아도)은 경보를 직접 울리지
+                    # 않고 규칙 엔진의 확인 장치(임펄스 -> 정지 지속)에 접수된다.
+                    # 이후 정말 쓰러져 있으면 fall_suspect 로 확정되고, 일어나서
+                    # 걸으면 자동 해제된다 -- 문턱을 낮추지 않고 재현율을 올리는 길
+                    if "fall" in labs and float(p[labs.index("fall")]) >= 0.5:
+                        self.last_impulse_t = now
                     if self.model.merge4:
                         agg: dict[str, float] = {}
                         for j, l in enumerate(labs):
                             m4 = self.model.merge4.get(l, l)
-                            agg[m4] = agg.get(m4, 0.0) + float(self._p_ema[j])
+                            agg[m4] = agg.get(m4, 0.0) + float(self.smoother.p_ema[j])
                         state4 = max(agg, key=agg.get)
                 else:
                     activity, conf = self.model.predict(x_in, names_in)

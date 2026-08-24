@@ -1,9 +1,0 @@
-{
-  "autodeskProduct": "Fusion360",
-  "type": "script",
-  "author": "PKNU Grounding / CSI-NODE-PWR",
-  "description": "Builds the CSI-NODE-PWR v2.4 printable enclosure (perfboard radar pocket, side RP-SMA, desk stand) from enclosure_spec.py.",
-  "version": "0.4.0",
-  "runOnStartup": false,
-  "supportedOS": "mac|windows"
-}

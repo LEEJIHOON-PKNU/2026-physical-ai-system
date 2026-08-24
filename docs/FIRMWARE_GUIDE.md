@@ -81,6 +81,14 @@ hub/.venv/bin/python firmware/setup_all.py --wifi-only   # 굽지 않고 허브 
 
 > 확인: `curl http://groundingsense.local/api/nodes` 에 번호 1·2·3·4가 모두 `online: true`, `curl http://<노트북IP>:8000/api/hub_snapshot` 의 `age_s`가 1~2초.
 
+### 공유기 쪽에서 맞춰야 하는 것
+
+선은 없지만 이것만은 맞아야 한다.
+
+- 보드 4대와 알림 유닛은 **같은 공유기의 같은 2.4 GHz SSID** 에 붙는다. ESP-NOW 는 같은 채널이어야 통하기 때문이다. 메시 공유기라면 한 AP 로 고정한다.
+- 접속 주소는 `http://groundingsense.local/` 이다(허브가 mDNS 로 광고). 안 열리면 알림 유닛 OLED 나 시리얼에 뜬 IP 를 직접 친다.
+- Wi-Fi 음영 지역에서는 **LTE 라우터** 를 같은 SSID 로 두면 코드를 고치지 않아도 그대로 동작한다. 노드는 SSID 만 본다.
+
 ## 4. 자동으로 되는 것 (그래서 팀원이 안 해도 되는 것)
 
 | 자동 | 어떻게 | 확인 |
