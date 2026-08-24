@@ -177,8 +177,10 @@ def main(argv=None):
     clf = make(chosen)
     edge = DecisionTreeClassifier(max_depth=a.edge_depth, min_samples_leaf=max(3, len(y) // 200), class_weight="balanced", random_state=0)
 
+    # 앉기·눕기 "동작"은 짧고 끝나면 사람이 방에 머무는 상태라 재실로 합친다
+    # (움직임에 넣는 A안과 실측 비교: 사람 전이 4분류 0.696 -> 0.755, macro-F1 0.332 -> 0.491)
     MERGE4 = {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
-              "sit": "움직임", "lie": "움직임", "fall": "낙상", "stand": "재실"}
+              "sit": "재실", "lie": "재실", "fall": "낙상", "stand": "재실"}
     n_groups = len(set(groups.tolist()))
     if n_groups >= 2 and len(labels) >= 2:
         cv = GroupKFold(n_splits=min(5, n_groups))
