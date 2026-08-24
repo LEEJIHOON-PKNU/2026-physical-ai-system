@@ -66,6 +66,7 @@ hub/.venv/bin/python firmware/setup_all.py --wifi-only   # 굽지 않고 허브 
 | ④ | 확인 | 폰/노트북 브라우저 `http://groundingsense.local/` | 노드 카드에 허브 + 센서가 보이고 레이더 막대가 움직임 |
 
 - 포트 이름은 `arduino-cli board list`로 본다. 스크립트가 굽기 전에 보드의 MAC을 읽어 **허브 보드에 센서를 덮어쓰지 않게 막는다.**
+- **허브 화면(`http://groundingsense.local`)이 안 열리면** 주소를 직접 넣으면 된다. 설정 페이지의 [화면이 안 열려요]를 펼치고 허브 IP 를 넣거나, 브라우저에 `http://<허브IP>` 를 친다. 허브 IP 는 공유기 관리 페이지의 접속 기기 목록에서 `groundingsense` 를 찾으면 나온다. 노트북이 **허브와 같은 Wi-Fi**에 있어야 열린다.
 - **허브 Wi-Fi 는 USB 로 넣지 않는다.** USB 는 프로그램을 넣을 때만 쓴다. 자격증명이 없는 허브는 부팅하면서 블루투스(`PROV_GroundingSense`)를 열고, Wi-Fi 는 위 웹 도구나 GroundingCare 앱으로 들어간다. 한 번 넣은 Wi-Fi 는 보드 안(NVS)에 남아 다시 구워도 살아 있다.
 - 블루투스가 안 되는 상황이면 예비로: 허브를 켜고 60초 뒤 폰 Wi-Fi 목록의 **`GroundingSense-Setup`** 에 붙으면 설정 페이지가 열린다.
 - 도구 없이 파일만 받아 굽는 사람: `firmware/out/hub_merged.bin` / `sensor_merged.bin` 을 주소 `0x0`에 쓰면 된다(`esptool --chip esp32c6 write-flash 0x0 sensor_merged.bin`).
