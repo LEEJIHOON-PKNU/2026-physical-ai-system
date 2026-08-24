@@ -81,9 +81,12 @@ a{color:var(--accent2)}
   </div>
 
   <div class="c">
-    <h2>3 · 수동 라벨 (카메라가 없을 때 / 고치고 싶을 때)</h2>
+    <h2>3 · 수동 라벨</h2>
     <div class="row lab" id="labels"></div>
-    <div class="k">누른 라벨이 이후 창(window)에 우선 적용됩니다. 현재 라벨: <b id="curlabel">—</b> <span id="cursrc" class="k"></span></div>
+    <div class="k">녹화 중이 아닐 때 누르면 <b>프로토콜 없이 그 라벨로 바로 녹화가 시작</b>됩니다. 녹화 중일 때 누르면 그 순간부터 라벨만 바뀝니다(카메라 자동 라벨보다 우선). 현재 라벨: <b id="curlabel">—</b> <span id="cursrc" class="k"></span></div>
+    <h2 style="margin-top:14px">3b · 빠른 캡처 (라벨 + 5초만 녹화)</h2>
+    <div class="row lab" id="quicklabels"></div>
+    <div class="k">누르면 그 라벨로 5초간만 녹화하고 자동으로 멈춥니다. "털썩 앉기" "빨리 눕기"처럼 짧고 반복적인 동작(낙상 아님 예시)을 여러 번 찍을 때 씁니다. 이미 녹화 중일 땐 그 세션을 멈추지 않고 5초간 라벨만 겹쳐 붙입니다.</div>
   </div>
 
   <div class="c">
@@ -121,7 +124,7 @@ a{color:var(--accent2)}
 </div>
 
 <script type="module">
-const LABELS = [["empty","비어 있음"],["stand","서 있음"],["sit","앉아 있음"],["walk","걷기"],["lie","누워 있음"],["fall","낙상"]];
+const LABELS = [["empty","비어 있음"],["still","가만히 있음"],["walk","걷기"],["run","뛰기"],["lie","눕기"],["sit","앉기"],["fall","낙상"]];
 const STATE_KO = {absent:"부재", present_still:"재실 · 정지", moving:"활동 중", fall_suspect:"낙상 의심"};
 const $ = (id) => document.getElementById(id);
 const api = (p, o) => fetch(p, o).then(r => r.json());
@@ -133,10 +136,37 @@ const SOURCE = "phone-" + (localStorage.gsid || (localStorage.gsid = Math.random
 const lab = $("labels");
 LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => manual(k); lab.appendChild(b); });
 async function manual(k) {
-  if (!status.recording) { alert("먼저 녹화를 시작하세요"); return; }
+  if (!status.recording) {
+    await startSession(true);                 // not recording yet -- start one (no protocol), tagged with this label
+    for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await refresh(); }
+  }
   await post("/api/labels", {label: k, source: "manual"});
-  [...lab.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));
-  setTimeout(() => [...lab.children].forEach(b => b.classList.remove("on")), 3000);
+  [...lab.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));  // stays on -- this is the active label until changed or stopped
+}
+
+// ---- quick capture: label + ~3 s, then auto-stop (only if this call started the session)
+const qlab = $("quicklabels");
+let quickBusy = false;
+LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => quickCapture(k, b); qlab.appendChild(b); });
+async function quickCapture(k, btn) {
+  if (quickBusy) return;
+  quickBusy = true;
+  [...qlab.children].forEach(b => b.disabled = true);
+  btn.classList.add("on");
+  const startedByMe = !status.recording;
+  try {
+    if (startedByMe) {
+      await startSession(true);
+      for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await refresh(); }
+    }
+    await post("/api/labels", {label: k, source: "manual"});
+    await new Promise(r => setTimeout(r, 5000));
+    if (startedByMe) await stopSession();      // don't stop a session someone else was already recording
+  } finally {
+    btn.classList.remove("on");
+    [...qlab.children].forEach(b => b.disabled = false);
+    quickBusy = false;
+  }
 }
 
 // ---- session / protocol
@@ -221,7 +251,7 @@ async function refresh() {
     $("protobox").style.display = p.running ? "block" : "none";
     if (p.running) { $("pstep").textContent = `${p.step.index + 1}/${p.step.total}`; $("ptext").textContent = p.step.text; $("premain").textContent = `${Math.ceil(p.step.remaining_s)}초 남음 · 전체 ${Math.round(p.step.elapsed_s)}/${Math.round(p.total_s)}초`; $("pbar").style.width = (100 * p.step.elapsed_s / p.total_s) + "%"; }
     else if (p.finished && status.recording) { $("ptext").textContent = "프로토콜 끝 — 중지를 누르세요"; $("protobox").style.display = "block"; }
-    const KO = {empty:"비어 있음", stand:"서 있음", sit:"앉아 있음", walk:"걷기", lie:"누워 있음", fall:"낙상"};
+    const KO = {empty:"비어 있음", still:"가만히 있음", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
     $("curlabel").textContent = status.current_label ? (KO[status.current_label] || status.current_label) : "—";
     $("cursrc").textContent = status.label_source ? `(${{manual:"수동", camera:"카메라", protocol:"프로토콜"}[status.label_source] || status.label_source})` : "";
     $("state").textContent = STATE_KO[st.state] || st.state || "—";
@@ -245,12 +275,17 @@ function drawMotion() {
 }
 async function loadSessions() {
   const rows = await api("/api/sessions"); const tb = $("sessions").querySelector("tbody"); tb.innerHTML = "";
-  const KO = {empty:"빈방", stand:"서기", sit:"앉기", walk:"걷기", lie:"눕기", fall:"낙상"};
+  const KO = {empty:"빈방", still:"가만히", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
   rows.slice(0, 20).forEach(s => {
     const dist = Object.entries(s.label_dist || {}).map(([k, n]) => `${KO[k] || k} ${n}`).join(", ");
-    tb.insertAdjacentHTML("beforeend", `<tr><td>${s.session_id}<br><span class="k">${s.subject || ""} ${s.room || ""} ${s.scenario || ""}</span></td><td>${Math.round((s.duration_s || 0) / 60)}분</td><td>${(s.counts || {}).windows || 0} / ${s.labelled_windows || 0}</td><td>${dist}</td><td><a href="/api/sessions/${s.session_id}/export.zip">zip</a></td></tr>`);
+    tb.insertAdjacentHTML("beforeend", `<tr><td>${s.session_id}<br><span class="k">${s.subject || ""} ${s.room || ""} ${s.scenario || ""}</span></td><td>${Math.round((s.duration_s || 0) / 60)}분</td><td>${(s.counts || {}).windows || 0} / ${s.labelled_windows || 0}</td><td>${dist}</td><td><a href="/api/sessions/${s.session_id}/export.zip">zip</a> · <a href="#" onclick="deleteSession('${s.session_id}');return false">삭제</a></td></tr>`);
   });
 }
+window.deleteSession = async (sid) => {
+  if (!confirm(`"${sid}" 세션을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+  try { await api(`/api/sessions/${sid}`, {method: "DELETE"}); } catch (e) {}
+  loadSessions();
+};
 window.train = async () => {
   $("trainbox").style.display = "block"; $("trainbox").textContent = "학습 시작…"; $("trainbtn").disabled = true;
   try { await post("/api/train", {}); } catch (e) {}

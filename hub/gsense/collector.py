@@ -26,7 +26,7 @@ class _Proto(asyncio.DatagramProtocol):
 async def start_udp(store: Store, host: str, port: int):
     loop = asyncio.get_running_loop()
     transport, proto = await loop.create_datagram_endpoint(lambda: _Proto(store), local_addr=(host, port),
-                                                           reuse_port=True)
+                                                           reuse_port=False)
     sock = transport.get_extra_info("socket")
     if sock is not None:
         try:

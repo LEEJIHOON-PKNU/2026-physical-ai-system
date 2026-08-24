@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import io
 import json
+import shutil
 import subprocess
 import threading
 import time
@@ -253,6 +254,11 @@ def delete_session(sid: str):
     if hub.store.session_id == sid:
         raise HTTPException(409, "session is recording")
     hub.db.delete_session(sid)
+    # the sessions list is disk directories merged with DB rows (see sessions() below) --
+    # without this the row survives as a ghost entry with no counts after "deleting" it.
+    d = Path(C.DATA_DIR) / "sessions" / sid
+    if d.is_dir() and d.resolve().parent == (Path(C.DATA_DIR) / "sessions").resolve():
+        shutil.rmtree(d, ignore_errors=True)
     return {"ok": True}
 
 
