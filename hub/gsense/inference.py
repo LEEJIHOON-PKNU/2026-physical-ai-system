@@ -69,6 +69,9 @@ class ModelBundle:
         self.labels: list[str] = obj["labels"]
         self.meta: dict = obj.get("meta", {})
         self.wants_context: bool = bool(self.meta.get("context"))
+        # a bundle trained on CSI features must not judge from a dead stream
+        # (zero-filled CSI looks like the sensor-dead fall windows of old data)
+        self.needs_csi: bool = any(n.split("~")[0].startswith("csi_") for n in self.feature_names)
         self.merge4: dict = self.meta.get("merge4") or {}
 
     def _align(self, x: np.ndarray, names: list[str]) -> np.ndarray:
@@ -211,7 +214,8 @@ class Engine:
         activity, conf, model_name = {"absent": "empty", "present_still": "still", "moving": "walk",
                                       "fall_suspect": "fall"}[state], 0.6, "rules"
         state4 = {"absent": "부재", "present_still": "재실", "moving": "움직임", "fall_suspect": "낙상"}[state]
-        if self.model is not None and (lf or rf):
+        model_ready = self.model is not None and (lf or rf) and (lf or not self.model.needs_csi)
+        if model_ready:
             try:
                 x_in, names_in = x, names
                 if self.model.wants_context:

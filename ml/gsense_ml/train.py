@@ -220,6 +220,10 @@ def main(argv=None):
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
     ap.add_argument("--name", default="GroundingSun", help="model display name (shown by the hub as meta.name)")
+    ap.add_argument("--states4", action="store_true",
+                    help="train directly on the 4 product states (absent/present/moving/fall) instead of 7 activities")
+    ap.add_argument("--features", default="all", choices=["all", "radar"],
+                    help="radar: radar-only feature set (immune to CSI stream warm-up)")
     ap.add_argument("--augment", type=int, default=1,
                     help="augmented copies of every training row (0 = off); fold-internal, test rows untouched. "
                          "1 chosen by sweep: fall recall 0.32->0.38, 4-state macro-F1 +0.013, more copies add nothing")
@@ -239,10 +243,27 @@ def main(argv=None):
     from gsense.context import augment_matrix, augment_names   # noqa: E402
     Xa = augment_matrix(X, t, groups)         # context over the FULL timeline (matches what live inference sees),
     keep = np.array([bool(v) for v in y])     # then unlabelled / trimmed windows leave the training set
+    # sensor-dead windows never reach the model in deployment (Engine consults it
+    # only while CSI links are live), so they must not teach it either -- half the
+    # fall windows had zero links and the model learned "no signal = fall"
+    if a.features != "radar" and "n_links" in names:
+        alive = X[:, names.index("n_links")] >= 1
+        if (~alive).sum():
+            print(f"[train] dropped {int((keep & ~alive).sum())} sensor-dead labelled windows (n_links=0)")
+        keep &= alive
     X, Xa, groups, people, t = X[keep], Xa[keep], groups[keep], people[keep], t[keep]
     y = np.array([str(v) for v in y[keep]])
+    ENG4 = {"empty": "absent", "still": "present", "walk": "moving", "run": "moving",
+            "sit": "present", "lie": "present", "fall": "fall", "stand": "present"}
+    if a.states4:
+        y = np.array([ENG4[v] for v in y])
     E = edge_matrix(X, names)                 # edge tree: raw features only (no context buffer on the board)
     names_a = augment_names(names)
+    if a.features == "radar":
+        keep_f = [i for i, n in enumerate(names_a) if n.split("~")[0].startswith("r_") or n.split("~")[0] == "n_radars"]
+        Xa = Xa[:, keep_f]
+        names_a = [names_a[i] for i in keep_f]
+        print(f"[train] radar-only features: {len(names_a)}")
     labels = sorted(set(y.tolist()))
     yi = np.array([labels.index(v) for v in y])
     report: dict = {"n": int(len(y)), "classes": dict(Counter(y.tolist())), "sessions": sorted(set(groups.tolist())),
@@ -278,8 +299,9 @@ def main(argv=None):
 
     # 앉기·눕기 "동작"은 짧고 끝나면 사람이 방에 머무는 상태라 재실로 합친다
     # (움직임에 넣는 A안과 실측 비교: 사람 전이 4분류 0.696 -> 0.755, macro-F1 0.332 -> 0.491)
-    MERGE4 = {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
-              "sit": "재실", "lie": "재실", "fall": "낙상", "stand": "재실"}
+    MERGE4 = ({"absent": "부재", "present": "재실", "moving": "움직임", "fall": "낙상"} if a.states4 else
+              {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
+               "sit": "재실", "lie": "재실", "fall": "낙상", "stand": "재실"})
     n_groups = len(set(groups.tolist()))
     if n_groups >= 2 and len(labels) >= 2:
         cv = GroupKFold(n_splits=min(5, n_groups))
@@ -335,6 +357,9 @@ def main(argv=None):
     with open(a.out, "wb") as f:
         pickle.dump(bundle, f)
     print(f"[train] saved {a.out}  (hub loads it via GS_MODEL or ml/models/latest.pkl)")
+    if a.export_c and not edge_ok:
+        print("[train] edge export skipped (no firmware-vocabulary rows in this mode)")
+        a.export_c = None
     if a.export_c:
         out = Path(a.export_c)
         export_c(edge, labels, out, f"edge-tree-{time.strftime('%Y%m%d-%H%M')}", report.get("edge_train_accuracy", 0.0), len(y))
