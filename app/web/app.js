@@ -1,6 +1,7 @@
 /* GroundingSense 웹 설정 도구 — 화면 + Web Bluetooth 연결
- * 노트북 크롬(또는 엣지)에서 열어, 허브 보드를 블루투스로 찾아 집/학교 Wi-Fi를 넣어 준다.
- * 아이폰 앱 설치 없이 팀원 누구나 사용 가능. (프로토콜 구현은 gsprov.js)
+ * 전부 웹에서 동작한다(설치·로컬 서버 없음). 브라우저는 랩탑의 블루투스만 빌려 쓴다.
+ * 노트북(랩탑) 크롬/엣지 전용 — 모바일 브라우저는 Web Bluetooth 가 없어서 아이폰은 GroundingCare 앱.
+ * (프로토콜 구현은 gsprov.js)
  */
 'use strict';
 
@@ -208,6 +209,14 @@ window.addEventListener('DOMContentLoaded', () => {
     $('lastHubLink').href = 'http://' + lastIp;
     $('lastHubLink').textContent = 'http://' + lastIp;
   }
-  if (!navigator.bluetooth) $('noBt').style.display = 'block';
-  else if (!isSecureContext) { $('noBt').style.display = 'block'; $('noBt').innerHTML = '이 페이지는 <b>시작 파일(더블클릭)</b>로 열어야 블루투스를 쓸 수 있어요.'; }
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (mobile) {
+    $('noBt').style.display = 'block';
+    $('noBt').innerHTML = '이 페이지는 <b>노트북(랩탑) 전용</b>이에요 — 휴대폰 브라우저에는 블루투스 기능이 없어요.<br>아이폰에서는 <b>GroundingCare 앱</b>으로 똑같이 할 수 있어요.';
+  } else if (!navigator.bluetooth) {
+    $('noBt').style.display = 'block';
+  } else if (!isSecureContext) {
+    $('noBt').style.display = 'block';
+    $('noBt').innerHTML = '주소가 <b>https</b>(또는 localhost)여야 블루투스를 쓸 수 있어요. 팀 링크로 다시 열어 주세요.';
+  }
 });

@@ -22,7 +22,7 @@
 
 | 방법 | 언제 | 어떻게 |
 |---|---|---|
-| **노트북 웹 도구 (기본)** | 학교에서 전원 켠 뒤 | `app/web/허브설정_시작.command` 더블클릭 → [허브 찾기] → 목록에서 학교 Wi-Fi + 비밀번호. 앱 설치 없음 ([app/web/README.md](../app/web/README.md)) |
+| **노트북 웹 페이지 (기본)** | 학교에서 전원 켠 뒤 | 크롬으로 **https://pknu-leejihoon.github.io/groundingsense-setup/** 열기 → [허브 찾기] → 목록에서 학교 Wi-Fi + 비밀번호. 설치 없음 ([app/web/README.md](../app/web/README.md)) |
 | **웹(미리)** | 집에서 출발 전 | 허브 페이지 `http://groundingsense.local/` → "Wi-Fi 설정 열기"(`/setup`) → 학교 Wi-Fi를 목록에서 고르거나 이름 입력 + 비밀번호 → 저장. 허브가 그 Wi-Fi로 옮겨 감(안 보이면 현장에서 아래로) |
 | **웹(현장, 폰)** | 학교에서 전원 켠 뒤 | 1분 뒤 폰 Wi-Fi 목록의 **`GroundingSense-Setup`** 연결 → 뜨는 화면(안 뜨면 `http://192.168.4.1`)에서 **목록에서 고르고** 비밀번호 |
 | **앱** | 학교에서 | GroundingCare 앱 "허브 연결" (블루투스) → 목록 → 비밀번호 |

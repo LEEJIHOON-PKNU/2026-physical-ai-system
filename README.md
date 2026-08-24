@@ -6,7 +6,7 @@
 |---|---|---|
 | 전체 그림 · 역할 · 일정 | [docs/PLAYBOOK.md](docs/PLAYBOOK.md) | 무엇을 왜 만드는지, 남의 팀과 다른 점 |
 | **보드에 프로그램 넣기 · Wi-Fi 바꾸기(학교)** | [docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md) | 허브 1대 + 센서 3대, 설정 0, 명령 한 줄(`firmware/setup_all.py`) |
-| **허브를 Wi-Fi에 연결 (팀원 기본 — 앱 설치 없음)** | [app/web/README.md](app/web/README.md) | 노트북 크롬 + 블루투스, `허브설정_시작.command` 더블클릭 |
+| **허브를 Wi-Fi에 연결 (팀원 기본 — 설치 없음)** | **[pknu-leejihoon.github.io/groundingsense-setup](https://pknu-leejihoon.github.io/groundingsense-setup/)** | 노트북 크롬으로 링크만 열면 됨 (블루투스) · 설명 [app/web/README.md](app/web/README.md) |
 | 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 기판·레이더·안테나 조립, 사진·번호표 |
 | 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
 | 딥러닝 모델 설계 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) | 데이터 → 규칙 → 결정 트리 → 1D-CNN+BiGRU |
