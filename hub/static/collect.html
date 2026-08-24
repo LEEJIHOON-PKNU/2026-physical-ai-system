@@ -176,6 +176,7 @@ async function quickCapture(k, btn) {
     await post("/api/labels", {label: k, source: "manual"});
     await new Promise(r => setTimeout(r, 5000));
     if (startedByMe) await stopSession();      // don't stop a session someone else was already recording
+    else await post("/api/labels", {label: "", source: "manual"});  // close the label: walking back to the phone must not stay labelled
   } finally {
     btn.classList.remove("on");
     [...qlab.children].forEach(b => b.disabled = false);
