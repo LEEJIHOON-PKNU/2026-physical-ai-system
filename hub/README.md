@@ -51,6 +51,14 @@ docker compose up --build            # 데이터는 ./data 에 남음
 랩 전용: `/api/vitals` · `/api/pose`(POST 포즈 배치) · `/api/collect/status|protocols|protocol/start|protocol/stop` · `/api/qr` ·
 `/api/db/stats|download` · `/api/sessions/{id}/export.zip|relabel|notes` · `/api/dataset.npz` · `/api/train`, `/api/train/status`, `/api/model`.
 
+## 링크 표가 이상할 때
+
+노드 번호 하나는 보드 하나에서만 와야 한다. 시뮬레이터를 켜 둔 채 실제 보드까지 같은 랩 스테이션으로 보내면 두 출처가 같은 번호로 섞여 들어와 링크 표가 부풀고 특징 벡터가 오염된다.
+
+- 같은 번호가 두 주소에서 오면 로그에 한 번 경고하고 `/api/collect/status` 의 `id_conflicts` 가 올라간다. 둘 중 하나를 끄면 된다.
+- 노드는 자기가 쏜 것을 자기가 받을 수 없으므로 `n2->n2` 같은 링크는 실제 데이터가 아니다. 받는 즉시 버리고 `self_links_dropped` 로 센다.
+- 보드 4대면 방향성 링크는 12개다. 그보다 많으면 위 두 가지나, 아직 번호가 안 풀린 출처(`00:00->n3` 처럼 MAC 뒷자리로 표시)를 의심한다.
+
 ## v0.7 부터 허브가 비콘으로 서버를 스스로 찾는다 (+ 1 Hz 요약 패킷)
 
 - 랩 스테이션은 2초마다 `"GSLAB"+<u16 udp_port>`를 브로드캐스트한다(UDP 5006, `GS_BEACON=0`으로 끔, `GS_BEACON_PORT`). ESP 허브는 이를 듣고 보낸 쪽 IP:port를 서버 주소로 저장한 뒤 원본 스트림을 시작한다. MQTT 브로커도 주소 입력도 필요 없다. 조건: 노트북과 허브가 **같은 네트워크**.

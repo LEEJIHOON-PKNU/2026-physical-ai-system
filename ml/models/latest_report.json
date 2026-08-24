@@ -1,20 +1,20 @@
 {
-  "n": 50,
+  "n": 51,
   "classes": {
-    "empty": 15,
-    "stand": 1,
+    "empty": 16,
     "walk": 13,
+    "stand": 1,
     "lie": 11,
     "fall": 10
   },
   "sessions": [
-    "20260824-114637-smoke"
+    "20260824-134443-smoke"
   ],
   "features": 86,
   "model": "hgb",
-  "time": "2026-08-24T11:47:06",
+  "time": "2026-08-24T13:45:11",
   "cv": null,
   "train_accuracy": 1.0,
-  "edge_train_accuracy": 0.84,
-  "edge_nodes": 21
+  "edge_train_accuracy": 0.8235294117647058,
+  "edge_nodes": 17
 }

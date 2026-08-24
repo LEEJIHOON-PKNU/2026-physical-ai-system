@@ -285,6 +285,8 @@ def collect_status():
     st["db"] = hub.db.stats()
     st["nodes_online"] = sum(1 for n in hub.store.nodes.values() if time.time() - n.last_seen < 5)
     st["links"] = len(hub.store.links)
+    st["self_links_dropped"] = hub.store.self_links
+    st["id_conflicts"] = hub.store.id_conflicts
     return st
 
 
