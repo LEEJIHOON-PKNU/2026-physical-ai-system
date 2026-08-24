@@ -460,6 +460,15 @@ def room_page():
     return HTMLResponse(p.read_text(encoding="utf-8"))
 
 
+@app.get("/test")
+def test_page():
+    """Live view of the trained model's activity prediction, with a change log for sanity-checking."""
+    p = C.STATIC_DIR / "test.html"
+    if not p.exists():
+        raise HTTPException(404, "static/test.html missing")
+    return HTMLResponse(p.read_text(encoding="utf-8"))
+
+
 @app.get("/collect")
 def collect_page():
     p = C.STATIC_DIR / "collect.html"

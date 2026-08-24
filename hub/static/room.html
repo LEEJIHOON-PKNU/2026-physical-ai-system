@@ -29,7 +29,7 @@
 <script>
 const S={absent:['비어 있음','','--idle'],present_still:['사람 있음','가만히 있는 중','--ok'],
          moving:['움직이는 중','','--ok'],fall_suspect:['낙상 의심','확인이 필요합니다','--alert']};
-const A={empty:'',stand:'서 있음',sit:'앉아 있음',lie:'누워 있음',walk:'걷는 중',fall:'넘어짐'};
+const A={empty:'',still:'가만히 있음',walk:'걷는 중',run:'뛰는 중',lie:'눕기',sit:'앉기',fall:'넘어짐'};
 const $=i=>document.getElementById(i);
 async function tick(){
   try{
