@@ -53,7 +53,7 @@ SNAP_MAX_NODES = 8
 SNAPSHOT_SIZE = SNAPSHOT_HEAD.size + SNAP_MAX_NODES * SNAPNODE.size
 assert SNAPSHOT_SIZE == 142
 STATE_NAMES = {0: "absent", 1: "present_still", 2: "moving", 3: "fall_suspect"}
-ACTIVITY_NAMES = {0: "empty", 1: "stand", 2: "sit", 3: "lie", 4: "walk", 5: "fall"}
+ACTIVITY_NAMES = {0: "empty", 1: "still", 2: "walk", 3: "run", 4: "lie", 5: "sit", 6: "fall"}
 SLEEP_NAMES = {0: "awake", 1: "resting", 2: "asleep", 3: "restless"}
 
 BB_FORMAT_NAMES = {0: "11b", 1: "11g", 2: "HT", 3: "VHT", 4: "HE_SU", 5: "HE_MU", 6: "HE_ERSU", 7: "HE_TB"}

@@ -213,7 +213,7 @@ typedef struct __attribute__((packed)) {
 typedef struct __attribute__((packed)) {
   uint8_t  magic[2];        // 'G','X'
   uint8_t  hub_node;
-  uint8_t  activity;        // edge::CLS_* (0 empty 1 stand 2 sit 3 lie 4 walk 5 fall)
+  uint8_t  activity;        // edge::CLS_* (0 empty 1 still 2 walk 3 run 4 lie 5 sit 6 fall)
   uint8_t  activity_conf;   // 0..100
   uint8_t  bpm_x2;          // room respiration rate x 2 (0 = none)
   uint8_t  breath_conf;     // 0..100

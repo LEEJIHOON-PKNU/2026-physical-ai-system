@@ -2,8 +2,8 @@
 // ---------------------------------------------------------------------------
 // On-device activity classifier: a decision tree exported by ml/gsense_ml/train.py
 // (--export-c) into model_params.h.  The hub evaluates it every hop on the fused
-// feature vector below, so the activity label (stand / sit / lie / walk / fall /
-// empty) comes from data the team collected with the camera labeller, not only
+// feature vector below, so the activity label (empty / still / walk / run / lie /
+// sit / fall) comes from data the team collected (manual labelling), not only
 // from hand-written thresholds.  A placeholder tree ships in model_params.h so
 // the firmware builds before any data exists.
 //
@@ -24,12 +24,12 @@
 #include "model_params.h"
 
 namespace edge {
-  enum : uint8_t { CLS_EMPTY = 0, CLS_STAND = 1, CLS_SIT = 2, CLS_LIE = 3, CLS_WALK = 4, CLS_FALL = 5, CLS_COUNT = 6 };
+  enum : uint8_t { CLS_EMPTY = 0, CLS_STILL = 1, CLS_WALK = 2, CLS_RUN = 3, CLS_LIE = 4, CLS_SIT = 5, CLS_FALL = 6, CLS_COUNT = 7 };
   constexpr int N_FEATURES = 10;
 
   inline const char* className(uint8_t c) {
-    switch (c) { case CLS_STAND: return "stand"; case CLS_SIT: return "sit"; case CLS_LIE: return "lie";
-                 case CLS_WALK: return "walk"; case CLS_FALL: return "fall"; default: return "empty"; }
+    switch (c) { case CLS_STILL: return "still"; case CLS_WALK: return "walk"; case CLS_RUN: return "run";
+                 case CLS_LIE: return "lie"; case CLS_SIT: return "sit"; case CLS_FALL: return "fall"; default: return "empty"; }
   }
 
   // Returns the class; *conf receives the leaf purity (0..1).

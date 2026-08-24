@@ -82,11 +82,12 @@ a{color:var(--accent2)}
 
   <div class="c">
     <h2>3 · 수동 라벨</h2>
+    <div class="row" style="margin-top:-4px"><span id="labrecdot" class="dot"></span><b id="labrectxt">대기</b></div>
     <div class="row lab" id="labels"></div>
-    <div class="k">녹화 중이 아닐 때 누르면 <b>프로토콜 없이 그 라벨로 바로 녹화가 시작</b>됩니다. 녹화 중일 때 누르면 그 순간부터 라벨만 바뀝니다(카메라 자동 라벨보다 우선). 현재 라벨: <b id="curlabel">—</b> <span id="cursrc" class="k"></span></div>
+    <div class="k">녹화 중이 아닐 때 누르면 <b>2초 대기 후</b>(폰에서 손 떼고 준비할 시간) 프로토콜 없이 그 라벨로 녹화가 시작됩니다. 녹화 중일 때 누르면 그 순간부터 라벨만 바뀝니다(카메라 자동 라벨보다 우선). 현재 라벨: <b id="curlabel">—</b> <span id="cursrc" class="k"></span></div>
     <h2 style="margin-top:14px">3b · 빠른 캡처 (라벨 + 5초만 녹화)</h2>
     <div class="row lab" id="quicklabels"></div>
-    <div class="k">누르면 그 라벨로 5초간만 녹화하고 자동으로 멈춥니다. "털썩 앉기" "빨리 눕기"처럼 짧고 반복적인 동작(낙상 아님 예시)을 여러 번 찍을 때 씁니다. 이미 녹화 중일 땐 그 세션을 멈추지 않고 5초간 라벨만 겹쳐 붙입니다.</div>
+    <div class="k">누르면 <b>2초 대기</b>(폰에서 손 떼고 준비) 후 그 라벨로 5초간 녹화하고 자동으로 멈춥니다. "털썩 앉기" "빨리 눕기"처럼 짧고 반복적인 동작(낙상 아님 예시)을 여러 번 찍을 때 씁니다. 이미 녹화 중일 땐 대기 없이 바로 5초간 라벨만 겹쳐 붙입니다.</div>
   </div>
 
   <div class="c">
@@ -132,11 +133,23 @@ const post = (p, b) => api(p, {method:"POST", headers:{"Content-Type":"applicati
 let status = {}, protocols = {}, camOn = false, landmarker = null, stream = null, sendQueue = [], lastSend = 0, motionHist = [];
 const SOURCE = "phone-" + (localStorage.gsid || (localStorage.gsid = Math.random().toString(36).slice(2, 6)));
 
+// ---- pressing a button means a hand is on the phone -- that motion would leak into the start of
+// the clip, so hold for READY_MS after the press and only then open the session / apply the label.
+const READY_MS = 2000;
+async function countdown(btn, ms) {
+  const orig = btn.textContent;
+  for (let left = Math.ceil(ms / 1000); left > 0; left--) { btn.textContent = `준비… ${left}`; await new Promise(r => setTimeout(r, 1000)); }
+  btn.textContent = orig;
+}
+
 // ---- labels
 const lab = $("labels");
-LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => manual(k); lab.appendChild(b); });
-async function manual(k) {
+LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => manual(k, b); lab.appendChild(b); });
+async function manual(k, btn) {
   if (!status.recording) {
+    lab.querySelectorAll("button").forEach(b => b.disabled = true);
+    await countdown(btn, READY_MS);            // let go of the phone before recording (and the label) begins
+    lab.querySelectorAll("button").forEach(b => b.disabled = false);
     await startSession(true);                 // not recording yet -- start one (no protocol), tagged with this label
     for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await refresh(); }
   }
@@ -144,7 +157,7 @@ async function manual(k) {
   [...lab.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));  // stays on -- this is the active label until changed or stopped
 }
 
-// ---- quick capture: label + ~3 s, then auto-stop (only if this call started the session)
+// ---- quick capture: 2 s "get ready" hold, then label + 5 s recording, then auto-stop (only if this call started the session)
 const qlab = $("quicklabels");
 let quickBusy = false;
 LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => quickCapture(k, b); qlab.appendChild(b); });
@@ -152,13 +165,14 @@ async function quickCapture(k, btn) {
   if (quickBusy) return;
   quickBusy = true;
   [...qlab.children].forEach(b => b.disabled = true);
-  btn.classList.add("on");
   const startedByMe = !status.recording;
   try {
     if (startedByMe) {
+      await countdown(btn, READY_MS);          // let go of the phone before the clip starts
       await startSession(true);
       for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await refresh(); }
     }
+    btn.classList.add("on");
     await post("/api/labels", {label: k, source: "manual"});
     await new Promise(r => setTimeout(r, 5000));
     if (startedByMe) await stopSession();      // don't stop a session someone else was already recording
@@ -179,7 +193,7 @@ window.startSession = async (noProto) => {
   localStorage.subject = subject; localStorage.room = room;
   const r = await post("/api/record/start", {name: (subject || "team") + (noProto ? "" : "-" + proto), meta: {subject, room, scenario: noProto ? "" : proto, device: navigator.userAgent.slice(0, 60)}});
   if (!noProto) await post("/api/collect/protocol/start", {name: proto});
-  if (!camOn) toggleCamera();
+  if (!noProto && !camOn) toggleCamera();   // camera is only for protocol sessions (auto pose labeling) -- manual/quick-capture stays off
   refresh();
 };
 window.stopSession = async () => { await post("/api/collect/protocol/stop"); await post("/api/record/stop"); refresh(); loadSessions(); };
@@ -245,6 +259,8 @@ async function refresh() {
     const st = status.state || {};
     $("recdot").className = "dot " + (status.recording ? "rec" : "");
     $("rectxt").textContent = status.recording ? "녹화 중" : "대기";
+    $("labrecdot").className = "dot " + (status.recording ? "rec" : "");
+    $("labrectxt").textContent = status.recording ? "녹화 중" : "대기";
     $("sid").textContent = status.session_id || "";
     $("start").disabled = !!status.recording; $("stop").disabled = !status.recording;
     const p = status.protocol || {};
@@ -264,7 +280,7 @@ async function refresh() {
     const d = status.db || {};
     $("dbwin").textContent = `창 ${d.windows || 0}`; $("dblab").textContent = `라벨 창 ${Object.values(d.label_dist || {}).reduce((a, b) => a + b, 0)}`; $("dbpose").textContent = `포즈 ${d.pose_frames || 0}`; $("dbsize").textContent = ((d.db_bytes || 0) / 1048576).toFixed(1) + " MB";
     $("dbdist").textContent = Object.entries(d.label_dist || {}).map(([k, n]) => `${KO[k] || k} ${n}`).join(" · ") || "아직 라벨된 창이 없습니다";
-  } catch (e) { $("rectxt").textContent = "서버 연결 끊김"; }
+  } catch (e) { $("rectxt").textContent = $("labrectxt").textContent = "서버 연결 끊김"; }
 }
 function drawMotion() {
   const c = $("motion"), ctx = c.getContext("2d"); c.width = c.clientWidth * devicePixelRatio; c.height = 70 * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio);
@@ -276,7 +292,7 @@ function drawMotion() {
 async function loadSessions() {
   const rows = await api("/api/sessions"); const tb = $("sessions").querySelector("tbody"); tb.innerHTML = "";
   const KO = {empty:"빈방", still:"가만히", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
-  rows.slice(0, 20).forEach(s => {
+  rows.forEach(s => {
     const dist = Object.entries(s.label_dist || {}).map(([k, n]) => `${KO[k] || k} ${n}`).join(", ");
     tb.insertAdjacentHTML("beforeend", `<tr><td>${s.session_id}<br><span class="k">${s.subject || ""} ${s.room || ""} ${s.scenario || ""}</span></td><td>${Math.round((s.duration_s || 0) / 60)}분</td><td>${(s.counts || {}).windows || 0} / ${s.labelled_windows || 0}</td><td>${dist}</td><td><a href="/api/sessions/${s.session_id}/export.zip">zip</a> · <a href="#" onclick="deleteSession('${s.session_id}');return false">삭제</a></td></tr>`);
   });

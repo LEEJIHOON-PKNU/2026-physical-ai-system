@@ -47,7 +47,7 @@ EDGE_FEATURES = [
     ("breath_conf", "v_breath_conf", 1.0),
     ("still_min", "v_still_s", 1.0 / 60.0),
 ]
-EDGE_CLASSES = ["empty", "stand", "sit", "lie", "walk", "fall"]      # edge::CLS_* order
+EDGE_CLASSES = ["empty", "still", "walk", "run", "lie", "sit", "fall"]      # edge::CLS_* order
 
 
 def load_db(path: str, sessions: list[str] | None):

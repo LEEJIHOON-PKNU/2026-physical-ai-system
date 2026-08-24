@@ -278,8 +278,13 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
   float aconf = 0; uint8_t act = edge::predict(feats, &aconf);
   if (st == ST_ABSENT) { act = edge::CLS_EMPTY; aconf = 0.9f; }
   else if (st == ST_FALL) { act = edge::CLS_FALL; aconf = 0.8f; }
-  else if (st == ST_MOVING && act != edge::CLS_WALK && act != edge::CLS_FALL) { act = edge::CLS_WALK; aconf = fmaxf(aconf, 0.5f); }
-  else if (st == ST_STILL && (act == edge::CLS_WALK || act == edge::CLS_EMPTY)) { act = (still_s > 600) ? edge::CLS_LIE : edge::CLS_SIT; aconf = 0.4f; }
+  // "moving" per the room state machine but the model called it empty/still (contradiction) -> default to walk.
+  // Leave run/sit/lie/fall alone -- those are legitimate motion-type predictions the model may already have made.
+  else if (st == ST_MOVING && (act == edge::CLS_EMPTY || act == edge::CLS_STILL)) { act = edge::CLS_WALK; aconf = fmaxf(aconf, 0.5f); }
+  // "still" per the room state machine but the model called it a motion class -> the room isn't moving, so it's still
+  // (no more guessing sit vs. lie from stillness duration -- "still" is its own class now; sit/lie are the brief
+  // transition motions the model should catch directly).
+  else if (st == ST_STILL && (act == edge::CLS_WALK || act == edge::CLS_RUN || act == edge::CLS_EMPTY)) { act = edge::CLS_STILL; aconf = 0.4f; }
 
   // ---- safety follow-ups
   if (g_fall_ms && !g_fall_breath_checked) {

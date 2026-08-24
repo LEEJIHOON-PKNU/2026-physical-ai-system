@@ -5,7 +5,7 @@ States
     present_still someone present, not moving (sitting / lying / standing still)
     moving        someone moving / walking
     fall_suspect  impulsive motion followed by prolonged stillness near floor level
-Activity (when a model is loaded): walk / sit / stand / lie / fall / empty.
+Activity (when a model is loaded): empty / still / walk / run / lie / sit / fall.
 """
 from __future__ import annotations
 
@@ -201,8 +201,8 @@ class Engine:
         elif not self.still_since:
             self.still_since = now
         still_s = int(now - self.still_since) if self.still_since else 0
-        if activity == "still":
-            activity = "lie" if still_s > 600 or (vit["bpm"] > 0 and r_dist and r_dist < 120) else ("sit" if r_dist and r_dist < 150 else "still")
+        # "still" is its own trained class now (not guessed from stillness duration into sit/lie --
+        # sit/lie are the brief transition motions the model should classify directly).
         self.last_x, self.last_names = x, names
         presence_score = min(1.0, 0.5 * float(radar_present) + min(0.5, motion / max(self.th.motion_on, 1e-6) * 0.5))
         self.state = RoomState(state=state, activity=activity, confidence=round(conf, 3),

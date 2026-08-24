@@ -37,7 +37,9 @@ export type RoomState = {
 };
 
 export const ACTIVITY_LABEL: Record<string, string> = {
-  empty: "비어 있음", stand: "서 있음", sit: "앉아 있음", lie: "누워 있음", walk: "걷는 중", fall: "낙상", still: "정지", walking: "걷는 중",
+  empty: "비어 있음", still: "가만히 있음", walk: "걷는 중", run: "뛰는 중", lie: "눕기", sit: "앉기", fall: "낙상",
+  // legacy values a not-yet-retrained model or older firmware could still send
+  stand: "서 있음", walking: "걷는 중",
 };
 export const SLEEP_LABEL: Record<string, string> = { awake: "깨어 있음", resting: "휴식", asleep: "수면 중", restless: "뒤척임" };
 
