@@ -106,6 +106,7 @@ class Engine:
         self.ctx = ContextBuffer()                    # temporal-context features for the lab model
         self._names_a: tuple[list[str], list[str]] = ([], [])   # cache: raw names -> augmented names
         self._p_ema: Optional[np.ndarray] = None      # smoothed class probabilities
+        self._quiet: deque = deque(maxlen=240)        # radar-absent motion samples for auto-calibration
         self._act_hold: Optional[str] = None          # hysteresis: current activity
         self.last_x: Optional[np.ndarray] = None
         self.last_names: list[str] = []
@@ -141,6 +142,18 @@ class Engine:
                     out[nid] = F.radar_features(frames)
         return out
 
+    def _auto_calibrate(self) -> None:
+        """Firmware feature 12, lab-side: when the radar has said "nobody here"
+        long enough, this room's own quiet motion floor sets the thresholds.
+        Without it the defaults (tuned for quiet homes) sit far below the floor
+        of a busy classroom and the rule engine can never see "stillness"."""
+        base = float(np.percentile(self._quiet, 90))
+        self.baseline = base
+        self.th.motion_on = max(0.02, base * 2.2)
+        self.th.motion_off = max(0.012, base * 1.4)
+        print(f"[inference] auto-calibrated from {len(self._quiet)} quiet windows: "
+              f"floor {base:.3f} -> on {self.th.motion_on:.3f} / off {self.th.motion_off:.3f}")
+
     def calibrate(self, seconds: float = 10.0) -> dict:
         """Empty-room baseline: set motion thresholds relative to the quiet floor."""
         vals = [m for (t, m, j, p) in self.history if time.time() - t <= seconds]
@@ -169,6 +182,12 @@ class Engine:
 
         # presence: radar static/moving energy OR CSI motion
         radar_present = r_state in (1, 2, 3) and (r_stat_e >= self.th.radar_presence_energy or r_mov_e >= 30)
+        # auto-calibration: the radar (threshold-independent) vouches the room is
+        # empty; those windows teach us this room's CSI motion floor
+        if rf and not radar_present and lf:
+            self._quiet.append(motion)
+            if self.baseline is None and len(self._quiet) >= 60:      # ~30 s of radar-quiet
+                self._auto_calibrate()
         prev = self.state.state
         csi_moving = motion >= self.th.motion_on or (prev in ("moving",) and motion >= self.th.motion_off)
         present = radar_present or csi_moving
