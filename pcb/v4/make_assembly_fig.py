@@ -70,10 +70,10 @@ def main(out_paths):
     u1 = D.COMP["U1"]; j3 = D.COMP["J3"]
     ax.add_patch(Rectangle((0.5, 6.1), 21.0, 17.8, facecolor="none", edgecolor="#64b5f6", lw=2.2, ls="--", zorder=8))
     ax.add_patch(Rectangle((150.46, 4.0), 16.0, 22.0, facecolor="none", edgecolor="#ff8a65", lw=2.2, ls="--", zorder=8))
-    label(ax, 11.0, 24.0, "① XIAO ESP32-C6 — 14핀 스루홀에 꽂고 아랫면 납땜 (USB-C 왼쪽 끝)", "#1565c0", dx=36, dy=9.5, fs=9, ha="center")
-    label(ax, 158.5, 26.0, "② LD2410C-P — 5핀 꽂고 아랫면 납땜 (안테나 면 위)", "#e64a19", dx=-40, dy=9.5, fs=9)
+    label(ax, 11.0, 24.0, "① XIAO ESP32-C6 · 14핀 스루홀에 꽂고 아랫면 납땜 (USB-C 왼쪽 끝)", "#1565c0", dx=36, dy=9.5, fs=9, ha="center")
+    label(ax, 158.5, 26.0, "② LD2410C-P · 5핀 꽂고 아랫면 납땜 (안테나 면 위)", "#e64a19", dx=-40, dy=9.5, fs=9)
     ax.text(84, -4.2, "흰 반투명 = JLCPCB 가 실장해서 오는 31개 (손댈 것 없음)", color="#ddd", fontsize=9, ha="center")
-    ax.set_title("CSI-NODE-PWR v4.0 — JLCPCB PCBA 완성 보드에 2개만 꽂는다", color="#fff", fontsize=12, pad=6)
+    ax.set_title("CSI-NODE-PWR v4.0 · JLCPCB PCBA 완성 보드에 2개만 꽂는다", color="#fff", fontsize=12, pad=6)
 
     # (2) 왼쪽 확대: XIAO 방향, EXP, CHG, LED, 스위치
     ax = fig.add_subplot(gs[1, 0])
@@ -85,7 +85,7 @@ def main(out_paths):
     label(ax, 54.0, 29.8, "전원 스위치 노브 (위 변 밖)", "#6a1b9a", dx=-2, dy=2.4, fs=8.5)
     label(ax, 29.0, 27.5, "PWR · CHG · FULL LED", "#2e7d32", dx=-12, dy=4.2, fs=8.5)
     label(ax, 12.85, 27.0, "EXP 패드 (미실장, 선택)", "#37474f", dx=-2, dy=4.2, fs=8.5)
-    ax.set_title("왼쪽 끝 — XIAO 와 커넥터/표시등", color="#e6e6e6", fontsize=10)
+    ax.set_title("왼쪽 끝 · XIAO 와 커넥터/표시등", color="#e6e6e6", fontsize=10)
 
     # (3) 오른쪽 확대: 레이더 방향 + 셀 극성
     ax = fig.add_subplot(gs[1, 1])
@@ -97,8 +97,8 @@ def main(out_paths):
     ax.text(158.5, 2.2, "모듈 몸체는 이 사각 안 (핀 줄이 왼쪽, 몸체 오른쪽)", color="#ff8a65", fontsize=8, ha="center", zorder=9)
     label(ax, 64.7, 15.0, "셀 ⊕ (이쪽이 +)", "#d32f2f", dx=14, dy=-12.5, fs=9)
     label(ax, 147.3, 15.0, "셀 ⊖", "#37474f", dx=-14, dy=-12.5, fs=9)
-    ax.text(106, 15, "18650 홀더 (JLCPCB 실장) — 셀은 우리가 끼운다", color="#ddd", fontsize=9, ha="center", va="center", zorder=9)
-    ax.set_title("오른쪽 끝 — 레이더 방향과 셀 극성", color="#e6e6e6", fontsize=10)
+    ax.text(106, 15, "18650 홀더 (JLCPCB 실장), 셀은 우리가 끼운다", color="#ddd", fontsize=9, ha="center", va="center", zorder=9)
+    ax.set_title("오른쪽 끝 · 레이더 방향과 셀 극성", color="#e6e6e6", fontsize=10)
 
     fig.suptitle("v4.0 조립: 납땜 2곳(①②) → 안테나 IPEX 를 XIAO U.FL 에 → 셀 삽입 → 스위치 ON", color="#fff", fontsize=12, y=0.98)
     for out in out_paths:

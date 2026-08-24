@@ -1,6 +1,6 @@
 """Sanity-check every plate of a sliced Bambu 3MF before it goes near the printer.
 
-    python3 tools/gcode_check.py CSI-NODE-PWR_v25_2plates_SLICED.3mf [--margin 8] [--png prefix]
+    python3 tools/gcode_check.py CSI-NODE-PWR_v26_2plates_SLICED.3mf [--margin 8] [--png prefix]
 
 For each Metadata/plate_N.gcode it reports the extrusion bounding box against the
 printable area (fails if anything is outside, warns if closer than --margin mm to an

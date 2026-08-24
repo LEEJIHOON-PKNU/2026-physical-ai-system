@@ -440,16 +440,19 @@ def build_cover(comp):
 
     # Tall zone over the battery holder. Square at the step, rounded at the far
     # end; the vertical step face needs no support when printed rim-down.
-    _join(comp, body, "Tall zone", S.LOW_TOP_Z, S.HIGH_TOP_Z - S.LOW_TOP_Z,
-          lambda sk: _rounded_rect(sk, S.ZONE_STEP_X_MM, S.OUT_Y_MIN, S.OUT_X_MAX,
-                                   S.OUT_Y_MAX, S.CORNER_RADIUS_MM,
-                                   corners=(False, True, True, False)))
+    # v2.6: a perfboard node has no holder, so the roof is flat and this is skipped.
+    if getattr(S, "HAS_TALL_ZONE", True):
+        _join(comp, body, "Tall zone", S.LOW_TOP_Z, S.HIGH_TOP_Z - S.LOW_TOP_Z,
+              lambda sk: _rounded_rect(sk, S.ZONE_STEP_X_MM, S.OUT_Y_MIN, S.OUT_X_MAX,
+                                       S.OUT_Y_MAX, S.CORNER_RADIUS_MM,
+                                       corners=(False, True, True, False)))
 
     _cut(comp, body, "Cover cavity low", S.PARTING_Z, S.LOW_CEIL_Z - S.PARTING_Z,
          lambda sk: _rounded_rect(sk, S.INT_X_MIN, S.INT_Y_MIN, S.INT_X_MAX, S.INT_Y_MAX, ir))
-    _cut(comp, body, "Cover cavity high", S.LOW_CEIL_Z, S.HIGH_CEIL_Z - S.LOW_CEIL_Z,
-         lambda sk: _rounded_rect(sk, S.ZONE_STEP_X_MM, S.INT_Y_MIN, S.INT_X_MAX,
-                                  S.INT_Y_MAX, ir, corners=(False, True, True, False)))
+    if getattr(S, "HAS_TALL_ZONE", True):
+        _cut(comp, body, "Cover cavity high", S.LOW_CEIL_Z, S.HIGH_CEIL_Z - S.LOW_CEIL_Z,
+             lambda sk: _rounded_rect(sk, S.ZONE_STEP_X_MM, S.INT_Y_MIN, S.INT_X_MAX,
+                                      S.INT_Y_MAX, ir, corners=(False, True, True, False)))
 
     # Skirt (v2.5): a ring flush with the outer faces that drops over the tray's
     # outer rabbet. It is TONGUE_FIT shorter than the rabbet so the wall's butt
@@ -490,38 +493,43 @@ def build_cover(comp):
     _cut_across_y(comp, body, "RP-SMA spotface", S.OUT_Y_MAX - S.RPSMA_SPOTFACE_DEPTH_MM / 2.0,
                   S.RPSMA_SPOTFACE_DEPTH_MM, S.RPSMA_X_MM, S.RPSMA_CENTRE_Z, S.RPSMA_SPOTFACE_DIA_MM)
 
-    # Toggle lever slot and three LED windows through the low roof.
+    # Toggle lever slot and LED windows through the roof (v2.6: neither exists).
     sx, sy = S.SWITCH_SLOT_X_MM / 2.0, S.SWITCH_SLOT_Y_MM / 2.0
-    _cut(comp, body, "Toggle slot", S.LOW_CEIL_Z, S.ROOF_MM,
-         lambda sk: _rect(sk, S.SWITCH_X_MM - sx, S.SWITCH_Y_MM - sy,
-                          S.SWITCH_X_MM + sx, S.SWITCH_Y_MM + sy))
+    if getattr(S, "HAS_SWITCH", True):
+        _cut(comp, body, "Toggle slot", S.LOW_CEIL_Z, S.ROOF_MM,
+             lambda sk: _rect(sk, S.SWITCH_X_MM - sx, S.SWITCH_Y_MM - sy,
+                              S.SWITCH_X_MM + sx, S.SWITCH_Y_MM + sy))
     for i, (lx, ly) in enumerate(S.LED_POSITIONS):
         _cut(comp, body, f"LED window {i}", S.LOW_CEIL_Z, S.ROOF_MM,
              lambda sk, lx=lx, ly=ly: _circle(sk, lx, ly, S.LED_HOLE_DIA_MM))
 
-    # --- v2.4: perfboard radar adapter under the tall roof ----------------------
-    # Four corner standoffs (module face 1.5 mm off the ceiling) and four L-ribs
-    # that locate the PERFBOARD edges; all hang from the ceiling as XY extrudes.
+    # v2.6: the radar rides on the MAIN board, so the lid needs no pocket at all.
     rx, ry = S.RADAR_X_MM, S.RADAR_Y_MM
-    hl = S.RADAR_PCB_L_MM / 2.0 + S.RADAR_FIT_MM
-    hw = S.RADAR_PCB_W_MM / 2.0 + S.RADAR_FIT_MM
-    pad = S.RADAR_STANDOFF_PAD_MM
-    for i, (cx, cy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
-        x0 = rx + cx * (hl - S.RADAR_FIT_MM) - (pad if cx > 0 else 0)
-        y0 = ry + cy * (hw - S.RADAR_FIT_MM) - (pad if cy > 0 else 0)
-        _join(comp, body, f"Radar standoff {i}", S.HIGH_CEIL_Z - S.RADAR_STANDOFF_MM, S.RADAR_STANDOFF_MM,
-              lambda sk, x0=x0, y0=y0: _rect(sk, x0, y0, x0 + pad, y0 + pad))
-    rw, leg, rh = S.RADAR_RIB_W_MM, S.RADAR_RIB_LEG_MM, S.RADAR_RIB_H_MM
-    for i, (cx, cy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
-        ex, ey = rx + cx * hl, ry + cy * hw
-        ax0, ax1 = (ex, ex + leg) if cx < 0 else (ex - leg, ex)
-        ay0, ay1 = (ey - rw, ey) if cy < 0 else (ey, ey + rw)
-        _join(comp, body, f"Radar rib {i}x", S.HIGH_CEIL_Z - rh, rh,
-              lambda sk, a=ax0, b=ay0, c=ax1, d=ay1: _rect(sk, a, b, c, d))
-        bx0, bx1 = (ex - rw, ex) if cx < 0 else (ex, ex + rw)
-        by0, by1 = (ey, ey + leg) if cy < 0 else (ey - leg, ey)
-        _join(comp, body, f"Radar rib {i}y", S.HIGH_CEIL_Z - rh, rh,
-              lambda sk, a=bx0, b=by0, c=bx1, d=by1: _rect(sk, a, b, c, d))
+    if getattr(S, "HAS_RADAR_POCKET", True):
+        # --- v2.4: perfboard radar adapter under the tall roof ----------------------
+        # Four corner standoffs (module face 1.5 mm off the ceiling) and four L-ribs
+        # that locate the PERFBOARD edges; all hang from the ceiling as XY extrudes.
+        rx, ry = S.RADAR_X_MM, S.RADAR_Y_MM
+        hl = S.RADAR_PCB_L_MM / 2.0 + S.RADAR_FIT_MM
+        hw = S.RADAR_PCB_W_MM / 2.0 + S.RADAR_FIT_MM
+        pad = S.RADAR_STANDOFF_PAD_MM
+        for i, (cx, cy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            x0 = rx + cx * (hl - S.RADAR_FIT_MM) - (pad if cx > 0 else 0)
+            y0 = ry + cy * (hw - S.RADAR_FIT_MM) - (pad if cy > 0 else 0)
+            _join(comp, body, f"Radar standoff {i}", S.HIGH_CEIL_Z - S.RADAR_STANDOFF_MM, S.RADAR_STANDOFF_MM,
+                  lambda sk, x0=x0, y0=y0: _rect(sk, x0, y0, x0 + pad, y0 + pad))
+        rw, leg, rh = S.RADAR_RIB_W_MM, S.RADAR_RIB_LEG_MM, S.RADAR_RIB_H_MM
+        for i, (cx, cy) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):
+            ex, ey = rx + cx * hl, ry + cy * hw
+            ax0, ax1 = (ex, ex + leg) if cx < 0 else (ex - leg, ex)
+            ay0, ay1 = (ey - rw, ey) if cy < 0 else (ey, ey + rw)
+            _join(comp, body, f"Radar rib {i}x", S.HIGH_CEIL_Z - rh, rh,
+                  lambda sk, a=ax0, b=ay0, c=ax1, d=ay1: _rect(sk, a, b, c, d))
+            bx0, bx1 = (ex - rw, ex) if cx < 0 else (ex, ex + rw)
+            by0, by1 = (ey, ey + leg) if cy < 0 else (ey - leg, ey)
+            _join(comp, body, f"Radar rib {i}y", S.HIGH_CEIL_Z - rh, rh,
+                  lambda sk, a=bx0, b=by0, c=bx1, d=by1: _rect(sk, a, b, c, d))
+
     # Radome: thin the tall roof over the MODULE (not the whole perfboard) from the OUTSIDE.
     m = S.RADOME_MARGIN_MM
     ml, mw = S.RADAR_MODULE_L_MM / 2.0, S.RADAR_MODULE_W_MM / 2.0
@@ -544,7 +552,9 @@ def build_coupon(comp):
     """
     S = SPEC
     off = -60.0
-    x_end = 46.0       # includes the toggle, the LEDs and the start of the tall zone step
+    # v2.6: the coupon only has to prove the XIAO stack + USB-C doorway; there is no
+    # toggle and no LED any more, so it stops just past the XIAO.
+    x_end = 46.0 if getattr(S, "HAS_SWITCH", True) else 30.0
 
     def shift(fn):
         return fn
@@ -563,9 +573,10 @@ def build_coupon(comp):
                           S.INT_X_MIN, S.XIAO_Y_MM + uw + off))
 
     sx, sy = S.SWITCH_SLOT_X_MM / 2.0, S.SWITCH_SLOT_Y_MM / 2.0
-    _cut(comp, body, "Coupon toggle slot", S.LOW_CEIL_Z, S.ROOF_MM,
-         lambda sk: _rect(sk, S.SWITCH_X_MM - sx, S.SWITCH_Y_MM - sy + off,
-                          S.SWITCH_X_MM + sx, S.SWITCH_Y_MM + sy + off))
+    if getattr(S, "HAS_SWITCH", True):
+        _cut(comp, body, "Coupon toggle slot", S.LOW_CEIL_Z, S.ROOF_MM,
+             lambda sk: _rect(sk, S.SWITCH_X_MM - sx, S.SWITCH_Y_MM - sy + off,
+                              S.SWITCH_X_MM + sx, S.SWITCH_Y_MM + sy + off))
     for i, (lx, ly) in enumerate(S.LED_POSITIONS):
         _cut(comp, body, f"Coupon LED window {i}", S.LOW_CEIL_Z, S.ROOF_MM,
              lambda sk, lx=lx, ly=ly: _circle(sk, lx, ly + off, S.LED_HOLE_DIA_MM))

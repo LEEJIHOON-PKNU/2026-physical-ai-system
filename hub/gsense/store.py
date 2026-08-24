@@ -11,12 +11,15 @@ Recording format (lossless, append-only, trivially re-parsed):
 from __future__ import annotations
 
 import json
+import logging
 import struct
 import threading
 import time
 from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 from typing import Optional
 
 import numpy as np
@@ -79,6 +82,7 @@ class NodeState:
     name: str = ""
     vital: Optional[P.Vital] = None          # v0.5 respiration / cadence report
     vital_time: float = 0.0
+    addr_warned: Optional[tuple] = None       # peer we already complained about for this id
 
 
 class Store:
@@ -98,7 +102,9 @@ class Store:
         self._rec_stats = None
         self.session_id: Optional[str] = None
         self.session_dir: Optional[Path] = None
-        self.ignored = 0                      # datagrams dropped by GS_IGNORE_MACS
+        self.ignored = 0
+        self.self_links = 0
+        self.id_conflicts = 0                      # datagrams dropped by GS_IGNORE_MACS
         self.session_meta: dict = {}
         self._rec_vitals = None
         self._rec_snap = None
@@ -122,8 +128,24 @@ class Store:
             node = self.nodes.get(h.node_id)
             if node is None:
                 node = self.nodes[h.node_id] = NodeState(h.node_id)
+            # One node id must come from one board.  If the same id starts arriving from a
+            # second peer (a simulator left running beside real boards, or two boards that ended
+            # up with the same id), their frames interleave into one link table and produce
+            # impossible pairs.  Say so once instead of silently mixing them.
+            if node.addr is not None and addr is not None and node.addr != addr:
+                if getattr(node, "addr_warned", None) != addr:
+                    node.addr_warned = addr
+                    self.id_conflicts += 1
+                    log.warning("node %d is being fed from two sources (%s and %s); "
+                                "stop one of them or the links will be mixed",
+                                h.node_id, node.addr[0], addr[0])
             node.last_seen = t; node.addr = addr
             if h.type == P.TYPE_CSI:
+                # A node cannot hear its own transmission, so src == receiver is never real
+                # data.  Drop it rather than let it widen the link table and the feature vector.
+                if (h.flags & P.FLAG_SRC_IS_NODE) and h.src_node_id == h.node_id:
+                    self.self_links += 1
+                    return None
                 amp = np.abs(P.csi_complex(payload, bool(h.flags & P.FLAG_FIRST_WORD_INVALID)))
                 lb = self.links.get(h.link)
                 if lb is None:

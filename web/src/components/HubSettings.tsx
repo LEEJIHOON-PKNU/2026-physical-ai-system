@@ -15,7 +15,7 @@ export function HubSettings() {
         <input value={url} onChange={(e) => setUrl(e.target.value)} className="flex-1 rounded bg-slate-800 px-2 py-1 font-mono" />
         <button onClick={save} className="rounded bg-slate-700 px-2 py-1">hub 저장</button>
       </div>
-      <p className="mt-1 text-slate-500">ESP 허브: <code>http://groundingsense.local</code> (자동 선출) · 랩 스테이션(노트북): <code>http://&lt;IP&gt;:8000</code></p>
+      <p className="mt-1 text-slate-500">ESP 허브: <code>http://groundingsense.local</code> (역할 고정, 항상 node 1) · 랩 스테이션(노트북): <code>http://&lt;IP&gt;:8000</code></p>
       <div className="mt-2 flex items-center justify-between">
         <span className="text-slate-400">임계값 on/off: {th ? `${th.motion_on} / ${th.motion_off}` : "-"}</span>
         <button onClick={calibrate} className="rounded bg-amber-700 px-2 py-1">빈 방 캘리브레이션(10 s)</button>

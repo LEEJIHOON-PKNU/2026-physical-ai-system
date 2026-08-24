@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" style="color:#17211E;background:#ffffff;font-family:Apple SD Gothic Neo,Noto Sans KR,sans-serif" viewBox="0 0 960 250" role="img" aria-label="허브 1대와 센서 3대를 굽고, 허브를 켜면 블루투스로 Wi-Fi 를 넣고, 센서를 켜면 허브가 번호 2·3·4를 배정하는 네 단계">
+      <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <g font-size="12" text-anchor="middle">
+        <rect x="20" y="40" width="200" height="76" rx="8" fill="none" stroke="currentColor"/><text x="120" y="65" font-weight="600">① 굽기 (USB, 한 번)</text><text x="120" y="84" opacity=".8">hub.bin 1대 · sensor.bin 3대</text><text x="120" y="100" opacity=".8">센서 3대는 바이트까지 같은 파일</text>
+        <rect x="255" y="40" width="215" height="76" rx="8" fill="none" stroke="#0F8B8D" stroke-width="2"/><text x="362" y="65" font-weight="700">② 허브 켜기 → 블루투스</text><text x="362" y="84" opacity=".8">Wi-Fi 가 없으면 PROV_GroundingSense</text><text x="362" y="100" opacity=".8">광고 (USB 로는 넣지 않는다)</text>
+        <rect x="505" y="40" width="215" height="76" rx="8" fill="none" stroke="currentColor"/><text x="612" y="65" font-weight="600">③ 크롬에서 Wi-Fi 넣기</text><text x="612" y="84" opacity=".8">허브가 공유기에 붙고</text><text x="612" y="100" opacity=".8">웹 API + mDNS 시작</text>
+        <rect x="755" y="40" width="185" height="76" rx="8" fill="none" stroke="currentColor"/><text x="847" y="65" font-weight="600">④ 센서 켜기</text><text x="847" y="84" opacity=".8">허브 채널을 찾아 붙고</text><text x="847" y="100" opacity=".8">허브가 번호 2·3·4 배정</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ar5)"><line x1="220" y1="78" x2="253" y2="78"/><line x1="470" y1="78" x2="503" y2="78"/><line x1="720" y1="78" x2="753" y2="78"/></g>
+      <path d="M847 118 C 847 168, 612 168, 612 118" stroke="currentColor" stroke-width="1.2" fill="none" stroke-dasharray="4 3" marker-end="url(#ar5)"/>
+      <text x="730" y="180" font-size="11" text-anchor="middle" opacity=".8">번호는 양쪽 NVS 에 저장 (전원을 껐다 켜도 유지)</text>
+      <text x="20" y="212" font-size="12" opacity=".85">역할은 컴파일 플래그 <tspan font-family="IBM Plex Mono">GS_ROLE</tspan> 로 굽는 순간 고정된다. 선출도, 승계도 없다. 허브는 항상 node 1 이다.</text>
+      <text x="20" y="234" font-size="12" opacity=".85">센서는 0.5초마다 자기 링크 특징과 레이더를 허브로 보내고, 허브는 1초마다 상태를 방송한다. 공유기가 끊겨도 감지는 채널 1에서 계속된다.</text>
+    </svg>

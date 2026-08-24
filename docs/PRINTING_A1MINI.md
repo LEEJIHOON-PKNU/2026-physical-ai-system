@@ -1,21 +1,23 @@
-# 인클로저 출력 가이드 — Bambu Lab A1 mini · PETG
+# 인클로저 출력 가이드
 
-## 0. 바로 출력하려면 — 프로젝트 하나, 플레이트 2장 (v2.5 수정판)
+Bambu Lab A1 mini 에 PETG 로 뽑는다.
 
-`enclosure/print/CSI-NODE-PWR_v25_2plates.3mf` 를 Bambu Studio에서 열면 **플레이트 1(트레이+쿠폰)**, **플레이트 2(커버+스탠드)** 가
+## 0. 바로 출력하려면 (프로젝트 하나, 플레이트 2장, 케이스 v2.6)
+
+`enclosure/print/CSI-NODE-PWR_v26_2plates.3mf` 를 Bambu Studio에서 열면 **플레이트 1(트레이+쿠폰)**, **플레이트 2(커버+스탠드)** 가
 검정 **Bambu PETG Basic** 설정으로 올라와 있다(서포트·배치·객체별 설정 포함, 경고 0건). 왼쪽 위 플레이트 탭에서 1 → 2 순서로
-「플레이트 슬라이스」→「플레이트 출력하기」. microSD로 출력하려면 G-code가 든 `CSI-NODE-PWR_v25_2plates_SLICED.3mf` 를 복사한다.
+「플레이트 슬라이스」→「플레이트 출력하기」. microSD로 출력하려면 G-code가 든 `CSI-NODE-PWR_v26_2plates_SLICED.3mf` 를 복사한다.
 
 | 항목 | 값 |
 |---|---|
-| 예상 시간 / 필라멘트 | 플레이트 1 **1 h 56 m / 44.8 g**, 플레이트 2 **4 h 15 m / 105.5 g**(모델 + 서포트) |
+| 예상 시간 / 필라멘트 | 플레이트 1 **1 h 16 m / 26.5 g**, 플레이트 2 **2 h 43 m / 61.8 g**(모델 + 서포트). 노드 1대분 합계 약 4시간 · 88 g |
 | 필라멘트 · 베드 | Bambu PETG Basic 검정 · Textured PEI 70 °C · 노즐 245 °C |
-| 서포트 | 일반(자동) **격자**, 빌드 플레이트 위에만 — **커버 안쪽에만** 생김. 트레이·스탠드·쿠폰은 객체별로 OFF(쿠폰은 뒤집어 출력), 커버 스냅 창은 블로커 페인팅 |
+| 서포트 | 일반(자동) **격자**, 빌드 플레이트 위에만. **커버 안쪽에만** 생긴다. 트레이·스탠드·쿠폰은 객체별로 OFF(쿠폰은 뒤집어 출력), 커버 스냅 창은 블로커 페인팅 |
 | 프리셋 | 프로세스 `0.20mm PETG GroundingSense v25d @BBL A1M`, 필라멘트 `PETG Basic Black GS v25d @BBL A1M` (앱에 설치됨, 프로젝트가 자동 선택) |
 
 **v2.5에서 고친 것**: 플레이트 2의 부품이 오른쪽으로 34 mm 밀려 스탠드가 베드 끝(X 179 mm)에 붙어 있었고(플레이트 병합 스크립트의 간격 오류),
-microSD용 파일에는 A1 mini 시작 G-code(베드 레벨링·퍼지)가 빠져 있었다. 둘 다 고치고 자동 검사를 넣었다 — 그림과 자세한 설명은 `enclosure/print/README.md`,
-첫 층 배치 그림은 `docs/figures/print_plate2_fix.png`, `docs/figures/print_layout_plate1.png`/`plate2.png`.
+microSD용 파일에는 A1 mini 시작 G-code(베드 레벨링·퍼지)가 빠져 있었다. 둘 다 고치고 자동 검사를 넣었다. 그림과 자세한 설명은 `enclosure/print/README.md`,
+첫 층 배치 그림은 `docs/figures/print_layout_plate1.png` · `print_layout_plate2.png` 이고, 슬라이스할 때마다 G-code 에서 다시 그려진다. (v2.5 때의 수정 전/후 비교는 `print_plate2_fix.png` 에 이력으로 남아 있다.)
 
 ## 0-b. 만드는 순서 (Fusion → STL → Bambu Studio)
 
@@ -23,7 +25,7 @@ microSD용 파일에는 A1 mini 시작 G-code(베드 레벨링·퍼지)가 빠�
    (스크립트 위치: `~/Library/Application Support/Autodesk/Autodesk Fusion 360/API/Scripts/CsiNodeEnclosure/`,
    저장소 사본: `enclosure/fusion/`.) 실행하면 `enclosure/exports/`에 STL 4개가 생긴다.
    - `CSI-NODE-PWR_Enclosure_Tray.stl` (바닥)
-   - `CSI-NODE-PWR_Enclosure_Cover.stl` (뚜껑 — 레이더 창 포함)
+   - `CSI-NODE-PWR_Enclosure_Cover.stl` (뚜껑, 레이더 창 포함)
    - `CSI-NODE-PWR_Clearance_Coupon.stl` (치수 확인용 작은 조각, 20분)
    - `CSI-NODE-PWR_Desk_Stand.stl` (세워 두는 스탠드)
 2. 치수 바꾸고 싶으면 `enclosure_spec.py` 숫자만 고치고 다시 실행. 스크립트가 먼저 **간섭 검사**를 하고 실패하면 만들지 않는다.
@@ -41,7 +43,7 @@ microSD용 파일에는 A1 mini 시작 G-code(베드 레벨링·퍼지)가 빠�
 
 A1 mini 베드 180 × 180 mm. Cover는 길이 167 mm라 **대각선 말고 그냥 가로로** 놓으면 들어간다.
 
-## 2. PETG 설정 (Bambu Studio "Bambu PETG Basic" 순정 + 프로세스 수정 — 실제 적용값은 `enclosure/print/README.md`)
+## 2. PETG 설정 (Bambu Studio "Bambu PETG Basic" 순정 + 프로세스 수정. 실제 적용값은 `enclosure/print/README.md`)
 
 | 항목 | 값 | 메모 |
 |---|---|---|
@@ -56,11 +58,11 @@ A1 mini 베드 180 × 180 mm. Cover는 길이 167 mm라 **대각선 말고 그�
 | Z 홉 | 0.4 mm | PETG 끌림 자국 방지 |
 | 건조 | 65 °C 6–8 h | 줄 늘어짐(stringing)의 90 %는 습기 |
 
-예상 시간/무게(0.2 mm, 30 %): Tray 약 1 h 40 m / 40 g, Cover 약 2 h 10 m / 48 g, Stand 약 1 h / 35 g, Coupon 20 m / 10 g.
+예상 시간/무게는 위 0절의 플레이트 단위 값을 쓴다(슬라이서가 플레이트로만 계산한다). 노드 1대분 합계 약 4시간 · 88 g.
 
 ## 3. 출력 후 확인 (5분)
 
-1. **Coupon**에 XIAO가 꽂힌 보드 끝을 대 본다 — USB-C 케이블이 도어웨이에 들어가고, 토글 레버가 슬롯 위로 4 mm 올라오면 OK.
+1. **Coupon**에 XIAO가 꽂힌 보드 끝을 대 본다. USB-C 케이블이 도어웨이에 들어가고 토글 레버가 슬롯 위로 4 mm 올라오면 OK.
    안 맞으면 `HEADER_STANDOFF_MM`, `USB_C_SHELL_HEIGHT_MM`, `SWITCH_LEVER_HEIGHT_MM`을 실측값으로.
 2. 레이더 모듈을 Cover 천장의 **네 모서리 리브** 안에 끼운다 (안테나 면 = 패치 2개 있는 면이 **창 쪽**). 빡빡하면 리브 안쪽을 칼로 한 번.
 3. 보드를 Tray에 내리고 Cover를 덮어 양옆을 누르면 스냅 4개가 "딸깍". 열 때는 옆면 창에 손톱을 넣어 밀어낸다.

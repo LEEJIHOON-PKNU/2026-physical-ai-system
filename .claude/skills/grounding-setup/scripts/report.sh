@@ -15,7 +15,7 @@ HOST=$(hostname -s 2>/dev/null || hostname); NOW=$(date '+%Y-%m-%d %H:%M'); ICON
 case "$STATUS" in warn) ICON="⚠️"; PRIO=4;; fail) ICON="❌"; PRIO=4;; esac
 NODES=$(python3 -c "import json;d=json.load(open('$STATE'));print(','.join(map(str,d.get('nodes_flashed',[]))) or '-')" 2>/dev/null)
 TAIL=""; [ -n "$LOG" ] && [ -f "$LOG" ] && TAIL=$(tail -n 40 "$LOG" | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200)
-BODY="$ICON **$STEP** — $SUMMARY
+BODY="$ICON **$STEP**. $SUMMARY
 - 누가/어디서: **$WHO** @ $HOST ($OS) · $NOW
 - 구운 노드: $NODES
 $( [ -n "$TAIL" ] && printf '<details><summary>로그 마지막 40줄</summary>\n\n```\n%s\n```\n</details>' "$TAIL" )"

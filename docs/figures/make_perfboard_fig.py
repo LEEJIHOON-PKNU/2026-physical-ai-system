@@ -3,7 +3,7 @@
 
     python3 docs/figures/make_perfboard_fig.py  ->  docs/figures/perfboard_radar_adapter.png
 
-그림 규칙: 보드 위에는 글자를 얹지 않는다 — 구멍에는 색 원판 + 번호(1~5)만 찍고,
+그림 규칙: 보드 위에는 글자를 얹지 않는다. 구멍에는 색 원판 + 번호(1~5)만 찍고,
 모든 설명(어느 선이 어디로, 순서, 주의)은 그림 하단 표/텍스트에 둔다.
 부품면(모듈이 꽂힌 면, 안테나가 보이는 면)에서 본 그림. 11 x 8 구멍 = 28 x 22 mm.
 """
@@ -88,7 +88,7 @@ def main(out):
                 ha="center", va="center", fontsize=10, color=INK,
                 arrowprops=dict(arrowstyle="->", color=SUB, lw=1.2))
 
-    ax.text(cx, xy(1, "H")[1] + 4.6, "만능기판 레이더 어댑터 — 부품면(모듈 쪽)에서 본 그림",
+    ax.text(cx, xy(1, "H")[1] + 4.6, "만능기판 레이더 어댑터 (부품면, 모듈 쪽에서 본 그림)",
             ha="center", fontsize=14.5, weight="bold", color=INK)
     ax.text(cx, xy(1, "H")[1] + 2.6, "28 × 22 mm (11 × 8 구멍) · 구멍 간격 2.54 mm = 모듈 핀 간격과 동일",
             ha="center", fontsize=10.5, color=SUB)
@@ -96,11 +96,11 @@ def main(out):
     # ---------- 아래: 설명 ----------
     yb = -6.6
     ax.text(-3.8, yb, "각 핀이 가는 곳 (하네스 5가닥, 선 색 = 원판 색)", fontsize=11.5, weight="bold", color=INK)
-    rows_l = [("VCC", "빨강 — 전원 +  → 캐리어 보드 5V"),
-              ("GND", "검정 — 전원 -  → 캐리어 보드 GND"),
-              ("TX",  "초록 — 레이더가 말하는 선 → XIAO D7")]
-    rows_r = [("RX",  "노랑 — 레이더가 듣는 선 → XIAO D6"),
-              ("OUT", "보라 — “사람 있음” 신호 → XIAO D5")]
+    rows_l = [("VCC", "빨강 · 전원 +  → 캐리어 보드 5V"),
+              ("GND", "검정 · 전원 -  → 캐리어 보드 GND"),
+              ("TX",  "초록 · 레이더가 말하는 선 → XIAO D7")]
+    rows_r = [("RX",  "노랑 · 레이더가 듣는 선 → XIAO D6"),
+              ("OUT", "보라 · “사람 있음” 신호 → XIAO D5")]
     for i, (n, t) in enumerate(rows_l):
         legend_row(ax, -2.6, yb - 2.4 - i * 2.3, n, t)
     for i, (n, t) in enumerate(rows_r):
@@ -116,7 +116,7 @@ def main(out):
     for i, s in enumerate(steps):
         ax.text(-3.8, ys - 2.2 - i * 2.2, s, fontsize=10.2, color=INK)
     ax.text(-3.8, ys - 2.2 - len(steps) * 2.2 - 0.6,
-            "주의:  VCC(1번·빨강) 위치를 꽂기 전에 꼭 확인 — 거꾸로 꽂으면 모듈이 탈 수 있다.",
+            "주의:  VCC(1번·빨강) 위치를 꽂기 전에 꼭 확인한다.  거꾸로 꽂으면 모듈이 탈 수 있다.",
             fontsize=10.5, color=RED, weight="bold")
 
     ax.set_xlim(-5.8, (COLS - 1) * P + 13.0)

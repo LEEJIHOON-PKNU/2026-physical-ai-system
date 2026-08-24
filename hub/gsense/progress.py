@@ -1,7 +1,7 @@
 """Team progress reports from the lab station (session finished / training done).
 
-Reads <repo>/progress.json (ntfy_topic, github_repo, issue_title) — the same file the
-grounding-setup skill uses — and posts a short summary to the team's shared log (GitHub issue + ntfy topic) so everyone can see
+Reads <repo>/progress.json (ntfy_topic, github_repo, issue_title), the same file the
+grounding-setup skill uses, and posts a short summary to the team's shared log (GitHub issue + ntfy topic) so everyone can see
 whether a collection session was good.  Never blocks the server (thread),
 never raises.  Disable with GS_NO_REPORT=1.
 """
@@ -64,7 +64,7 @@ def _send(cfg: dict, step: str, status: str, summary: str, body_md: str) -> None
                 c = subprocess.run([gh, "issue", "create", "-R", repo, "--title", title, "--body", "자동 보고 스레드"], capture_output=True, text=True, timeout=20)
                 num = (c.stdout.strip().rsplit("/", 1)[-1] or "").strip()
             if num:
-                body = f"{icon} **{step}** — {summary}\n- 누가/어디서: **{who}** @ {host} (lab station) · {now}\n{body_md}"
+                body = f"{icon} **{step}**. {summary}\n- 누가/어디서: **{who}** @ {host} (lab station) · {now}\n{body_md}"
                 subprocess.run([gh, "issue", "comment", "-R", repo, num, "--body", body], capture_output=True, timeout=20)
         except Exception:  # noqa: BLE001
             pass

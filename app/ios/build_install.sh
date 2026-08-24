@@ -19,4 +19,4 @@ xcodebuild -project GroundingCare.xcodeproj -scheme GroundingCare \
   DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates build
 xcrun devicectl device install app --device "$DEVICE_ID" \
   build/Build/Products/Debug-iphoneos/GroundingCare.app
-echo "설치 완료 — 아이폰에서 GroundingCare 를 여세요 (처음이면 설정 › 일반 › VPN 및 기기 관리에서 개발자 앱 신뢰)"
+echo "설치 완료. 아이폰에서 GroundingCare 를 여세요 (처음이면 설정 › 일반 › VPN 및 기기 관리에서 개발자 앱 신뢰)"

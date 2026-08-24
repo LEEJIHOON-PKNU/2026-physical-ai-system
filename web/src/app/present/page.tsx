@@ -38,9 +38,9 @@ export default function Present() {
             <p className="mt-3 text-white/90">활동 {hub.state?.activity ?? "-"} · 모션 {hub.state?.motion_index?.toFixed(3) ?? "-"} · 링크 {hub.state?.n_links ?? 0}</p>
           </div>
           <ul className="space-y-3 text-lg text-slate-200">
-            <li>◦ Wi-Fi 6 HE20 CSI — 부반송파 <b>242톤</b> (HT20 대비 4×)</li>
-            <li>◦ 3-노드 ESP-NOW 사운딩 메시 — <b>6 링크</b> 동시 관측</li>
-            <li>◦ LD2410C 레이더 게이트 에너지 융합 — 정지 재실·호흡 감지</li>
+            <li>◦ Wi-Fi 6 HE20 CSI, 부반송파 <b>242톤</b> (HT20 대비 4×)</li>
+            <li>◦ 3-노드 ESP-NOW 사운딩 메시로 <b>6 링크</b> 동시 관측</li>
+            <li>◦ LD2410C 레이더 게이트 에너지 융합으로 정지 재실·호흡 감지</li>
             <li>◦ YOLO26-pose 카메라 자동 라벨링 → 학습 → 카메라 제거</li>
             <li>◦ Claude 케어 에이전트 + MCP, iPhone 앱, OTA</li>
           </ul>

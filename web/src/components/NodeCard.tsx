@@ -33,7 +33,7 @@ function Kv({ k, v }: { k: string; v: string }) {
 export function GateBars({ moving, still }: { moving: number[]; still: number[] }) {
   return (
     <div className="mt-3">
-      <p className="text-[10px] uppercase tracking-wider text-slate-500">gate energy (0.75 m each) — moving / static</p>
+      <p className="text-[10px] uppercase tracking-wider text-slate-500">gate energy (0.75 m each), moving / static</p>
       <div className="mt-1 flex items-end gap-1" style={{ height: 44 }}>
         {moving.map((m, i) => (
           <div key={i} className="flex flex-1 items-end gap-[2px]" title={`gate ${i}: mov ${m} / stat ${still[i]}`}>

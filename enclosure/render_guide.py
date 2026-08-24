@@ -232,10 +232,19 @@ def board_parts(S, dz=0.0):
              S.SWITCH_X_MM + 1.6, S.SWITCH_Y_MM + 1.6,
              top + S.SWITCH_LEVER_HEIGHT_MM)
     out = [(translate(pcb, 0, 0, dz), COL["pcb"]),
-           (translate(holder, 0, 0, dz), COL["holder"]),
            (translate(xiao, 0, 0, dz), COL["xiao"]),
-           (translate(usb, 0, 0, dz), COL["metal"]),
-           (translate(sw, 0, 0, dz), COL["switch"])]
+           (translate(usb, 0, 0, dz), COL["metal"])]
+    # v2.6: no battery holder and no toggle on a perfboard node.  The radar lies
+    # flat ON the board (pins bent), so it is drawn here instead of in the lid.
+    if getattr(S, "HAS_HOLDER", True):
+        out.insert(1, (translate(holder, 0, 0, dz), COL["holder"]))
+    if getattr(S, "HAS_SWITCH", True):
+        out.append((translate(sw, 0, 0, dz), COL["switch"]))
+    if not getattr(S, "HAS_RADAR_POCKET", True):
+        rl, rw = S.RADAR_MODULE_L_MM / 2.0, S.RADAR_MODULE_W_MM / 2.0
+        radar = box(S.RADAR_X_MM - rl, S.RADAR_Y_MM - rw, top + 2.5,
+                    S.RADAR_X_MM + rl, S.RADAR_Y_MM + rw, top + S.RADAR_ONBOARD_TOP_MM)
+        out.append((translate(radar, 0, 0, dz), COL["xiao"]))
     return out
 
 
@@ -389,7 +398,8 @@ def main():
     lift_cover, lift_cell, lift_board = 78.0, 44.0, 22.0
     parts = [(tray, COL["tray"])]
     parts += board_parts(S, dz=lift_board)
-    parts.append(cell_part(S, dz=lift_cell))
+    if getattr(S, "HAS_HOLDER", True):        # v2.6: no 18650 cell to show
+        parts.append(cell_part(S, dz=lift_cell))
     parts.append((translate(cover, 0, 0, lift_cover), COL["cover"]))
     parts.append(antenna_parts(S, dx=26.0, dz=lift_cover))
     view = View(-58, 26, size)
@@ -398,12 +408,12 @@ def main():
     anchors["exploded"] = {
         "size": size,
         "points": {
-            "cover": view.px((30.0, 12.5, S.HIGH_TOP_Z + lift_cover - 6)),
-            "cell": view.px((S.HOLDER_CENTRE_X_MM, 12.5, S.BOARD_TOP_Z + 11 + lift_cell)),
-            "board": view.px((S.HOLDER_CENTRE_X_MM, 12.5, S.BOARD_TOP_Z + 18 + lift_board)),
-            "tray": view.px((S.PCB_LENGTH_MM / 2, 12.5, S.FLOOR_TOP_Z)),
-            "antenna": view.px((S.OUT_X_MAX + 70.0, 12.5, S.RPSMA_CENTRE_Z + lift_cover)),
-            "usb": view.px((S.OUT_X_MIN, 12.5, S.PARTING_Z + lift_cover + 4)),
+            "cover": view.px((S.PCB_LENGTH_MM / 2, S.PCB_WIDTH_MM / 2, S.HIGH_TOP_Z + lift_cover - 6)),
+            "cell": view.px((S.RADAR_X_MM, S.PCB_WIDTH_MM / 2, S.BOARD_TOP_Z + 11 + lift_cell)),
+            "board": view.px((S.RADAR_X_MM, S.PCB_WIDTH_MM / 2, S.BOARD_TOP_Z + 18 + lift_board)),
+            "tray": view.px((S.PCB_LENGTH_MM / 2, S.PCB_WIDTH_MM / 2, S.FLOOR_TOP_Z)),
+            "antenna": view.px((S.OUT_X_MAX + 70.0, S.PCB_WIDTH_MM / 2, S.RPSMA_CENTRE_Z + lift_cover)),
+            "usb": view.px((S.OUT_X_MIN, S.PCB_WIDTH_MM / 2, S.PARTING_Z + lift_cover + 4)),
             "lever": view.px((S.SWITCH_X_MM, 12.5, S.LOW_TOP_Z + lift_cover)),
         },
     }

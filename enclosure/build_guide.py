@@ -70,8 +70,8 @@ def main():
     steps = "\n".join([
         step(1, "쿠폰을 먼저 뽑는다", f"""
 <p>트레이와 커버를 뽑기 전에 <b>클리어런스 쿠폰</b>을 먼저 출력한다. 20분이면 끝나고,
-이 설계에서 유일하게 보드 도면으로 확인할 수 없었던 세 치수 — XIAO 기판 높이,
-USB-C 셸 높이, 토글 레버 높이 — 를 실물로 확인해 준다.</p>
+이 설계에서 유일하게 보드 도면으로 확인할 수 없었던 세 치수, 곧 XIAO 기판 높이와
+USB-C 셸 높이와 토글 레버 높이를 실물로 확인해 준다.</p>
 <p class="note">쿠폰의 도어웨이에 USB-C 케이블이 걸림 없이 들어가고, 레버가 슬롯 위로
 {lever:.1f} mm 올라오면 통과다. 안 맞으면 <code>enclosure_spec.py</code>의
 <code>HEADER_STANDOFF_MM</code>·<code>USB_C_SHELL_HEIGHT_MM</code>·<code>SWITCH_LEVER_HEIGHT_MM</code>을
@@ -81,7 +81,7 @@ USB-C 셸 높이, 토글 레버 높이 — 를 실물로 확인해 준다.</p>
 자세라 그대로 얹으면 되고, 지붕은 벽 사이를 브리징하며 마지막에 덮인다.</p>"""),
         step(3, "RP-SMA 벌크헤드를 커버에 단다", f"""
 <p>커버 오른쪽 끝벽의 ø{S.RPSMA_HOLE_DIA_MM} mm 구멍에 피그테일 커넥터를
-<b>안쪽에서 바깥으로</b> 밀어 넣는다. 육각 플랜지가 안쪽 벽면에 그대로 앉는다 —
+<b>안쪽에서 바깥으로</b> 밀어 넣는다. 육각 플랜지가 안쪽 벽면에 그대로 앉는다.
 스폿페이싱은 필요 없다. 바깥에서 별와셔·너트로 조인다.</p>
 <p class="note">벽 두께 {S.WALL_MM:.0f} mm는 1/4-36 UNS 나사 길이보다 훨씬 얇아
 너트 체결에 여유가 있다.</p>"""),
@@ -90,7 +90,7 @@ USB-C 셸 높이, 토글 레버 높이 — 를 실물로 확인해 준다.</p>
 보드를 트레이에 넣기 전에 하는 편이 훨씬 쉽다. 비스듬히 누르면 소켓이 뜯긴다.</p>"""),
         step(5, "보드를 트레이에 내려놓는다", """
 <p>USB-C가 왼쪽 끝을 향하게 해서 리테이닝 프레임 안쪽으로 수직으로 내린다. 보드는
-바닥이 아니라 양옆 레일 위에 앉는다 — 스루홀 핀 다리가 바닥에 닿지 않게 하려는 것이다.
+바닥이 아니라 양옆 레일 위에 앉는다. 스루홀 핀 다리가 바닥에 닿지 않게 하려는 것이다.
 보드에는 나사 구멍이 없고, 아래 레일·옆 프레임·위 뚜껑 세 방향으로 물린다.</p>"""),
         step(6, "동축을 정리한다", """
 <p>남는 동축은 보드 가장자리를 따라 오른쪽으로 돌린다. 배터리 홀더 밑으로 꺾어 넣지
@@ -100,7 +100,7 @@ USB-C 셸 높이, 토글 레버 높이 — 를 실물로 확인해 준다.</p>
 <p>홀더에 위에서 눌러 끼운다. <b>극성은 홀더 옆 실크의 + / − 를 따른다.</b>
 보호회로 내장 볼록형 셀 기준이며, 이 홀더 계열은 보호회로 셀의 여유 길이를 수용한다.</p>"""),
         step(8, "뚜껑을 덮는다", f"""
-<p>네 가지가 동시에 맞아야 한다 — 토글 레버가 슬롯으로, LED가 창으로, USB-C가
+<p>네 가지가 동시에 맞아야 한다. 토글 레버가 슬롯으로, LED가 창으로, USB-C가
 왼쪽 도어웨이로, 커버의 혀가 트레이 림의 홈으로. 맞물린 뒤 <b>양 옆을 손으로 눌러</b>
 스냅 4개를 채운다.</p>
 <p class="note">체결 확인은 눈으로 한다. 옆면 창 4개에 황동색이 아니라 후크의 평면이
@@ -374,7 +374,7 @@ footer {{ margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--rule)
        "exploded view of the enclosure, board, cell and antenna")}
   <div class="gate">
     <h3>먼저 확인할 것</h3>
-    <p>이 설계에서 세 치수는 PCB 소스에 없어 부품 도면에서 가져왔다 — XIAO 기판 높이,
+    <p>이 설계에서 세 치수는 PCB 소스에 없어 부품 도면에서 가져왔다. XIAO 기판 높이,
     USB-C 셸 높이, 토글 레버 높이. 쿠폰을 먼저 뽑아 이 세 가지를 실물로 맞춰본 뒤
     본체를 출력한다.</p>
   </div>
@@ -403,10 +403,10 @@ footer {{ margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--rule)
        "트레이. 양옆 레일과 리테이닝 프레임이 보드를 잡고, 바닥 양 끝의 키홀로 벽에 건다.",
        "tray interior showing rails, retaining frame and keyholes")}
   <ul class="plain">
-    <li><b>벽 · 천장</b> — 바닥 양 끝의 키홀 2개. 간격 {S.KEYHOLE_POSITIONS[1][0] - S.KEYHOLE_POSITIONS[0][0]:.0f} mm,
+    <li><b>벽 · 천장.</b> 바닥 양 끝의 키홀 2개. 간격 {S.KEYHOLE_POSITIONS[1][0] - S.KEYHOLE_POSITIONS[0][0]:.0f} mm,
     나사 머리 통과 ø{S.KEYHOLE_HEAD_DIA_MM:.0f} mm, 슬롯 폭 {S.KEYHOLE_SLOT_WIDTH_MM:.1f} mm. 키홀은 보드가 없는
     양 끝 챔버에 있어 나사 머리가 기판에 닿지 않는다.</li>
-    <li><b>책상</b> — 바깥 바닥의 ø{S.FOOT_PAD_DIA_MM:.0f} mm × {S.FOOT_PAD_DEPTH_MM:.1f} mm 자리 4곳에 고무발을 붙인다.</li>
+    <li><b>책상.</b> 바깥 바닥의 ø{S.FOOT_PAD_DIA_MM:.0f} mm × {S.FOOT_PAD_DEPTH_MM:.1f} mm 자리 4곳에 고무발을 붙인다.</li>
     <li>안테나가 보드면에서 수직으로 서므로, 눕혀 쓸 때 편파가 맞는다.</li>
   </ul>
 </section>

@@ -23,4 +23,4 @@ arduino-cli lib install "ArduinoJson@7.4.2" "PubSubClient@2.8" "Adafruit SSD1306
 arduino-cli lib list | grep -E "ArduinoJson|PubSubClient|Adafruit (SSD1306|GFX|NeoPixel)" | sed 's/^/  /'
 step "host DSP self-test (no board needed)"
 if have c++ || have g++; then (cd "$REPO/firmware/csi-node" && ${CXX:-c++} -std=c++17 -O2 -I. hosttest/dsp_test.cpp -o /tmp/gs_dsp_test && /tmp/gs_dsp_test | tail -1); else warn "C++ 컴파일러 없음 (선택: macOS는 xcode-select --install)"; fi
-step "done → 다음: bash scripts/flash_node.sh --role hub --port <PORT> --ssid ... --pass ...   (센서는 --role sensor --port <PORT> 만)"
+step "done → 다음: bash scripts/flash_node.sh --role hub --port <PORT>   (허브 Wi-Fi 는 굽지 않고 블루투스로 넣는다. 센서는 --role sensor --port <PORT> 만)"

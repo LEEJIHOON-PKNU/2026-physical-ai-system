@@ -1,4 +1,4 @@
-/* GroundingSense 웹 설정 도구 — 허브 BLE 프로비저닝 프로토콜 (Espressif network_provisioning, Security1)
+/* GroundingSense 웹 설정 도구: 허브 BLE 프로비저닝 프로토콜 (Espressif network_provisioning, Security1)
  *
  * 이 파일은 브라우저(Web Bluetooth)와 Node(검증 테스트) 양쪽에서 그대로 동작한다.
  * 전송(transport)은 바깥에서 주입한다: send(endpointName, Uint8Array) -> Promise<Uint8Array>
@@ -68,7 +68,7 @@
   const mInt32 = (m, f) => Number(BigInt.asIntN(64, mGet(m, f) ?? 0n));
   const mBytes = (m, f) => mGet(m, f) || new Uint8Array(0);
 
-  // ---------- X25519 (TweetNaCl scalarmult — 퍼블릭 도메인 구현) ----------
+  // ---------- X25519 (TweetNaCl scalarmult, 퍼블릭 도메인 구현) ----------
   function gf(init) { const r = new Float64Array(16); if (init) for (let i = 0; i < init.length; i++) r[i] = init[i]; return r; }
   const _121665 = gf([0xdb41, 1]);
   function car25519(o) { let c = 1; for (let i = 0; i < 16; i++) { const v = o[i] + c + 65535; c = Math.floor(v / 65536); o[i] = v - c * 65536; } o[0] += c - 1 + 37 * (c - 1); }
@@ -128,7 +128,7 @@
   const BASE = (() => { const b = new Uint8Array(32); b[0] = 9; return b; })();
   const scalarMultBase = (n) => scalarMult(n, BASE);
 
-  // ---------- AES-CTR 연속 스트림 (세션 내내 keystream이 이어진다 — 요청/응답 공용) ----------
+  // ---------- AES-CTR 연속 스트림 (세션 내내 keystream이 이어진다. 요청/응답 공용) ----------
   class CtrStream {
     constructor() { this.key = null; this.counter = null; this.cache = new Uint8Array(0); this.cacheOff = 0; }
     async init(keyBytes, iv16) {
@@ -163,7 +163,7 @@
     // send: (endpointName, Uint8Array) => Promise<Uint8Array>
     constructor(send, pop) { this.send = send; this.pop = pop; this.ctr = new CtrStream(); }
 
-    async version() { // 실패해도 치명적이지 않다 — JSON 또는 null
+    async version() { // 실패해도 치명적이지 않다. JSON 또는 null
       try { const r = str(await this.send('proto-ver', utf8('---'))); return JSON.parse(r); }
       catch (e) { return null; }
     }
@@ -185,14 +185,14 @@
       }
       await this.ctr.init(shared, devRand);
 
-      // SessionCmd1 { client_verify_data = AES(device_pubkey) } — 서로의 공개키를 암호화해 주고받아 검증
+      // SessionCmd1 { client_verify_data = AES(device_pubkey) } 로 서로의 공개키를 암호화해 주고받아 검증
       const cv = await this.ctr.process(devPub);
       const cmd1 = cat(pbUint(2, 1), pbLd(11, cat(pbUint(1, 2), pbLd(22, pbLd(2, cv)))));
       const r1 = pbParse(mBytes(pbParse(mBytes(pbParse(await this.send('prov-session', cmd1)), 11)), 23));
       const st1 = mUint(r1, 1);
       if (st1 !== 0) throw new Error('PoP 검증 실패: ' + (Status[st1] || st1));
       const dv = await this.ctr.process(mBytes(r1, 3));
-      if (!eq(dv, pub)) throw new Error('허브 검증 실패 — PoP(기기 비밀문구)가 다른 것 같아요');
+      if (!eq(dv, pub)) throw new Error('허브 검증 실패. PoP(기기 비밀문구)가 다른 것 같아요');
       return true;
     }
 

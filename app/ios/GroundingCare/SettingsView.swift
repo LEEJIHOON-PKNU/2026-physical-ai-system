@@ -28,7 +28,7 @@ struct SettingsView: View {
                     HStack {
                         Button("목록 불러오기") { Task { wifiList = await hub.hubWifiList() } }
                         Spacer()
-                        Button("허브에 저장·이동") { Task { let ok = await hub.setWifi(ssid: newSsid, pass: newPass); wifiMsg = ok ? "저장됨 — 허브가 '\(newSsid)'로 옮겨 갑니다. 그 Wi-Fi에서 다시 연결하세요." : "실패: 허브에 닿지 않음" } }
+                        Button("허브에 저장·이동") { Task { let ok = await hub.setWifi(ssid: newSsid, pass: newPass); wifiMsg = ok ? "저장됐어요. 허브가 '\(newSsid)'로 옮겨 갑니다. 그 Wi-Fi에서 다시 연결하세요." : "실패: 허브에 닿지 않음" } }
                             .disabled(newSsid.isEmpty)
                     }
                     Text(wifiMsg.isEmpty ? "허브에 연결돼 있을 때 쓰는 방법. 연결이 없으면 '새 허브 연결'(블루투스)로." : wifiMsg).font(.caption).foregroundStyle(.secondary)

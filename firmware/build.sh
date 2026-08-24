@@ -24,7 +24,7 @@ for ROLE in $ROLES; do
   case "$ROLE" in hub) N=1;; sensor) N=2;; esac
   if [ "$ROLE" = hub ] && [ ! -f "$SKETCH/secrets.h" ]; then
     cp "$SKETCH/secrets.h.example" "$SKETCH/secrets.h"
-    echo "!! csi-node/secrets.h was missing -> copied the example (Wi-Fi can also be set from a phone later)"
+    echo "!! csi-node/secrets.h was missing -> copied the example (Wi-Fi is left empty on purpose: the hub takes it over Bluetooth)"
   fi
   BUILD="$SKETCH/build-$ROLE"
   echo "== compile $ROLE (GS_ROLE=$N)"

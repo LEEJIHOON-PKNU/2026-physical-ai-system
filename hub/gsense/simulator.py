@@ -1,6 +1,6 @@
 """Fake csi-nodes for development without hardware.
 
-    python -m gsense.simulator --nodes 3 --hz 50 --scenario walk
+    python -m gsense.simulator --nodes 4 --hz 50 --scenario walk
 
 Emits UDP datagrams in the exact firmware format: per-link CSI (64 or 242
 bins), radar frames at 10 Hz and stats at 0.5 Hz.  Scenarios shape the
@@ -88,7 +88,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=5005)
-    ap.add_argument("--nodes", type=int, default=3)
+    ap.add_argument("--nodes", type=int, default=4)
     ap.add_argument("--hz", type=float, default=50.0)
     ap.add_argument("--bins", type=int, default=242, help="242 = HE20, 64 = HT20")
     ap.add_argument("--scenario", default="mixed", choices=["empty", "still", "walk", "fall", "mixed"])

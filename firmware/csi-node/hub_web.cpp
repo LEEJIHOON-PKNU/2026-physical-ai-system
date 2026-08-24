@@ -42,10 +42,10 @@ button{background:#0f8b8d;color:#fff;border:0;border-radius:8px;padding:8px 12px
 const L={absent:'부재',present_still:'재실 · 정지',moving:'활동 중',fall_suspect:'낙상 의심'};
 async function j(u,o){const r=await fetch(u,o);return r.json()}
 function post(u,b){return j(u,{method:'POST',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):'{}'})}
-function rec(on){if(on){const lab=prompt('서버(노트북) 주소 ip:5005 — 보통은 노트북에서 start_lab.sh 를 켜면 자동으로 잡힙니다',localStorage.lab||'');if(!lab)return;localStorage.lab=lab;post('/api/record/start',{lab,name:'hub'})}else post('/api/record/stop')}
+function rec(on){if(on){const lab=prompt('서버(노트북) 주소 ip:5005. 보통은 노트북에서 start_lab.sh 를 켜면 자동으로 잡힙니다',localStorage.lab||'');if(!lab)return;localStorage.lab=lab;post('/api/record/start',{lab,name:'hub'})}else post('/api/record/stop')}
 async function tick(){try{const s=await j('/api/state');const d=document.getElementById('st');d.className='c '+s.state;document.getElementById('sn').textContent=L[s.state]||s.state;
 document.getElementById('sm').textContent=`모션 ${s.motion_index.toFixed(3)} · 재실 ${Math.round(s.presence_score*100)}% · 레이더 ${['없음','이동','정지','이동+정지'][s.radar_state]} ${s.radar_distance_cm||''}${s.radar_distance_cm?'cm':''} · 링크 ${s.n_links} · 노드 ${s.nodes_online}`;
-document.getElementById('hub').textContent=`node-${s.hub.node_id} (${s.hub.ip})`;document.getElementById('rec').textContent=s.recording?'● 서버로 보내는 중 → '+s.lab:(s.lab?'서버 주소 '+s.lab+' (전송 꺼짐)':'서버 없음 — 노트북에서 start_lab.sh 를 켜면 자동 연결');
+document.getElementById('hub').textContent=`node-${s.hub.node_id} (${s.hub.ip})`;document.getElementById('rec').textContent=s.recording?'● 서버로 보내는 중 → '+s.lab:(s.lab?'서버 주소 '+s.lab+' (전송 꺼짐)':'서버 없음. 노트북에서 start_lab.sh 를 켜면 자동 연결');
 const C={0:'기본값',1:'버튼으로 설정',2:'자동(레이더가 빈 방 확인)'};document.getElementById('cal').textContent=`빈 방 기준선: ${C[s.calibration.source]||''}${s.calibration.baseline>=0?' · 기준 '+s.calibration.baseline.toFixed(4):''} · 빈 방 ${s.calibration.empty_s}초째 · 움직이는 링크 ${s.n_links_moving}/${s.n_links}`;
 const A={empty:'비어 있음',stand:'서 있음',sit:'앉아 있음',lie:'누워 있음',walk:'걷는 중',fall:'낙상'},SL={awake:'깨어 있음',resting:'휴식',asleep:'수면 중',restless:'뒤척임'};
 document.getElementById('vt').textContent=`활동 ${A[s.activity]||s.activity} · 호흡 ${s.vitals.bpm?s.vitals.bpm.toFixed(1)+'회/분':'—'} · 걸음 ${s.cadence_hz?s.cadence_hz.toFixed(1)+'Hz':'—'} · 구역 ${s.zone.name||'—'} · 인원 ${s.people>=2?'2+':s.people} · 수면 ${SL[s.sleep.state]||''}${s.sleep.minutes?' '+s.sleep.minutes+'분':''}${s.armed?' · 경계 중':''}${s.intrusion?' · 침입 의심!':''}`;

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Rebuild the v2.5 print files for the Bambu Lab A1 mini (0.4 nozzle, Bambu PETG Basic black):
+# Rebuild the v2.6 print files for the Bambu Lab A1 mini (0.4 nozzle, Bambu PETG Basic black):
 #   exports/*.stl -> plate A (cover + stand) and plate B (tray + coupon) single-plate projects
-#                 -> CSI-NODE-PWR_v25_2plates.3mf (ONE project, plate 1 = B low parts, plate 2 = A tall parts)
+#                 -> CSI-NODE-PWR_v26_2plates.3mf (ONE project, plate 1 = B low parts, plate 2 = A tall parts)
 #                 -> *_SLICED.3mf (same + G-code, for the microSD card)
 # Coupon is printed roof-down (flipped: no supports at all); cover roof-up with a grid support block inside.
 # Steps per plate: (1) CLI bundles the STLs into a 3mf with supports OFF (auto-arrange only works that way),
@@ -49,23 +49,23 @@ build_plate() {
 # Plate A (tall, ~30-34 mm): cover + stand.   Plate B (low, ~11-16 mm): tray + coupon (roof-down).
 # Layout = ROT/ID + item translation; resulting plate positions (mm): tray & cover X 30-74 Y 6.5-173.5,
 # stand X 95-145 Y 60-117, coupon X 100-144 Y 40-98 (gaps >= 20 mm, >= 6.5 mm from the bed edges).
-build_plate CSI-NODE-PWR_v25_plateA_cover_stand '{"CSI-NODE-PWR_Enclosure_Cover.stl":["ROT",64.5,18.5],"CSI-NODE-PWR_Desk_Stand.stl":["ID",120.2,218.3]}' \
+build_plate CSI-NODE-PWR_v26_plateA_cover_stand '{"CSI-NODE-PWR_Enclosure_Cover.stl":["ROT",73.5,46.5],"CSI-NODE-PWR_Desk_Stand.stl":["ID",129.2,246.3]}' \
   "$E/CSI-NODE-PWR_Enclosure_Cover.stl" "$E/CSI-NODE-PWR_Desk_Stand.stl"
-build_plate CSI-NODE-PWR_v25_plateB_tray_coupon '{"CSI-NODE-PWR_Enclosure_Tray.stl":["ROT",64.5,18.5],"CSI-NODE-PWR_Clearance_Coupon.stl":["MAT","0 1 0 1 0 0 0 0 -1",169.5,52.0,13.1]}' \
+build_plate CSI-NODE-PWR_v26_plateB_tray_coupon '{"CSI-NODE-PWR_Enclosure_Tray.stl":["ROT",64.5,54.5],"CSI-NODE-PWR_Clearance_Coupon.stl":["MAT","0 1 0 1 0 0 0 0 -1",169.5,88.0,13.1]}' \
   "$E/CSI-NODE-PWR_Enclosure_Tray.stl" "$E/CSI-NODE-PWR_Clearance_Coupon.stl"
 
 echo "== merge into ONE project with two plates (plate 1 = low parts, plate 2 = tall parts)"
-python3 tools/merge_plates.py CSI-NODE-PWR_v25_2plates.3mf CSI-NODE-PWR_v25_plateB_tray_coupon.3mf CSI-NODE-PWR_v25_plateA_cover_stand.3mf
+python3 tools/merge_plates.py CSI-NODE-PWR_v26_2plates.3mf CSI-NODE-PWR_v26_plateB_tray_coupon.3mf CSI-NODE-PWR_v26_plateA_cover_stand.3mf
 "$B" --debug 2 --load-settings "$M;$PR" --load-filaments "$FL" \
-     --arrange 0 --orient 0 --slice 0 --export-3mf CSI-NODE-PWR_v25_2plates_SLICED.3mf --outputdir "$W" \
-     CSI-NODE-PWR_v25_2plates.3mf 2>&1 | grep -E "NON_CRITICAL|error|conflict" | sed 's/.*\] //' || true
-mv "$W/CSI-NODE-PWR_v25_2plates_SLICED.3mf" .
-python3 tools/sync_settings.py CSI-NODE-PWR_v25_2plates_SLICED.3mf CSI-NODE-PWR_v25_2plates.3mf --ref "$M" "$PR" "$FL" --user petg_overrides.json petg_filament.json
+     --arrange 0 --orient 0 --slice 0 --export-3mf CSI-NODE-PWR_v26_2plates_SLICED.3mf --outputdir "$W" \
+     CSI-NODE-PWR_v26_2plates.3mf 2>&1 | grep -E "NON_CRITICAL|error|conflict" | sed 's/.*\] //' || true
+mv "$W/CSI-NODE-PWR_v26_2plates_SLICED.3mf" .
+python3 tools/sync_settings.py CSI-NODE-PWR_v26_2plates_SLICED.3mf CSI-NODE-PWR_v26_2plates.3mf --ref "$M" "$PR" "$FL" --user petg_overrides.json petg_filament.json
 
 echo "== check every sliced file (settings GUI-identical, extrusion inside the bed, real A1 mini start G-code)"
-for f in CSI-NODE-PWR_v25_2plates_SLICED.3mf CSI-NODE-PWR_v25_plateA_cover_stand_SLICED.3mf CSI-NODE-PWR_v25_plateB_tray_coupon_SLICED.3mf; do
+for f in CSI-NODE-PWR_v26_2plates_SLICED.3mf CSI-NODE-PWR_v26_plateA_cover_stand_SLICED.3mf CSI-NODE-PWR_v26_plateB_tray_coupon_SLICED.3mf; do
   python3 tools/gcode_check.py "$f" --margin 3 --ref "$M" "$PR" "$FL"
 done
-python3 tools/gcode_check.py CSI-NODE-PWR_v25_2plates_SLICED.3mf --margin 3 --png ../../docs/figures/print_layout > /dev/null
-rm -f CSI-NODE-PWR_v25_plateA_cover_stand_SLICED.3mf CSI-NODE-PWR_v25_plateB_tray_coupon_SLICED.3mf   # the 2plates file carries both plates' G-code
-echo "done -> CSI-NODE-PWR_v25_2plates.3mf (열어서 플레이트 1 -> 2 순서로 출력), *_SLICED.3mf (G-code 포함, microSD용)"
+python3 tools/gcode_check.py CSI-NODE-PWR_v26_2plates_SLICED.3mf --margin 3 --png ../../docs/figures/print_layout > /dev/null
+rm -f CSI-NODE-PWR_v26_plateA_cover_stand_SLICED.3mf CSI-NODE-PWR_v26_plateB_tray_coupon_SLICED.3mf   # the 2plates file carries both plates' G-code
+echo "done -> CSI-NODE-PWR_v26_2plates.3mf (열어서 플레이트 1 -> 2 순서로 출력), *_SLICED.3mf (G-code 포함, microSD용)"

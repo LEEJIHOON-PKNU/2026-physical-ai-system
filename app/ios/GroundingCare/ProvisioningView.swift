@@ -1,7 +1,7 @@
 import SwiftUI
 import ESPProvision
 
-// "허브 연결" — 사용자는 Wi-Fi 를 고르고 비밀번호만 넣는다.  (주소·코드 입력 없음)
+// "허브 연결". 사용자는 Wi-Fi 를 고르고 비밀번호만 넣는다.  (주소·코드 입력 없음)
 //   1. 앱이 블루투스로 허브(PROV_GroundingSense)를 찾는다            (firmware hub_prov.cpp)
 //   2. 허브가 보는 Wi-Fi 목록을 받아 보여 준다
 //   3. 선택한 Wi-Fi + 비밀번호를 허브에 넣는다 → 허브가 공유기에 붙고 서버를 스스로 찾는다
@@ -72,7 +72,7 @@ final class ProvisioningModel: NSObject, ObservableObject, ESPDeviceConnectionDe
     static func ssid(_ n: ESPWifiNetwork) -> String { n.ssid }
     static func isOpen(_ n: ESPWifiNetwork) -> Bool { n.auth == .open }
 
-    // MARK: ESPDeviceConnectionDelegate — the app answers for the user (no code to type)
+    // MARK: ESPDeviceConnectionDelegate. The app answers for the user (no code to type)
     nonisolated func getProofOfPossesion(forDevice: ESPDevice, completionHandler: @escaping (String) -> Void) { completionHandler(ProvisioningModel.pop) }
     nonisolated func getUsername(forDevice: ESPDevice, completionHandler: @escaping (String?) -> Void) { completionHandler(nil) }
 }

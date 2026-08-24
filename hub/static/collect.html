@@ -95,7 +95,7 @@ a{color:var(--accent2)}
     <div class="k" id="statemeta">—</div>
     <div class="row"><span class="pill" id="nodes">노드 0</span><span class="pill" id="links">링크 0</span><span class="pill" id="vital">호흡 —</span><span class="pill" id="cad">걸음 —</span></div>
     <canvas id="motion" height="70" style="width:100%;aspect-ratio:auto;height:70px;background:var(--card2);border-radius:8px;margin-top:8px"></canvas>
-    <div class="k">초록 = 모션 지수(움직임), 회색 선 = 재실 임계값. 노드 3개가 켜져 있고 링크가 보여야 데이터가 쌓입니다.</div>
+    <div class="k">초록 = 모션 지수(움직임), 회색 선 = 재실 임계값. 보드 4대가 켜져 있고 링크가 보여야 데이터가 쌓입니다.</div>
   </div>
 </div>
 
@@ -250,7 +250,7 @@ async function refresh() {
     const p = status.protocol || {};
     $("protobox").style.display = p.running ? "block" : "none";
     if (p.running) { $("pstep").textContent = `${p.step.index + 1}/${p.step.total}`; $("ptext").textContent = p.step.text; $("premain").textContent = `${Math.ceil(p.step.remaining_s)}초 남음 · 전체 ${Math.round(p.step.elapsed_s)}/${Math.round(p.total_s)}초`; $("pbar").style.width = (100 * p.step.elapsed_s / p.total_s) + "%"; }
-    else if (p.finished && status.recording) { $("ptext").textContent = "프로토콜 끝 — 중지를 누르세요"; $("protobox").style.display = "block"; }
+    else if (p.finished && status.recording) { $("ptext").textContent = "프로토콜이 끝났어요. 중지를 누르세요"; $("protobox").style.display = "block"; }
     const KO = {empty:"비어 있음", still:"가만히 있음", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
     $("curlabel").textContent = status.current_label ? (KO[status.current_label] || status.current_label) : "—";
     $("cursrc").textContent = status.label_source ? `(${{manual:"수동", camera:"카메라", protocol:"프로토콜"}[status.label_source] || status.label_source})` : "";

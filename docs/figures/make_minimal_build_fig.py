@@ -80,7 +80,7 @@ def main(out):
     label(ax, 12.5, 1.7, "XIAO 14핀 납땜 (USB-C가 왼쪽 끝)", "#1565c0", dx=-4, dy=-4.9, fs=8.5)
     label(ax, 45.0, 17.5, "홀더 ⊕ 러그", "#2e7d32", dx=18, dy=8.5, fs=8.5)
     label(ax, 125.0, 17.5, "홀더 ⊖ 러그", "#2e7d32", dx=-6, dy=8.5, fs=8.5)
-    ax.set_title("① 어디를 납땜하고(파랑·초록·빨강) 어디를 비우나(점선)  —  CSI-NODE-PWR v2.2, 수동소자 0개",
+    ax.set_title("① 어디를 납땜하고(파랑·초록·빨강) 어디를 비우나(점선)  ·  CSI-NODE-PWR v2.2, 수동소자 0개",
                  color="#e6e6e6", fontsize=11, pad=4)
 
     # --- (2) 브릿지 ①: F1 패드 두 개를 선 토막으로 잇는다 ---------------------------
@@ -91,7 +91,7 @@ def main(out):
     ax.plot([f1["x"], f2["x"]], [f1["y"], f2["y"]], color="#ff5252", lw=2.5, ls="--", zorder=8)
     ax.text(f1["x"], 23.9, "VBAT_F → Q1", color="#ffd54f", fontsize=8, ha="center")
     ax.text(f2["x"], 23.9, "VBAT+ ← 홀더 ⊕", color="#ffd54f", fontsize=8, ha="center")
-    ax.text(39.5, 16.8, "브릿지 ①  F1(퓨즈) 두 패드 사이 2.7 mm —\n저항 다리 토막이나 하네스 심선을 얹고 양끝 납땜",
+    ax.text(39.5, 16.8, "브릿지 ①  F1(퓨즈) 두 패드 사이 2.7 mm.\n저항 다리 토막이나 하네스 심선을 얹고 양끝 납땜",
             color="white", fontsize=9, ha="center", va="bottom")
     ax.set_title("② 브릿지 ① 확대 (x 37.4 / 41.6, y 20.5)", color="#e6e6e6", fontsize=10)
 
@@ -140,12 +140,12 @@ def main(out):
     ax.add_patch(Rectangle((17.6, 4.8), 2.2, 2.6, facecolor="#d4af37", edgecolor="#fff", lw=0.8))
     ax.text(21.4, 9.9, "BAT+\n(D5 글자 쪽)", color="#ff5252", fontsize=8, va="center", weight="bold")
     ax.text(21.4, 6.1, "BAT-\n(D8 글자 쪽)", color="#80cbc4", fontsize=8, va="center", weight="bold")
-    ax.text(12, 20.8, "XIAO 뒷면(핀이 튀어나온 면)을 보고 그린 개념도 — 패드 옆 실크 글자로 반드시 실물 확인",
+    ax.text(12, 20.8, "XIAO 뒷면(핀이 튀어나온 면)을 보고 그린 개념도.  패드 옆 실크 글자로 반드시 실물 확인",
             color="#ffd54f", fontsize=7.8, ha="center")
     ax.text(12, -1.2, "반대로 연결하면 XIAO가 즉사한다. 납땜 전에 두 번 본다.", color="#ff5252", fontsize=8.5, ha="center", weight="bold")
     ax.set_title("⑤ XIAO 뒷면 배터리 패드 (B+ / B- 선이 가는 곳)", color="#e6e6e6", fontsize=10)
 
-    fig.suptitle("CSI-NODE-PWR v2.2 최소 부품 조립 — 납땜 포인트 한눈에", color="#ffffff", fontsize=13, y=0.995)
+    fig.suptitle("CSI-NODE-PWR v2.2 최소 부품 조립 · 납땜 포인트 한눈에", color="#ffffff", fontsize=13, y=0.995)
     fig.savefig(out, dpi=160, facecolor=fig.get_facecolor(), bbox_inches="tight")
     print(out)
 
