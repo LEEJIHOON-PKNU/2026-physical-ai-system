@@ -1,8 +1,8 @@
 # CSI-NODE-PWR v2.2
 
-> **8/22:** 차기 보드 **v4.0(JLCPCB PCBA 완성형, 손납땜 = XIAO·레이더 2개)** 는 `v4/README.md`. 이 v2.2 보드를 부품 없이 쓰는 방법은 `../docs/MINIMAL_BUILD.md`.
+> 차기 보드 **v4.0(JLCPCB PCBA 완성형, 손납땜 = XIAO·레이더 2개)** 는 `v4/README.md`. 이 v2.2 보드를 부품 없이 쓰는 방법은 `../docs/MINIMAL_BUILD.md`.
 
-> **이번 주 결정(8/20):** 이 v2.2 기판을 그대로 쓴다. 레이더(LD2410C-P)는 `docs/PERFBOARD.md`의 만능기판 어댑터로 연결.
+> **결정:** 이 v2.2 기판을 그대로 쓴다. 레이더(LD2410C-P)는 `docs/PERFBOARD.md`의 만능기판 어댑터로 연결.
 > 통합 보드 v3.0(레이더 직결·TP4056 충전·MT3608 승압·EXP 헤더)은 DRC까지 끝냈지만 주문 시간이 없어 `future_v3/`에 보관했다.
 
 Wi-Fi CSI 기반 비접촉 생활·건강 모니터링 노드의 **전원 캐리어 보드**.
@@ -144,7 +144,7 @@ AT1D-2M3 제조 도면상 정격은 **50 mA / 48 V AC/DC**다. XIAO의 Wi-Fi 송
 | **Autodesk Fusion Electronics DRC** | Fusion | **오류 0건** |
 | **JLCPCB 거버 인식/DFM** | JLCPCB 업로드 | v2.2 최종 ZIP: **2층 / 143 × 25 mm 정상 인식**, 제조 위험 0 |
 
-JLCPCB DFM 세부(2026-08-14 재업로드): 라우팅 제조 위험 항목 0, 솔더마스크 4 항목
+JLCPCB DFM 세부(재업로드): 라우팅 제조 위험 항목 0, 솔더마스크 4 항목
 전부 0, 드릴 8 항목 전부 0,
 Annular ring 6/6 Good, Silkscreen to pad 17/17 Good, Silkscreen line width 58/58 Good.
 남은 경고 1 건은 `tht to smd`(= 비아↔패드 이격) 로, JLCPCB 기준 danger < 2.03 mm /
@@ -204,7 +204,7 @@ pinMode(14, OUTPUT);  digitalWrite(14, HIGH);  // WIFI_ANT_CONFIG  : 외장 U.FL
 
 부품 실장은 하지 않는다(홀더·스위치·안테나가 JLCPCB 취급 부품이 아니다). 손납땜 전제.
 
-**실측 견적 (2026-08-14, 5 pcs / 2 days / FR-4 / 1.6 mm / HASL / 녹색):**
+**실측 견적 (5 pcs / 2 days / FR-4 / 1.6 mm / HASL / 녹색):**
 Engineering fee $4.00 + Deburring/Edge rounding $0.10 + Board $1.80 = **$5.90**,
 배송 UPS Worldwide Express 2~5 영업일 **$8.91** (0.18 kg) → 합계 약 **$14.81**.
 

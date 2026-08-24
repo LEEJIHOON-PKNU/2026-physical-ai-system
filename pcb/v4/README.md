@@ -6,8 +6,8 @@
 > 노드가 완성된다. 설계 원본은 `design.py`(단일 소스) → `python3 autoroute.py && python3 build.py` 로
 > Fusion Electronics 파일(`out/CSI-NODE-PWR.brd/.sch`)과 JLCPCB 주문 파일(거버 ZIP·BOM·CPL)이 나온다.
 >
-> **납기:** 주문 → 검토 → 제작(PCB 24 h + SMT 24~48 h) → DHL 2~3일 = **토요일(8/22) 주문 기준 8/29~9/1 도착.**
-> 8/26 시연에는 못 쓰므로 시연은 경로 ②(`docs/MINIMAL_BUILD.md`) 또는 ③(`docs/PERFBOARD_NODE.md`)으로 한다.
+> **납기:** 주문 → 검토 → 제작(PCB 24 h + SMT 24~48 h) → DHL 2~3일 = **주문 후 약 1주 도착.**
+> 이번 시연에는 못 쓰므로 시연은 경로 ②(`docs/MINIMAL_BUILD.md`) 또는 ③(`docs/PERFBOARD_NODE.md`)으로 한다.
 
 ![조립](../../docs/figures/pcb_v4_assembly.png)
 
@@ -46,7 +46,7 @@
 
 ## 3. 부품표 (JLCPCB 실장 31개, `out/CSI-NODE-PWR-JLCPCB-BOM.csv`)
 
-Basic = 로딩비 없음, Extended = 부품 종류당 $3 (Preferred Extended 는 면제). 가격은 2026-08-22 JLCPCB 조회 단가(USD, 1개).
+Basic = 로딩비 없음, Extended = 부품 종류당 $3 (Preferred Extended 는 면제). 가격은 JLCPCB 조회 단가(USD, 1개).
 
 | 지정 | 부품 | LCSC | 구분 | 단가 | 역할 |
 |---|---|---|---|---|---|
@@ -73,7 +73,7 @@ Basic = 로딩비 없음, Extended = 부품 종류당 $3 (Preferred Extended 는
 
 **우리가 꽂는 것(미실장):** U1 XIAO ESP32-C6(보유 3), J3 HLK-LD2410C-P(보유 3), **BT1 18650 홀더(보유 쿠팡 홀더, 러그 2곳)**, J7 EXP 헤더(선택).
 
-**JLCPCB 실제 견적 (2026-08-22, PCB 5장 + Economic PCBA 5장):** PCB $6.50 + PCBA $37.60(셋업 $8.18·스텐실 $1.53·부품 20종 $10.33·Extended 5종 $15.35·SMT $0.86·배치확인 $0.45·질소 리플로우 $0.90) = **$44.10 + 배송(DHL, 470 g)**. 제작 PCB 24 h + 조립 1~2일. 견적은 JLCPCB 계정 **Projects > Quotes** 에 `CSI-NODE-PWR-v4.0-JLCPCB-gerber` 로 저장돼 있고 장바구니에도 들어 있다.
+**JLCPCB 실제 견적 (PCB 5장 + Economic PCBA 5장):** PCB $6.50 + PCBA $37.60(셋업 $8.18·스텐실 $1.53·부품 20종 $10.33·Extended 5종 $15.35·SMT $0.86·배치확인 $0.45·질소 리플로우 $0.90) = **$44.10 + 배송(DHL, 470 g)**. 제작 PCB 24 h + 조립 1~2일. 견적은 JLCPCB 계정 **Projects > Quotes** 에 `CSI-NODE-PWR-v4.0-JLCPCB-gerber` 로 저장돼 있고 장바구니에도 들어 있다.
 
 ## 4. JLCPCB 주문 순서 (10분)
 
@@ -119,14 +119,14 @@ Basic = 로딩비 없음, Extended = 부품 종류당 $3 (Preferred Extended 는
 | 실크↔마스크 / 실크 보드 밖 | `drc.py` | 통과 |
 | 거버 재파싱 외형 | `gerbercheck.py` | 168.00 × 30.00 mm 일치 |
 | EAGLE 파일 무결성 / 네트리스트 대조 | `eaglecheck.py` | 통과 (35 부품, 28 신호, 587 선, 18 비아) |
-| 부품 재고·Basic/Extended | `tools/jlc_parts.py` (JLCPCB API) | 31개 전부 재고 있음 (2026-08-22) |
+| 부품 재고·Basic/Extended | `tools/jlc_parts.py` (JLCPCB API) | 31개 전부 재고 있음 |
 | 풋프린트 | `tools/easyeda_fp.py` → `fp_lcsc.py` | LCSC/EasyEDA 원본 패드 좌표 그대로 (CPL 회전 규약 일치) |
-| **JLCPCB 업로드 (2026-08-22)** | cart.jlcpcb.com | 거버 **2층 / 30 × 168 mm 정상 인식**, 상·하면 렌더 정상, BOM/CPL **21종 전부 자동 매칭**, 배치 미리보기에서 U2·U3·Q1·Q2 1번핀 = 실크 일치, 홀더만 Standard Only 로 제외. 온라인 DFM 뷰어는 7분간 초기화만 하고 결과를 못 냄(제작 전 JLCPCB 엔지니어 DFM 검토는 별도로 진행됨) |
-| Fusion Electronics DRC | Fusion | **아직 안 돌림** — 8/22 시도 때 Fusion 이 오프라인(로그: DNS resolution failed)이라 허브 업로드가 실패. 파일 자체는 EAGLE DTD 검증 통과. 7절 순서로 열면 된다 |
+| **JLCPCB 업로드 (완료)** | cart.jlcpcb.com | 거버 **2층 / 30 × 168 mm 정상 인식**, 상·하면 렌더 정상, BOM/CPL **21종 전부 자동 매칭**, 배치 미리보기에서 U2·U3·Q1·Q2 1번핀 = 실크 일치, 홀더만 Standard Only 로 제외. 온라인 DFM 뷰어는 7분간 초기화만 하고 결과를 못 냄(제작 전 JLCPCB 엔지니어 DFM 검토는 별도로 진행됨) |
+| Fusion Electronics DRC | Fusion | **아직 안 돌림** — 시도 때 Fusion 이 오프라인(로그: DNS resolution failed)이라 허브 업로드가 실패. 파일 자체는 EAGLE DTD 검증 통과. 7절 순서로 열면 된다 |
 
 ## 7. Fusion 에서 열기·수정
 
-> 8/22 에 겪은 일: `POPULATE` 는 EAGLE 예약 속성이라 부품 속성 이름으로 쓰면 파일이 안 열린다(→ `ASSEMBLY=HAND-SOLDER` 로 바꿈). 또 Fusion 이 인터넷 끊김 상태면 **업로드** 경로는 "파일에 오류" 라는 엉뚱한 메시지를 낸다 — 로컬 열기(아래 1번)를 쓴다.
+> 겪은 일: `POPULATE` 는 EAGLE 예약 속성이라 부품 속성 이름으로 쓰면 파일이 안 열린다(→ `ASSEMBLY=HAND-SOLDER` 로 바꿈). 또 Fusion 이 인터넷 끊김 상태면 **업로드** 경로는 "파일에 오류" 라는 엉뚱한 메시지를 낸다 — 로컬 열기(아래 1번)를 쓴다.
 
 1. Fusion → **파일 → 열기… → 내 컴퓨터에서 열기…** → `pcb/v4/out/CSI-NODE-PWR.brd` (회로도는 `.sch`). `open -a` 로는 안 열린다.
 2. **규칙 탭 → 디자인 규칙 검사(DRC)**. 설계 규칙(JLCPCB 2층)은 파일에 들어 있다.

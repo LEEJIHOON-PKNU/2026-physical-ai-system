@@ -38,7 +38,7 @@ cd ml
 `gsense_ml/labeler.py` 카메라 라벨러 · `posture.py` 자세/활동 규칙 · `dataset.py` 창 단위 특징+라벨 · `train.py` HGB/RF 학습 · `record_session.py` 수집 CLI · `tests/` 규칙 테스트.
 모델/특징 코드는 허브와 **같은 파일**(`hub/gsense/features.py`)을 쓰므로 학습과 실시간 추론이 어긋나지 않는다.
 
-## 2026-08-21: DB에서 바로 학습 + 노드용 결정 트리 내보내기
+## DB에서 바로 학습 + 노드용 결정 트리 내보내기
 ```bash
 .venv/bin/python -m gsense_ml.train --db ../hub/data/gsense.db -o models/latest.pkl \
     --export-c ../firmware/csi-node/model_params.h --report models/latest_report.json

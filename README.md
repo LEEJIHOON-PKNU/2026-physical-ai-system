@@ -6,18 +6,19 @@
 |---|---|---|
 | 전체 그림 · 역할 · 일정 | [docs/PLAYBOOK.md](docs/PLAYBOOK.md) | 무엇을 왜 만드는지, 남의 팀과 다른 점 |
 | **보드에 프로그램 넣기 · Wi-Fi 바꾸기(학교)** | [docs/FIRMWARE_GUIDE.md](docs/FIRMWARE_GUIDE.md) | 허브 1대 + 센서 3대, 설정 0, 명령 한 줄(`firmware/setup_all.py`) |
+| **허브를 Wi-Fi에 연결 (팀원 기본 — 앱 설치 없음)** | [app/web/README.md](app/web/README.md) | 노트북 크롬 + 블루투스, `허브설정_시작.command` 더블클릭 |
 | 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 기판·레이더·안테나 조립, 사진·번호표 |
 | 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
 | 딥러닝 모델 설계 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) | 데이터 → 규칙 → 결정 트리 → 1D-CNN+BiGRU |
 | 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
 | 서버(랩 스테이션) | [hub/README.md](hub/README.md) | 비콘·요약 패킷·API·DB |
-| iPhone 앱 (허브 연결 · 상태 · 알림) | [app/ios/README.md](app/ios/README.md) | Xcode로 팀원 폰에 설치 |
+| iPhone 앱 (선택 — 대시보드·알림·Live Activity) | [app/ios/README.md](app/ios/README.md) | Xcode로 설치 (무료 서명은 7일) |
 | 웹 대시보드 | [web/README.md](web/README.md) | Next.js |
 | 케이스 출력 | [enclosure/print/README.md](enclosure/print/README.md) | Bambu A1 mini, PETG |
 | 완성형 기판 v4 · 부품 | [pcb/v4/README.md](pcb/v4/README.md) · [bom/BOM.md](bom/BOM.md) | JLCPCB PCBA |
 | 기능 목록 (CSI·레이더로 뽑아내는 것) | [docs/FEATURES.md](docs/FEATURES.md) | 재실·활동·낙상·호흡·수면·구역·인원·자동 보정… |
 
-**2026-08-24 현재 상태**: 보드 4대 모두 fw 0.7 (허브 1 + 센서 3, 번호 자동), 허브→서버 자동 연결·4대 값 수신 검증 완료. 학교에서는 [Wi-Fi 바꾸기](docs/FIRMWARE_GUIDE.md#1-1-학교다른-장소로-가져갈-때--wi-fi-바꾸기-3가지-아무거나) 절차대로.
+**현재 상태**: 보드 4대 모두 fw 0.7 (허브 1 + 센서 3, 번호 자동), 허브→서버 자동 연결·4대 값 수신 검증 완료. 학교에서는 [Wi-Fi 바꾸기](docs/FIRMWARE_GUIDE.md#1-1-학교다른-장소로-가져갈-때--wi-fi-바꾸기-3가지-아무거나) 절차대로.
 
 ## 팀원 시작하기 (지식 없어도 됨 — Claude Code가 대신 설치합니다)
 ```bash
@@ -43,12 +44,13 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 
 | 폴더 | 무엇 | 상태 | 시작 문서 |
 |---|---|---|---|
-| `firmware/csi-node/` | 노드 펌웨어 **v0.7**: 한 소스 → **`hub.bin`(1대) + `sensor.bin`(3대 동일, 설정 0)**. 허브가 센서 번호 자동 배정, 서버 자동 발견(비콘) + 1 Hz 요약 패킷, **레이더 기반 빈 방 자동 보정**, 폰으로 Wi-Fi 설정(캡티브 포털), 공유기 끊겨도 감지 지속 · CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 웹 API, 온디바이스 활동 분류기, 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 푸시 알림, HA MQTT, OTA(허브) | 컴파일 OK hub 1,367,376 B · sensor 1,055,536 B (OTA 슬롯 안) · DSP 호스트 테스트 OK · **보드 2대(허브+센서)에서 검증** | **`docs/FIRMWARE_GUIDE.md`** → `firmware/csi-node/README.md` |
+| `firmware/csi-node/` | 노드 펌웨어 **v0.7**: 한 소스 → **`hub.bin`(1대) + `sensor.bin`(3대 동일, 설정 0)**. 허브가 센서 번호 자동 배정, 서버 자동 발견(비콘) + 1 Hz 요약 패킷, **레이더 기반 빈 방 자동 보정**, 폰으로 Wi-Fi 설정(캡티브 포털), 공유기 끊겨도 감지 지속 · CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 웹 API, 온디바이스 활동 분류기, 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 푸시 알림, HA MQTT, OTA(허브) | 컴파일 OK hub 1,367,376 B · sensor 1,055,536 B (OTA 슬롯 안) · DSP 호스트 테스트 OK · **보드 4대에서 검증** | **`docs/FIRMWARE_GUIDE.md`** → `firmware/csi-node/README.md` |
 | `firmware/alert-unit/` | **(선택)** 키트 보드(XIAO ESP32S3) OLED·부저·네오픽셀 알림 유닛 — 허브 ESP-NOW 상태(+호흡·수면·경계) 방송 수신 | 컴파일 OK 941 KB | 스케치 상단 주석 |
 | `hub/` | **랩 스테이션**(노트북): 원본 CSI 기록 · 룰/ML 추론 · FastAPI/WS · MQTT · 시뮬레이터 (LLM 에이전트는 선택) | 단위 7 + E2E 스모크 통과 | `hub/README.md` |
 | `ml/` | 카메라 자동 라벨링(YOLO26-pose, YOLOE 장면) · 데이터셋 · 학습 | 라벨러 실행 확인, 규칙 테스트 5 통과 | `ml/README.md` |
 | `web/` | Next.js 16 대시보드 (워터폴·타임라인·이벤트·수집·발표 모드), ESP 허브/랩 스테이션 모두 지원 | `next build` OK | `web/README.md` |
-| `app/ios/` | SwiftUI iPhone 앱 + Live Activity (XcodeGen), 허브 폴링 | 타입검사 OK, Xcode 빌드는 Mac+Xcode 필요 | `app/ios/README.md` |
+| `app/web/` | **허브 Wi-Fi 설정 웹 도구** — 크롬 Web Bluetooth로 허브 BLE 프로비저닝(Security1)을 직접 수행, 앱·서명 불필요, 오프라인 동작 | 프로토콜 자동 검증 15/15 통과 (`app/web/test/`) | `app/web/README.md` |
+| `app/ios/` | SwiftUI iPhone 앱 + Live Activity (XcodeGen), 허브 폴링 · BLE 온보딩 | 실기기 빌드·설치 확인 (팀 ID는 각자) | `app/ios/README.md` |
 | `pcb/` | CSI-NODE-PWR v2.2 (구매 완료) · **`v4/` JLCPCB PCBA 완성형 v4.0 (손납땜 = XIAO·레이더 2개)** · `future_v3/` 보관 | 노드 센서는 **CSI + 레이더뿐** · 하드웨어 경로 3가지: ① `pcb/v4/README.md` ② `docs/MINIMAL_BUILD.md` ③ `docs/PERFBOARD_NODE.md` | `pcb/v4/README.md` |
 | `enclosure/` | Fusion 360 스크립트 **v2.5** (만능기판 레이더 포켓 + 옆면 RP-SMA + 스탠드) · 출력용 2플레이트 프로젝트 | 레이캐스트 검증 56/56 · 슬라이스 경고 0건 | `enclosure/print/README.md` |
 | `bom/` | 실제 구매품 기준 BOM (추가 구매 없음) | 확정 | `bom/BOM.md` |

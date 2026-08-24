@@ -12,7 +12,7 @@
 # and tools/gcode_check.py refuses to ship a file whose extrusion leaves the bed or whose start G-code is not
 # the real A1 mini one.
 #
-# Two lessons baked in here (2026-08-22, after plate 2 printed badly):
+# Two lessons baked in here (after plate 2 printed badly):
 #   * every preset given to the CLI must be FULLY RESOLVED (tools/resolve_preset.py): `--load-settings` applies
 #     only the keys written in the file, it does not follow `inherits` chains or `include`d G-code templates,
 #     so the sliced G-code carried the PrusaSlicer default start ("G1 Z5" -- no bed levelling, no purge line)

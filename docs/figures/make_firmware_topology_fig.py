@@ -77,7 +77,7 @@ for i, ln in enumerate(["① 센서 번호 배정 (허브가 MAC 기억)", "② 
                         "    '아무도 없음' → CSI 기준선 저장", "④ 공유기 끊겨도 감지 계속, 재접속", "⑤ Wi-Fi 없으면 폰용 설정 Wi-Fi", "    'GroundingSense-Setup' 열림",
                         "⑥ 전원 껐다 켜도 번호·서버·보정 유지"]):
     ax.text(0.45, 3.15 - i * 0.34, ln, ha="left", va="center", fontsize=9.6, color=C_TXT)
-ax.text(6.5, 0.08, "2026-08-23: 허브 1 + 센서 1 연결해 검증 · 남은 센서 2대는 같은 sensor.bin 을 굽기만 하면 됨", ha="center", va="center", fontsize=9.5, color="#555")
+ax.text(6.5, 0.08, "허브 1 + 센서 3, 보드 4대 전부 검증 완료 · 보드를 늘릴 때는 같은 sensor.bin 을 굽기만 하면 됨", ha="center", va="center", fontsize=9.5, color="#555")
 
 fig.savefig(OUT, bbox_inches="tight", facecolor="white")
 print("wrote", OUT)

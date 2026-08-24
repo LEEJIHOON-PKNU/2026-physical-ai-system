@@ -16,7 +16,11 @@ firmware/*/secrets.h
 # xcode
 app/ios/*.xcodeproj/xcuserdata/
 app/ios/*.xcodeproj/project.xcworkspace/xcuserdata/
+app/ios/build/
+app/ios/local.env
 DerivedData/
+# machine-local build/debug logs
+enclosure/exports/enclosure_run.log
 # misc
 .DS_Store
 tmp/dm_*.html

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """docs/HARDWARE_GUIDE.md 의 내용을 팀원용 HTML 페이지(아티팩트)로 만든다. 그림은 data URI 로 내장."""
 import base64, os
-ROOT = "/Users/ijihun/grounding/docs/figures"
+ROOT = os.path.dirname(os.path.abspath(__file__))
 def img(name):
     b = base64.b64encode(open(os.path.join(ROOT, name), "rb").read()).decode()
     return f"data:image/png;base64,{b}"
@@ -90,7 +90,7 @@ HTML = f"""<title>노드 하드웨어 만들기</title>
 {CSS}
 <div class="wrap">
 <header class="hero">
-  <div class="eyebrow">GroundingSense · 하드웨어 가이드 · 2026-08-22</div>
+  <div class="eyebrow">GroundingSense · 하드웨어 가이드</div>
   <h1>노드 하드웨어 만들기 — 딱 이렇게 하면 된다</h1>
   <p class="lede">이 페이지 하나만 따라 하면 됩니다. 전자공학을 몰라도 되고, 모르는 말은 맨 아래 <a href="#gl">용어 5개</a>에 있습니다. 결정은 이미 내려져 있으니 고를 것도 없습니다.</p>
   <nav class="toc"><a href="#plan">결론</a><a href="#p1">PART 1 · 오늘 만드는 노드</a><a href="#p2">PART 2 · 완성형 주문</a><a href="#p3">PART 3 · 배터리</a><a href="#p4">PART 4 · 새 기판 도착 후</a><a href="#gl">용어·실수</a></nav>
@@ -98,8 +98,8 @@ HTML = f"""<title>노드 하드웨어 만들기</title>
 
 <h2 id="plan">결론 — 무엇을, 언제</h2>
 <div class="plan">
-  <div class="card"><h4>오늘 · 내일 (8/22~23)</h4><p class="big">USB 전원 노드 3대</p><p>지금 있는 초록 기판(v2.2)에 XIAO·레이더를 붙인다. 노드당 40분. 8/26 시연·영상·데이터 수집 전부 가능.</p></div>
-  <div class="card"><h4>오늘 · 10분</h4><p class="big">완성형 기판 v4.0 주문</p><p>JLCPCB가 부품 30개를 붙여서 보낸다(장바구니에 넣어 둠, $44.10+배송). 8/29~9/1 도착. 우리는 XIAO·레이더·홀더만 붙인다.</p></div>
+  <div class="card"><h4>지금 바로</h4><p class="big">USB 전원 노드 3대</p><p>지금 있는 초록 기판(v2.2)에 XIAO·레이더를 붙인다. 노드당 40분. 시연·영상·데이터 수집 전부 가능.</p></div>
+  <div class="card"><h4>10분</h4><p class="big">완성형 기판 v4.0 주문</p><p>JLCPCB가 부품 30개를 붙여서 보낸다(장바구니에 넣어 둠, $44.10+배송). 주문 후 약 1주 도착. 우리는 XIAO·레이더·홀더만 붙인다.</p></div>
   <div class="card"><h4>시간 남으면</h4><p class="big">USB 노드에 배터리</p><p>노드당 25분. 선 없이 세워 두는 시연용. 한 곳만 조심하면 된다.</p></div>
   <div class="card"><h4>9월 초</h4><p class="big">새 기판에 2개 꽂기</p><p>노드당 10분. 최종 하드웨어.</p></div>
 </div>
@@ -166,11 +166,11 @@ HTML = f"""<title>노드 하드웨어 만들기</title>
 <li>PCB 옵션은 전부 기본값. 바꿀 것: <b>PCB Qty = 5</b>. Surface Finish는 HASL(기본), 색은 아무거나.</li>
 <li>아래로 내려 <b>PCB Assembly</b> 스위치를 켠다 → <b>Economic</b> → Assembly Side <b>Top</b> → PCBA Qty <b>5</b> → <b>Confirm</b>.</li>
 <li><b>Add BOM File</b>에 <code>…JLCPCB-BOM.csv</code>, <b>Add CPL File</b>에 <code>…CPL.csv</code> → <b>Process BOM &amp; CPL</b>.</li>
-<li>부품 목록 화면: 21종 전부 매칭된다(8/22 확인). 홀더 BT1만 'Standard Only'로 체크가 꺼져 있는데 <b>그대로 둔다</b>(우리가 붙임). 이 단계까지는 이미 끝내서 <b>장바구니에 넣어 두었다</b> — 실제로는 jlcpcb.com → 장바구니 → 결제만 하면 된다.</li>
+<li>부품 목록 화면: 21종 전부 매칭된다(확인됨). 홀더 BT1만 'Standard Only'로 체크가 꺼져 있는데 <b>그대로 둔다</b>(우리가 붙임). 이 단계까지는 이미 끝내서 <b>장바구니에 넣어 두었다</b> — 실제로는 jlcpcb.com → 장바구니 → 결제만 하면 된다.</li>
 <li><b>부품 배치 미리보기</b> 화면: 그냥 <b>Next</b>. 방향이 이상하면 JLCPCB가 메일로 묻는다. 그 메일도 Claude에게 보여 주면 답을 써 준다.</li>
 <li><b>Save to Cart</b> → 체크아웃 → 배송 <b>DHL Express</b> → 결제. 주소에 <b>개인통관고유부호</b> 입력.</li>
 </ol>
-<div class="why"><b>돈.</b> JLCPCB 견적 <b>$44.10(약 6만 원)</b> + 배송 DHL 약 2~3만 원(5장 기준, 8/22 실제 견적). 도착 8/29~9/1.</div>
+<div class="why"><b>돈.</b> JLCPCB 견적 <b>$44.10(약 6만 원)</b> + 배송 DHL 약 2~3만 원(5장 기준 실제 견적). 도착은 주문 후 약 1주.</div>
 
 <h2 id="p3"><span class="tag">PART 3</span>시간 남으면 — USB 노드에 배터리 붙이기, 노드당 25분</h2>
 <p>이걸 하면 선 없이 세워 둘 수 있다. 대신 <b>한 곳(3-3)만은 틀리면 XIAO가 죽는다.</b> 급하지 않으면 안 해도 된다.</p>

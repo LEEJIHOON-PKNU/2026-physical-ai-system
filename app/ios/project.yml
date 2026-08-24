@@ -12,7 +12,8 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "5.10"
-    DEVELOPMENT_TEAM: "552FV7HW2C"   # 지훈 이 (Personal Team) — 팀원은 Xcode Signing에서 자기 팀으로
+    # 팀 ID는 저장소에 넣지 않는다 — Xcode에서는 Signing & Capabilities에서 본인 팀 선택,
+    # 명령줄에서는 ./build_install.sh (local.env 의 TEAM_ID 사용)
     CODE_SIGN_STYLE: Automatic
 targets:
   GroundingCare:
