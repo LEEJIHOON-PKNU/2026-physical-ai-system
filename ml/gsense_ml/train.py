@@ -12,7 +12,19 @@ Two models come out of one run:
   * edge model  a small decision tree on the 10 features the node computes
                 itself (EDGE_FEATURES), exported as C arrays the firmware
                 compiles (firmware/csi-node/model_params.h -> edge_model.h)
-Leave-one-session-out CV gives the honest estimate when >= 2 sessions exist.
+Leave-one-session-out CV gives the honest estimate when >= 2 sessions exist;
+with several people in the data the leave-one-PERSON-out numbers in the report
+are the honest ones (a person's own windows must never train their test).
+
+Lab-model composition (hub/gsense/context.py):
+  * temporal context: each window is extended with 1/2/4-hop lags and 4 s
+    rolling mean/max of the fused features -- a lone 2 s window cannot tell a
+    pause in walking from sitting still, its recent history can
+  * model auto-selection (--model auto): gradient boosting vs random forest,
+    picked by leave-one-person-out macro-F1 on this very dataset
+  * 4-state view: the 7-class probabilities also merge into the product's
+    부재/재실/움직임/낙상 decision (meta.merge4), reported alongside
+The board's edge tree keeps the raw 10 features (no context buffer there).
 """
 from __future__ import annotations
 
@@ -27,7 +39,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-from sklearn.model_selection import GroupKFold, cross_val_predict
+from sklearn.model_selection import GroupKFold, LeaveOneGroupOut, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
@@ -54,18 +66,22 @@ def load_db(path: str, sessions: list[str] | None):
     sys.path.insert(0, str(HUB))
     from gsense.db import DB   # noqa: E402
     db = DB(path)
-    X, y, names, groups = db.dataset(sessions)
+    X, y, names, groups, t = db.dataset(sessions, return_t=True)
+    subj = {sid: (sub or "").strip() for sid, sub in db.conn.execute("SELECT id, subject FROM sessions")}
     db.close()
     if X.size == 0:
         raise SystemExit("no labelled windows in the database yet (record a session with the camera or a protocol first)")
-    return X, y, names, groups
+    people = np.array([subj.get(g) or g for g in groups])   # person for honest CV; falls back to session id
+    return X, y, names, groups, people, t
 
 
 def load_npz(path: str):
     z = np.load(path, allow_pickle=False)
     X, y, names = z["X"], z["y"], list(z["feature_names"])
-    groups = np.array([json.loads(m)["session"] for m in z["meta"]])
-    return X, y, names, groups
+    meta = [json.loads(m) for m in z["meta"]]
+    groups = np.array([m["session"] for m in meta])
+    t = np.array([float(m.get("t", i)) for i, m in enumerate(meta)])
+    return X, y, names, groups, groups.copy(), t
 
 
 def edge_matrix(X: np.ndarray, names: list[str]) -> np.ndarray:
@@ -114,36 +130,59 @@ def main(argv=None):
     ap.add_argument("--db", help="lab-station SQLite database (hub/data/gsense.db)")
     ap.add_argument("--sessions", help="comma-separated session ids to use (default all)")
     ap.add_argument("-o", "--out", default="models/latest.pkl")
-    ap.add_argument("--model", default="hgb", choices=["hgb", "rf"])
+    ap.add_argument("--model", default="auto", choices=["auto", "hgb", "rf"])
     ap.add_argument("--export-c", help="write the edge decision tree to this header (firmware/csi-node/model_params.h)")
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
     a = ap.parse_args(argv)
 
     if a.db:
-        X, y, names, groups = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None)
+        X, y, names, groups, people, t = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None)
     elif a.dataset:
-        X, y, names, groups = load_npz(a.dataset)
+        X, y, names, groups, people, t = load_npz(a.dataset)
     else:
         raise SystemExit("give a dataset .npz or --db")
+    sys.path.insert(0, str(HUB))
+    from gsense.context import augment_matrix, augment_names   # noqa: E402
+    E = edge_matrix(X, names)                 # edge tree: raw features only (no context buffer on the board)
+    Xa, names_a = augment_matrix(X, t, groups), augment_names(names)
     labels = sorted(set(y.tolist()))
     yi = np.array([labels.index(v) for v in y])
     report: dict = {"n": int(len(y)), "classes": dict(Counter(y.tolist())), "sessions": sorted(set(groups.tolist())),
-                    "features": len(names), "model": a.model, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                    "features": len(names_a), "model": a.model, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
     print(f"[train] X={X.shape} classes={report['classes']} sessions={len(report['sessions'])}")
 
-    if a.model == "hgb":
-        clf = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06, max_leaf_nodes=15,
-                                             l2_regularization=0.5, class_weight="balanced", random_state=0)
+    def make(kind: str):
+        if kind == "hgb":
+            return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06, max_leaf_nodes=15,
+                                                  l2_regularization=0.5, class_weight="balanced", random_state=0)
+        return make_pipeline(StandardScaler(), RandomForestClassifier(400, class_weight="balanced", random_state=0, n_jobs=-1))
+
+    n_people = len(set(people.tolist()))
+    chosen = a.model
+    if a.model == "auto":
+        if n_people >= 2:
+            from sklearn.metrics import f1_score
+            scores = {}
+            for kind in ("hgb", "rf"):
+                pk = cross_val_predict(make(kind), Xa, yi, groups=people, cv=LeaveOneGroupOut())
+                scores[kind] = f1_score(yi, pk, average="macro")
+            chosen = max(scores, key=scores.get)
+            report_sel = {k: round(v, 4) for k, v in scores.items()}
+            print(f"[train] model auto-selection (leave-one-person-out macro-F1): {report_sel} -> {chosen}")
+        else:
+            chosen, report_sel = "hgb", {"note": "single person: default hgb"}
     else:
-        clf = make_pipeline(StandardScaler(), RandomForestClassifier(400, class_weight="balanced", random_state=0, n_jobs=-1))
-    E = edge_matrix(X, names)
+        report_sel = {"forced": chosen}
+    clf = make(chosen)
     edge = DecisionTreeClassifier(max_depth=a.edge_depth, min_samples_leaf=max(3, len(y) // 200), class_weight="balanced", random_state=0)
 
+    MERGE4 = {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
+              "sit": "움직임", "lie": "움직임", "fall": "낙상", "stand": "재실"}
     n_groups = len(set(groups.tolist()))
     if n_groups >= 2 and len(labels) >= 2:
         cv = GroupKFold(n_splits=min(5, n_groups))
-        pred = cross_val_predict(clf, X, yi, groups=groups, cv=cv)
+        pred = cross_val_predict(clf, Xa, yi, groups=groups, cv=cv)
         pred_e = cross_val_predict(edge, E, yi, groups=groups, cv=cv)
         print("[train] leave-session-out CV (lab model)")
         print(classification_report(yi, pred, labels=list(range(len(labels))), target_names=labels, zero_division=0))
@@ -156,15 +195,38 @@ def main(argv=None):
     else:
         print("[train] single session / class: CV skipped (record at least 2 sessions for an honest estimate)")
         report["cv"] = None
+    if n_people >= 2 and len(labels) >= 2:
+        proba = cross_val_predict(clf, Xa, yi, groups=people, cv=LeaveOneGroupOut(), method="predict_proba")
+        pred_p = np.argmax(proba, axis=1)
+        labs4 = sorted(set(MERGE4[l] for l in labels))
+        P4 = np.zeros((len(yi), len(labs4)), dtype=np.float64)
+        for j, l in enumerate(labels):
+            P4[:, labs4.index(MERGE4[l])] += proba[:, j]
+        y4 = np.array([labs4.index(MERGE4[l]) for l in y])
+        pred4 = np.argmax(P4, axis=1)
+        cm4 = confusion_matrix(y4, pred4, labels=list(range(len(labs4))))
+        report["cv_person"] = {"model_selection": report_sel, "people": sorted(set(people.tolist())),
+                               "accuracy": float(accuracy_score(yi, pred_p)),
+                               "report": classification_report(yi, pred_p, labels=list(range(len(labels))), target_names=labels, zero_division=0, output_dict=True),
+                               "merged4": {"labels": labs4, "accuracy": float(accuracy_score(y4, pred4)), "confusion": cm4.tolist()}}
+        print("[train] leave-one-PERSON-out (honest): 7-class acc %.3f | 4-state acc %.3f" % (
+            report["cv_person"]["accuracy"], report["cv_person"]["merged4"]["accuracy"]))
+    else:
+        report["cv_person"] = None
 
-    clf.fit(X, yi)
+    clf.fit(Xa, yi)
     edge.fit(E, yi)
-    report["train_accuracy"] = float(accuracy_score(yi, clf.predict(X)))
+    report["train_accuracy"] = float(accuracy_score(yi, clf.predict(Xa)))
     report["edge_train_accuracy"] = float(accuracy_score(yi, edge.predict(E)))
     report["edge_nodes"] = int(edge.tree_.node_count)
-    name = f"{a.model}-{time.strftime('%Y%m%d-%H%M')}"
-    bundle = {"clf": clf, "feature_names": names, "labels": labels,
-              "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())), "cv": report["cv"] and {"accuracy": report["cv"]["accuracy"]}}}
+    name = f"{chosen}-ctx-{time.strftime('%Y%m%d-%H%M')}"
+    bundle = {"clf": clf, "feature_names": names_a, "labels": labels,
+              "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())),
+                       "context": {"lags": [1, 2, 4], "roll": 8, "hop_s": 0.5},
+                       "merge4": MERGE4,
+                       "cv": report["cv"] and {"accuracy": report["cv"]["accuracy"]},
+                       "cv_person": report["cv_person"] and {"accuracy": report["cv_person"]["accuracy"],
+                                                            "merged4_accuracy": report["cv_person"]["merged4"]["accuracy"]}}}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "wb") as f:
         pickle.dump(bundle, f)

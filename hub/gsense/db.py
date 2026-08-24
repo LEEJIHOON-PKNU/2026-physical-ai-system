@@ -199,8 +199,8 @@ class DB:
             out["path"] = str(self.path)
             return out
 
-    def dataset(self, sessions: Optional[Iterable[str]] = None, min_per_class: int = 1):
-        """Labelled windows -> (X, y, feature_names, groups).  Mixed feature sets are aligned by name."""
+    def dataset(self, sessions: Optional[Iterable[str]] = None, min_per_class: int = 1, return_t: bool = False):
+        """Labelled windows -> (X, y, feature_names, groups[, t]).  Mixed feature sets are aligned by name."""
         with self.lock:
             self.flush()
             q = "SELECT session, t, label, feature_set, features FROM windows WHERE label IS NOT NULL AND label!=''"
@@ -209,8 +209,10 @@ class DB:
                 sl = list(sessions); q += f" AND session IN ({','.join('?' * len(sl))})"; args = tuple(sl)
             rows = self.conn.execute(q, args).fetchall()
             fsets = {r[0]: json.loads(r[1]) for r in self.conn.execute("SELECT id, names FROM feature_sets").fetchall()}
+        rows.sort(key=lambda r: (r[0], r[1]))
         if not rows:
-            return np.empty((0, 0), dtype=np.float32), np.array([]), [], np.array([])
+            e = np.empty((0, 0), dtype=np.float32), np.array([]), [], np.array([])
+            return (*e, np.array([])) if return_t else e
         names = fsets[max(fsets, key=lambda k: len(fsets[k]))]
         idx_by_set = {fid: {n: i for i, n in enumerate(nm)} for fid, nm in fsets.items()}
         X = np.zeros((len(rows), len(names)), dtype=np.float32); y = []; groups = []
@@ -223,11 +225,12 @@ class DB:
                     X[r_i, j] = v[k]
             y.append(label); groups.append(sid)
         y = np.array(y); groups = np.array(groups)
+        t_arr = np.array([r[1] for r in rows], dtype=np.float64)
         if min_per_class > 1:
             keep_labels = {l for l in set(y.tolist()) if (y == l).sum() >= min_per_class}
             m = np.array([l in keep_labels for l in y])
-            X, y, groups = X[m], y[m], groups[m]
-        return X, y, names, groups
+            X, y, groups, t_arr = X[m], y[m], groups[m], t_arr[m]
+        return (X, y, names, groups, t_arr) if return_t else (X, y, names, groups)
 
     # --------------------------------------------------------------- export
     def export_session_zip(self, sid: str, include_raw: bool = True) -> bytes:
