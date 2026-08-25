@@ -30,7 +30,8 @@ docker compose up --build            # 데이터는 ./data 에 남음
 | `gsense/protocol.py` | 펌웨어 `protocol.h`와 바이트 단위로 같은 UDP 포맷 (CSI·레이더·통계·**vital**) |
 | `gsense/store.py` | 링 버퍼 + 세션 원본 기록 (`data/sessions/<id>/csi_raw.bin`, `radar/stats/vitals/labels.jsonl`) |
 | `gsense/features.py` | 2초 창 특징 (노드가 계산하는 것과 같은 정의) |
-| `gsense/inference.py` | 규칙 엔진(노드 `fusion.cpp`와 동일) + 학습 모델(`ml/models/latest.pkl`) + v0.5 호흡/케이던스/정지시간 |
+| `gsense/inference.py` | 규칙 엔진(노드 `fusion.cpp`와 동일) + 학습 모델(`ml/models/latest.pkl`, sklearn 또는 `npnet.py` 의 numpy 신경망) + v0.5 호흡/케이던스/정지시간 |
+| `gsense/context.py` · `npnet.py` | 시간 맥락(1·2·4홉 전 + 8홉 평균·최대)과 최근 8홉 시퀀스 버퍼. `npnet.py` 는 토치 없이 도는 작은 신경망 순전파 |
 | `gsense/db.py` | **SQLite** `data/gsense.db`: sessions · labels · pose_frames · windows(특징+라벨) · vitals · states · events |
 | `gsense/collect.py` | 카메라 포즈(MediaPipe 33점 / YOLO 17점) → 자세·활동 라벨, 프로토콜(기본/낙상/호흡/일상), 창 라벨 우선순위 **수동 > 카메라 > 프로토콜** |
 | `gsense/posture.py` | `ml/gsense_ml/posture.py` 심볼릭 링크 (라벨 규칙 한 벌) |
@@ -38,6 +39,7 @@ docker compose up --build            # 데이터는 ./data 에 남음
 | `gsense/api.py` | FastAPI: 기존 API + `/api/pose`, `/api/collect/*`, `/api/vitals`, `/api/db/*`, `/api/sessions/{id}/export.zip`, `/api/dataset.npz`, `/api/train` |
 | `static/collect.html` | 팀원용 수집 페이지 (폰 브라우저에서 포즈 인식, 영상은 전송·저장 안 함) |
 | `gsense/hub.py` | 이 모든 것을 잇는 오케스트레이터 |
+| `db_peek.py` | 허브 없이 `data/gsense.db` 를 **읽기 전용**으로 들여다보는 도구. 표준 라이브러리만 쓴다 |
 | `gsense/mqtt_bridge.py`, `gsense/agent.py`, `mcp_server.py` | 선택: 팀 브로커 연동, Claude 에이전트(평가 필수 아님) |
 
 ## 수집 → 학습 흐름
@@ -45,6 +47,23 @@ docker compose up --build            # 데이터는 ./data 에 남음
 2. 이름·장소 → 프로토콜 선택 → **녹화 + 프로토콜 시작** → 지시대로 움직임 → 중지. (`docs/COLLECT.md`)
 3. 페이지에서 **DB 파일 받기**(`gsense.db`) 또는 세션 zip, `dataset.npz`.
 4. **모델 학습 시작** 버튼 → `ml/gsense_ml/train.py --db` 실행 → `ml/models/latest.pkl`(랩 스테이션이 즉시 로드) + `firmware/csi-node/model_params.h`(노드용 결정 트리; 펌웨어 재빌드 후 OTA).
+
+## 모은 데이터 확인하기
+
+학습을 돌리기 전에 DB 안에 뭐가 들어 있는지 본다. 허브를 띄우지 않아도 되고, 가상환경도 필요 없다.
+**읽기 전용**으로 열기 때문에 허브가 데이터를 쓰는 중에 실행해도 안전하다.
+
+```bash
+python3 hub/db_peek.py                     # 요약 + 라벨 분포 + 점검
+python3 hub/db_peek.py --sessions 30       # 세션 목록
+python3 hub/db_peek.py --session <id>      # 세션 하나 (누른 라벨 타임라인까지)
+python3 hub/db_peek.py --sql "SELECT ..."  # 직접 질의 (SELECT 만 통과시킨다)
+python3 hub/db_peek.py --html --open       # 브라우저로 볼 파일 하나
+```
+
+점검이 보는 것은 개수가 아니라 **학습이 될 데이터인지**다. 창이 10개 미만이라 통째로 빠질 클래스,
+한두 세션에서만 나와서 그 방을 외우게 될 클래스, 한 라벨로 쏠린 분포, 라벨 없는 창의 비율,
+끝나지 않은 세션, 특징 블롭의 NaN 을 짚어 준다.
 
 ## API 요약 (ESP 허브와 같은 모양 + 랩 전용)
 공통: `/api/health state nodes links events timeline thresholds calibrate record/* sessions nodes/{id}/cmd`, `/ws`.

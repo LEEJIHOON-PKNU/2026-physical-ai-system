@@ -50,3 +50,26 @@ def test_unordered_rows_ok():
     perm = rng.permutation(10)
     off2 = augment_matrix(X[perm], t[perm], sess[perm])
     assert np.allclose(off[perm], off2)
+
+
+def test_sequence_offline_online_identical_and_padding():
+    from gsense.context import SEQ, sequence_matrix, sequence_names
+    rng = np.random.default_rng(2)
+    X = rng.normal(size=(20, 3)).astype(np.float32)
+    t = np.arange(20) * 0.5
+    sess = np.array(["s1"] * 9 + ["s2"] * 11)
+    off = sequence_matrix(X, t, sess, SEQ)
+    assert off.shape == (20, 3 * SEQ)
+    names = sequence_names(["a", "b", "c"], SEQ)
+    assert len(names) == 3 * SEQ and names[-3:] == ["a~s0", "b~s0", "c~s0"] and names[0] == f"a~s{SEQ - 1}"
+    cb = ContextBuffer()
+    for i in range(9):
+        cb.push(float(t[i]), X[i])
+        assert np.allclose(off[i], cb.sequence(SEQ))
+    cb2 = ContextBuffer()
+    for i in range(9, 20):
+        cb2.push(float(t[i]), X[i])
+        assert np.allclose(off[i], cb2.sequence(SEQ))
+    # first row of a session: every step padded with that row; last block is always the current row
+    assert np.allclose(off[0].reshape(SEQ, 3), np.repeat(X[0][None], SEQ, axis=0))
+    assert np.allclose(off[8].reshape(SEQ, 3)[-1], X[8]) and np.allclose(off[8].reshape(SEQ, 3)[0], X[1])

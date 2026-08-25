@@ -1,0 +1,6971 @@
+{
+ "files": {
+  "path": "gsense.db",
+  "exists": true,
+  "bytes": 8392704,
+  "wal_bytes": 0,
+  "shm_exists": true
+ },
+ "integrity": "ok",
+ "integrity_detail": [
+  "ok"
+ ],
+ "time": "2026-08-25T12:21:36",
+ "feature_sets": [
+  [
+   1,
+   86
+  ]
+ ],
+ "tables": {
+  "sessions": 209,
+  "labels": 288,
+  "pose_frames": 2083,
+  "windows": 6059,
+  "vitals": 3889,
+  "states": 3490,
+  "events": 849
+ },
+ "sessions": [
+  {
+   "id": "20260824-171958-빈방",
+   "name": "빈방",
+   "subject": "빈방",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 63.9,
+   "open": false,
+   "windows": 128,
+   "labelled": 10,
+   "labels": {
+    "empty": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 2,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "empty"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-172112-빈방",
+   "name": "빈방",
+   "subject": "빈방",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 37.2,
+   "open": true,
+   "windows": 75,
+   "labelled": 10,
+   "labels": {
+    "empty": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "empty"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 57,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-181724-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-181923-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.8,
+   "open": false,
+   "windows": 12,
+   "labelled": 11,
+   "labels": {
+    "walk": 11
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.485,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-181934-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-181942-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-181950-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182005-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.7,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182016-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "walk": 11
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182029-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182037-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.485,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182045-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182105-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.488,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182116-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.486,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182127-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.504,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182135-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182147-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182201-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182211-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182250-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 8,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.502,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182259-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182309-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 6.2,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 2,
+   "warmup": 3,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182322-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182333-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 5,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.485,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182346-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182356-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182406-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182419-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182429-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 2,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182444-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.488,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182453-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 1,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182512-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182525-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182537-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "still": 11
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182552-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182603-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.501,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182615-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182626-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 7,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182636-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182650-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182705-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 2,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.486,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182721-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182732-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 6.1,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 2,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182744-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182758-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182815-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182828-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182841-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.487,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182900-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182917-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182929-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.486,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-182951-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183328-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183339-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.503,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183348-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "still": 11
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183406-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 10,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183418-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183429-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 6,
+   "links_max": 9,
+   "radars_min": 2,
+   "radars_max": 3,
+   "dead": 0,
+   "warmup": 2,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183448-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183502-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183516-박세은",
+   "name": "박세은",
+   "subject": "박세은",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183542-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183601-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.485,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183615-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 2,
+   "warmup": 1,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183626-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183634-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 4,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183642-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183651-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.501,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183700-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183710-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.501,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183719-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183727-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 8,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.503,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183735-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183744-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.7,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183753-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183801-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 7,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183809-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.8,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183818-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "run": 11
+   },
+   "links_min": 4,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183827-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "run": 11
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183835-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183843-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183852-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183859-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 7,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.503,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183908-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 9,
+   "links_max": 9,
+   "radars_min": 3,
+   "radars_max": 3,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183916-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183926-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "lie": 11
+   },
+   "links_min": 8,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183936-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183947-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-183957-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.2,
+   "open": false,
+   "windows": 8,
+   "labelled": 8,
+   "labels": {
+    "lie": 8
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184006-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184016-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184026-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184036-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184049-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184058-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184230-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "still": 11
+   },
+   "links_min": 8,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184456-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184508-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 2,
+   "hop_s": 0.501,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184521-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "sit": 11
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.486,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184540-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.503,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184549-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184602-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "sit": 11
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184613-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.489,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184625-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "sit": 11
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.484,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184639-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184648-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184656-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184704-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "sit": 11
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184712-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-184720-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 6,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185224-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185255-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185304-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185312-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185328-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185336-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185344-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.508,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185353-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185401-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 2,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185409-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185428-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 1,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185437-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 1,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185450-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.8,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.505,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185506-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185515-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185524-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 4,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 4,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185533-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 1,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 8,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185542-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185553-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185611-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "walk": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185632-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185642-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.504,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185651-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185701-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185711-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185720-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185729-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "run": 11
+   },
+   "links_min": 2,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185745-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185753-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 7,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185802-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "run": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 7,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "run"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185843-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185855-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185906-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "lie": 11
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185920-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185931-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 2,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-185957-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190010-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.7,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190021-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190034-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.49,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190048-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "lie": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "lie"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190145-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190154-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190205-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 8,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 2,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190215-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190226-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 6.2,
+   "open": false,
+   "windows": 13,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 1,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190237-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "sit": 11
+   },
+   "links_min": 9,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190250-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.506,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190311-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190327-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.498,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-190337-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "sit": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "sit"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191106-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.7,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191129-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191153-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191211-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191228-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "fall": 11
+   },
+   "links_min": 4,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191253-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.488,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191309-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191324-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 8,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.497,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191354-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 3,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191423-나민교",
+   "name": "나민교",
+   "subject": "나민교",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.5,
+   "open": false,
+   "windows": 12,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 6,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191622-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.491,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191634-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191654-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191709-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191727-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.493,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191749-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.6,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.502,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191805-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 10,
+   "warmup": 0,
+   "hop_s": 0.501,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191821-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.504,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191839-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.505,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191854-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.503,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-191918-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 10,
+   "warmup": 0,
+   "hop_s": 0.506,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192044-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192058-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192152-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.501,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192209-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.507,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192321-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 9,
+   "labels": {
+    "fall": 9
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.508,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192333-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192347-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 10,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192401-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192412-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192445-이건",
+   "name": "이건",
+   "subject": "이건",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "fall": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 10,
+   "warmup": 0,
+   "hop_s": 0.505,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192626-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.506,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192644-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.4,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.509,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192654-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 11,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-192703-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 10,
+   "labelled": 10,
+   "labels": {
+    "still": 10
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 10,
+   "warmup": 0,
+   "hop_s": 0.502,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-220223-team",
+   "name": "team",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 5.3,
+   "open": false,
+   "windows": 11,
+   "labelled": 11,
+   "labels": {
+    "fall": 11
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 1,
+   "press_labels": [
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": true
+  },
+  {
+   "id": "20260824-221131-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 207.9,
+   "open": false,
+   "windows": 164,
+   "labelled": 164,
+   "labels": {
+    "fall": 164
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.496,
+   "gaps": 6,
+   "presses": 15,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-221720-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 130.6,
+   "open": false,
+   "windows": 104,
+   "labelled": 104,
+   "labels": {
+    "stand": 1,
+    "fall": 103
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 46,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 5,
+   "presses": 11,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 2026,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-221953-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 152.4,
+   "open": false,
+   "windows": 159,
+   "labelled": 158,
+   "labels": {
+    "fall": 158
+   },
+   "links_min": 0,
+   "links_max": 0,
+   "radars_min": 0,
+   "radars_max": 0,
+   "dead": 159,
+   "warmup": 0,
+   "hop_s": 0.5,
+   "gaps": 8,
+   "presses": 16,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-222500-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 130.1,
+   "open": false,
+   "windows": 123,
+   "labelled": 123,
+   "labels": {
+    "fall": 123
+   },
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 5,
+   "presses": 13,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-222738-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 96.4,
+   "open": false,
+   "windows": 82,
+   "labelled": 81,
+   "labels": {
+    "fall": 81
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 2,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 4,
+   "presses": 10,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-222959-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 129.3,
+   "open": false,
+   "windows": 90,
+   "labelled": 89,
+   "labels": {
+    "fall": 89
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.492,
+   "gaps": 6,
+   "presses": 13,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-223222-이지훈",
+   "name": "이지훈",
+   "subject": "이지훈",
+   "room": "강의실",
+   "scenario": "",
+   "duration_s": 103.7,
+   "open": false,
+   "windows": 79,
+   "labelled": 78,
+   "labels": {
+    "fall": 78
+   },
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 5,
+   "presses": 11,
+   "press_labels": [
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still",
+    "fall",
+    "still"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-230344-test",
+   "name": "test",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 58.6,
+   "open": false,
+   "windows": 118,
+   "labelled": 118,
+   "labels": {
+    "empty": 101,
+    "still": 4,
+    "walk": 13
+   },
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 3,
+   "press_labels": [
+    "empty",
+    "still",
+    "walk"
+   ],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-230545-test",
+   "name": "test",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 77.9,
+   "open": false,
+   "windows": 157,
+   "labelled": 0,
+   "labels": {},
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 0,
+   "press_labels": [],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-230706-test",
+   "name": "test",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 77.0,
+   "open": false,
+   "windows": 155,
+   "labelled": 0,
+   "labels": {},
+   "links_min": 1,
+   "links_max": 12,
+   "radars_min": 3,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 1,
+   "hop_s": 0.496,
+   "gaps": 0,
+   "presses": 0,
+   "press_labels": [],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-230823-debugtest",
+   "name": "debugtest",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 62.7,
+   "open": false,
+   "windows": 127,
+   "labelled": 0,
+   "labels": {},
+   "links_min": 11,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.494,
+   "gaps": 0,
+   "presses": 0,
+   "press_labels": [],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-230927-debugtest2",
+   "name": "debugtest2",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 40.6,
+   "open": false,
+   "windows": 82,
+   "labelled": 0,
+   "labels": {},
+   "links_min": 12,
+   "links_max": 12,
+   "radars_min": 4,
+   "radars_max": 4,
+   "dead": 0,
+   "warmup": 0,
+   "hop_s": 0.495,
+   "gaps": 0,
+   "presses": 0,
+   "press_labels": [],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  },
+  {
+   "id": "20260824-231018-test",
+   "name": "test",
+   "subject": "",
+   "room": "",
+   "scenario": "",
+   "duration_s": 1143.5,
+   "open": true,
+   "windows": 2301,
+   "labelled": 0,
+   "labels": {},
+   "links_min": 0,
+   "links_max": 12,
+   "radars_min": 0,
+   "radars_max": 4,
+   "dead": 1163,
+   "warmup": 1,
+   "hop_s": 0.499,
+   "gaps": 0,
+   "presses": 0,
+   "press_labels": [],
+   "camera_labels": 0,
+   "pose_frames": 0,
+   "feature_sets": [
+    1
+   ],
+   "quick": false
+  }
+ ],
+ "effective": {
+  "n_rows": 6059,
+  "n_labelled": 2106,
+  "n_train": 1909,
+  "dropped_dead": {
+   "walk": 2,
+   "fall": 163,
+   "still": 32
+  },
+  "per_person": {
+   "빈방": {
+    "empty": 184
+   },
+   "박세은": {
+    "walk": 84,
+    "run": 83,
+    "sit": 82,
+    "still": 161,
+    "lie": 85
+   },
+   "이건": {
+    "still": 24,
+    "walk": 92,
+    "run": 96,
+    "lie": 82,
+    "sit": 118,
+    "fall": 30
+   },
+   "나민교": {
+    "still": 83,
+    "walk": 84,
+    "run": 84,
+    "lie": 83,
+    "sit": 84,
+    "fall": 61
+   },
+   "20260824-220223-team": {
+    "fall": 7
+   },
+   "이지훈": {
+    "fall": 190
+   },
+   "20260824-230344-test": {
+    "empty": 99,
+    "still": 2,
+    "walk": 11
+   }
+  },
+  "classes": {
+   "empty": 283,
+   "walk": 271,
+   "run": 263,
+   "sit": 284,
+   "still": 270,
+   "lie": 250,
+   "fall": 288
+  },
+  "people": [
+   "20260824-220223-team",
+   "20260824-230344-test",
+   "나민교",
+   "박세은",
+   "빈방",
+   "이건",
+   "이지훈"
+  ],
+  "features": {
+   "rows": 1909,
+   "cols": 86,
+   "nan": 0,
+   "inf": 0,
+   "constant": [
+    "v_breath_conf"
+   ],
+   "duplicate_rows": 0,
+   "csi_rate_hz_mean": {
+    "p10": 33.0,
+    "median": 41.6
+   }
+  },
+  "feature_names": [
+   "csi_motion_index_max",
+   "csi_motion_index_mean",
+   "csi_motion_p90_max",
+   "csi_motion_p90_mean",
+   "csi_mean_amp_max",
+   "csi_mean_amp_mean",
+   "csi_amp_trend_max",
+   "csi_amp_trend_mean",
+   "csi_spec_lf_max",
+   "csi_spec_lf_mean",
+   "csi_spec_mf_max",
+   "csi_spec_mf_mean",
+   "csi_spec_hf_max",
+   "csi_spec_hf_mean",
+   "csi_peak_jerk_max",
+   "csi_peak_jerk_mean",
+   "csi_corr_lag1_max",
+   "csi_corr_lag1_mean",
+   "csi_rate_hz_max",
+   "csi_rate_hz_mean",
+   "csi_rssi_std_max",
+   "csi_rssi_std_mean",
+   "n_links",
+   "r_state_max",
+   "r_state_mean",
+   "r_mov_cm_max",
+   "r_mov_cm_mean",
+   "r_mov_e_max",
+   "r_mov_e_mean",
+   "r_stat_cm_max",
+   "r_stat_cm_mean",
+   "r_stat_e_max",
+   "r_stat_e_mean",
+   "r_det_cm_max",
+   "r_det_cm_mean",
+   "r_mov_e_mean_max",
+   "r_mov_e_mean_mean",
+   "r_mov_e_max_max",
+   "r_mov_e_max_mean",
+   "r_stat_e_mean_max",
+   "r_stat_e_mean_mean",
+   "r_mov_cm_std_max",
+   "r_mov_cm_std_mean",
+   "r_presence_frac_max",
+   "r_presence_frac_mean",
+   "r_gm0_max",
+   "r_gm0_mean",
+   "r_gm1_max",
+   "r_gm1_mean",
+   "r_gm2_max",
+   "r_gm2_mean",
+   "r_gm3_max",
+   "r_gm3_mean",
+   "r_gm4_max",
+   "r_gm4_mean",
+   "r_gm5_max",
+   "r_gm5_mean",
+   "r_gm6_max",
+   "r_gm6_mean",
+   "r_gm7_max",
+   "r_gm7_mean",
+   "r_gm8_max",
+   "r_gm8_mean",
+   "r_gs0_max",
+   "r_gs0_mean",
+   "r_gs1_max",
+   "r_gs1_mean",
+   "r_gs2_max",
+   "r_gs2_mean",
+   "r_gs3_max",
+   "r_gs3_mean",
+   "r_gs4_max",
+   "r_gs4_mean",
+   "r_gs5_max",
+   "r_gs5_mean",
+   "r_gs6_max",
+   "r_gs6_mean",
+   "r_gs7_max",
+   "r_gs7_mean",
+   "r_gs8_max",
+   "r_gs8_mean",
+   "n_radars",
+   "v_cadence_hz",
+   "v_periodicity",
+   "v_breath_conf",
+   "v_still_s"
+  ],
+  "trim_lead": 1.0,
+  "fall_span": 4.0,
+  "fall_min_jerk": null
+ },
+ "warnings": [
+  "중지되지 않은 세션 2개 (20260824-172112-빈방, 20260824-231018-test). 길이가 없고 창이 계속 쌓였을 수 있다.",
+  "라벨이 하나도 없는 세션 5개, 창 2822개는 학습에 안 들어간다 (20260824-230545-test, 20260824-230706-test, 20260824-230823-debugtest …).",
+  "링크가 내내 0개(무신호)인 세션 21개, 창 374개. 라벨이 있어도 학습에서 빠진다. 라벨: {'fall': 24, 'still': 12}",
+  "녹화 시작 직후 링크 예열 구간이 있는 세션 140개, 예열 창 171개. 빠른 캡처마다 새 녹화를 열면 앞 1~3 초가 빈다. 긴 녹화 하나를 켜 둔 채 버튼만 바꿔 누르는 편이 낫다.",
+  "5 초 빠른 캡처 세션 194개. 앞 1.0 s 를 잘라내면 캡처당 창 5~6개만 남는다. 같은 동작을 20~30 초 이어서 찍는 편이 창 수와 시간 맥락 모두에 유리하다.",
+  "이름(subject) 없는 라벨 세션 2개 (20260824-220223-team, 20260824-230344-test). 사람 단위 검증에서 세션마다 다른 사람으로 취급된다. 수집 페이지에서 이름을 꼭 넣는다.",
+  "박세은: fall 부족(각 20창 미만). 이 사람을 빼고 검증할 때 해당 클래스는 평가에 안 잡힌다.",
+  "이지훈: still, walk, run, sit, lie 부족(각 20창 미만). 이 사람을 빼고 검증할 때 해당 클래스는 평가에 안 잡힌다.",
+  "라벨은 있지만 무신호라 버린 창 197개: {'walk': 2, 'fall': 163, 'still': 32}",
+  "값이 하나뿐인 특징 열 1개: v_breath_conf"
+ ],
+ "verdict": "학습 가능. 사람 단위 교차검증도 뜻이 있다."
+}

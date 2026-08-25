@@ -19,7 +19,7 @@ from typing import Optional
 import numpy as np
 
 from . import features as F
-from .context import ContextBuffer, augment_names
+from .context import ContextBuffer, augment_names, sequence_names
 from .smoother import ActivitySmoother
 from .store import Store
 
@@ -70,6 +70,8 @@ class ModelBundle:
         self.labels: list[str] = obj["labels"]
         self.meta: dict = obj.get("meta", {})
         self.wants_context: bool = bool(self.meta.get("context"))
+        # sequence models (numpy nets from zoo "tcn") take the last N raw rows instead of the lag/rolling vector
+        self.seq_len: int = int(self.meta.get("sequence") or 0)
         # a bundle trained on CSI features must not judge from a dead stream
         # (zero-filled CSI looks like the sensor-dead fall windows of old data)
         self.needs_csi: bool = any(n.split("~")[0].startswith("csi_") for n in self.feature_names)
@@ -108,7 +110,7 @@ class Engine:
         self.state = RoomState()
         self.baseline: Optional[float] = None
         self.ctx = ContextBuffer()                    # temporal-context features for the lab model
-        self._names_a: tuple[list[str], list[str]] = ([], [])   # cache: raw names -> augmented names
+        self._names_a: tuple[list[str], list[str]] = ([], [])   # cache: raw names -> augmented / sequence names
         self.smoother = ActivitySmoother()            # EMA + 히스테리시스 + 전이 개연성 + 낙상 fast-path
         self._quiet: deque = deque(maxlen=240)        # radar-absent motion samples for auto-calibration
         self.last_x: Optional[np.ndarray] = None
@@ -218,11 +220,14 @@ class Engine:
         if model_ready:
             try:
                 x_in, names_in = x, names
-                if self.model.wants_context:
-                    x_in = self.ctx.push(now, x)
+                if self.model.wants_context or self.model.seq_len:
+                    x_in = self.ctx.push(now, x)             # one push per hop; history shared by both views
                     if self._names_a[0] != names:
-                        self._names_a = (list(names), augment_names(names))
+                        self._names_a = (list(names), sequence_names(names, self.model.seq_len) if self.model.seq_len
+                                         else augment_names(names))
                     names_in = self._names_a[1]
+                    if self.model.seq_len:
+                        x_in = self.ctx.sequence(self.model.seq_len)
                 if hasattr(self.model.clf, "predict_proba"):
                     labs = self.model.labels
                     p = self.model.predict_proba(x_in, names_in)

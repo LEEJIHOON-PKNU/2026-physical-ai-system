@@ -20,8 +20,10 @@ Lab-model composition (hub/gsense/context.py):
   * temporal context: each window is extended with 1/2/4-hop lags and 4 s
     rolling mean/max of the fused features -- a lone 2 s window cannot tell a
     pause in walking from sitting still, its recent history can
-  * model auto-selection (--model auto): gradient boosting vs random forest,
-    picked by leave-one-person-out macro-F1 on this very dataset
+  * model auto-selection (--model auto): the zoo shortlist (gsense_ml.zoo
+    DEFAULT_AUTO) is raced by leave-one-person-out macro-F1 on this very
+    dataset; --model <name> picks any zoo candidate (rf, et, hgb, logreg, svm,
+    mlp, dnn, tcn) -- see gsense_ml.bench for the full comparison
   * 4-state view: the 7-class probabilities also merge into the product's
     부재/재실/움직임/낙상 decision (meta.merge4), reported alongside
 The board's edge tree keeps the raw 10 features (no context buffer there).
@@ -37,15 +39,31 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from dataclasses import dataclass
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import GroupKFold, LeaveOneGroupOut, cross_val_predict
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 from sklearn.base import BaseEstimator, ClassifierMixin, clone
 from sklearn.tree import DecisionTreeClassifier
 
+from . import zoo
+
 HUB = Path(__file__).resolve().parents[2] / "hub"
+sys.path.insert(0, str(HUB))
+
+# product view of the 7 activities (hub state4): 앉기·눕기 "동작"은 짧고 끝나면 사람이 방에 머무는
+# 상태라 재실로 합친다 (움직임에 넣는 A안과 실측 비교: 사람 전이 4분류 0.696 -> 0.755, macro-F1 0.332 -> 0.491)
+MERGE4 = {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
+          "sit": "재실", "lie": "재실", "fall": "낙상", "stand": "재실"}
+ENG4 = {"empty": "absent", "still": "present", "walk": "moving", "run": "moving",
+        "sit": "present", "lie": "present", "fall": "fall", "stand": "present"}
+MERGE4_STATES = {"absent": "부재", "present": "재실", "moving": "움직임", "fall": "낙상"}
+
+# feature views: which raw (pre-context) columns a model may see
+VIEWS = {
+    "all":   lambda n: True,
+    "csi":   lambda n: n.startswith("csi_") or n == "n_links" or n.startswith("v_"),
+    "radar": lambda n: n.startswith("r_") or n == "n_radars",
+}
 
 # firmware edge_model.h feature order  ->  (fused feature name, scale)
 EDGE_FEATURES = [
@@ -116,14 +134,29 @@ class AugmentedClassifier(BaseEstimator, ClassifierMixin):
         return self.base_.predict_proba(X)
 
 
-def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5, fall_min_jerk: float | None = 0.25):
+# Label rules, chosen by `gsense_ml.bench --label-sweep` on the real data (ml/models/LABEL_SWEEP.md):
+#   * quick captures have a countdown before the press, so the action is already under way
+#     at the press: trimming 2.5 s cut the fall itself (motion peaks 1-3.5 s after the press)
+#   * a fall press used to stay "fall" until the next press, so the seconds of lying still on
+#     the mat taught the model "fall = stillness" (person-transfer 4-state F1 0.43 -> 0.54,
+#     fall recall 0.18 -> 0.36, fall precision 0.45 -> 0.98 once capped)
+TRIM_LEAD = 1.0          # seconds after a press left unlabelled
+FALL_SPAN = 4.0          # seconds a 'fall' press stays "fall"; later windows unlabelled
+FALL_MIN_JERK = None     # legacy filter; in real data every class exceeds 0.25 so it only removed dead windows
+
+
+def load_db(path: str, sessions: list[str] | None, trim_lead: float = TRIM_LEAD, fall_min_jerk: float | None = FALL_MIN_JERK,
+            fall_span: float | None = FALL_SPAN):
     """Load windows and, for manually labelled sessions, REBUILD the labels from
     the button-press timeline (stored rows in gsense.db stay untouched):
       * a press labels every window from press+trim_lead until the next press or
         the session end -- recovering the tails the old 3 s expiry dropped
         (incl. the unlabelled empty-room windows of the 빈방 sessions)
-      * the first trim_lead seconds after a press are unlabelled: with no
+      * the first trim_lead seconds after a press are unlabelled: without a
         countdown they contain "getting into position", not the labelled action
+      * a 'fall' press labels only its first fall_span seconds: the fall is a
+        2-3 s event, what follows is lying still on the mat and must not teach
+        the model "fall = stillness" (those windows are left unlabelled)
     Sessions without manual presses (camera-labelled) keep their stored labels."""
     sys.path.insert(0, str(HUB))
     from gsense.db import DB   # noqa: E402
@@ -148,6 +181,8 @@ def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5, fall_
                 else:
                     break
             new = prev[1] if prev is not None and ti >= prev[0] + trim_lead else ""
+            if new == "fall" and fall_span is not None and ti > prev[0] + fall_span:
+                new = ""                       # post-fall stillness, not the fall
             old = y[i]
             if new and not old:
                 recovered += 1
@@ -155,7 +190,8 @@ def load_db(path: str, sessions: list[str] | None, trim_lead: float = 2.5, fall_
                 trimmed += 1
             y[i] = new
     if recovered or trimmed:
-        print(f"[train] manual-label rebuild (lead trim {trim_lead}s): +{recovered} tail windows recovered, -{trimmed} lead windows trimmed")
+        print(f"[train] manual-label rebuild (lead trim {trim_lead}s, fall span {fall_span}s): "
+              f"+{recovered} tail windows recovered, -{trimmed} lead/post-fall windows unlabelled")
     # a manual "fall" press stays in effect until the next press or session end, so a clip
     # recorded as still -> fall -> still (stand there, fall, lie still, stop) labels the
     # stillness before/after the fall as "fall" too.  A real fall is an impulsive motion
@@ -179,6 +215,69 @@ def load_npz(path: str):
     groups = np.array([m["session"] for m in meta])
     t = np.array([float(m.get("t", i)) for i, m in enumerate(meta)])
     return X, y, names, groups, groups.copy(), t
+
+
+@dataclass
+class Data:
+    """Every window of the timeline (labelled or not) so temporal context can be
+    built exactly as live inference sees it; `mask()` then picks the training rows."""
+    X: np.ndarray
+    y: np.ndarray
+    names: list[str]
+    groups: np.ndarray
+    people: np.ndarray
+    t: np.ndarray
+
+    def mask(self, view: str = "all") -> np.ndarray:
+        keep = np.array([bool(v) for v in self.y])
+        # sensor-dead windows never reach a CSI model in deployment (Engine consults it only
+        # while CSI links are live), so they must not teach it either -- half the old fall
+        # windows had zero links and the model learned "no signal = fall"
+        if view != "radar" and "n_links" in self.names:
+            keep &= self.X[:, self.names.index("n_links")] >= 1
+        return keep
+
+
+def load_data(db: str | None = None, npz: str | None = None, sessions: list[str] | None = None,
+              trim_lead: float = TRIM_LEAD, fall_min_jerk: float | None = FALL_MIN_JERK, fall_span: float | None = FALL_SPAN) -> Data:
+    if db:
+        X, y, names, groups, people, t = load_db(db, sessions, trim_lead=trim_lead, fall_min_jerk=fall_min_jerk, fall_span=fall_span)
+    elif npz:
+        X, y, names, groups, people, t = load_npz(npz)
+    else:
+        raise SystemExit("give a dataset .npz or --db")
+    return Data(X, np.array([str(v) for v in y], dtype=object), list(names), np.asarray(groups), np.asarray(people), np.asarray(t, dtype=float))
+
+
+def make_input(d: Data, view: str = "all", kind: str = "context") -> tuple[np.ndarray, list[str]]:
+    """Model input for every row of the timeline: feature view -> temporal expansion.
+    kind: context (lags + rolling, zoo default) | sequence (last SEQ raw rows) | raw."""
+    from gsense.context import SEQ, augment_matrix, augment_names, sequence_matrix, sequence_names   # noqa: E402
+    idx = [i for i, n in enumerate(d.names) if VIEWS[view](n)]
+    Xv = d.X[:, idx]
+    names_v = [d.names[i] for i in idx]
+    if kind == "context":
+        return augment_matrix(Xv, d.t, d.groups), augment_names(names_v)
+    if kind == "sequence":
+        return sequence_matrix(Xv, d.t, d.groups, SEQ), sequence_names(names_v, SEQ)
+    if kind == "raw":
+        return Xv.astype(np.float32), names_v
+    raise ValueError(kind)
+
+
+def make_bundle(clf, names_in: list[str], labels: list[str], name: str, kind: str, n: int, sessions: list[str],
+                algo: str, merge4: dict, cv: dict | None, cv_person: dict | None) -> dict:
+    """What the hub loads (ModelBundle). Only the shippable estimator goes in: no augmentation
+    wrapper, no torch."""
+    from gsense.context import LAGS, ROLL, SEQ   # noqa: E402
+    return {"clf": zoo.shippable(clf), "feature_names": list(names_in), "labels": list(labels),
+            "meta": {"name": name, "n": int(n), "sessions": sessions, "algo": algo,
+                     "context": {"lags": list(LAGS), "roll": ROLL, "hop_s": 0.5} if kind == "context" else None,
+                     "sequence": SEQ if kind == "sequence" else None,
+                     "merge4": merge4,
+                     "cv": cv and {"accuracy": cv["accuracy"]},
+                     "cv_person": cv_person and {"accuracy": cv_person["accuracy"],
+                                                 "merged4_accuracy": cv_person["merged4"]["accuracy"]}}}
 
 
 def edge_matrix(X: np.ndarray, names: list[str]) -> np.ndarray:
@@ -227,71 +326,57 @@ def main(argv=None):
     ap.add_argument("--db", help="lab-station SQLite database (hub/data/gsense.db)")
     ap.add_argument("--sessions", help="comma-separated session ids to use (default all)")
     ap.add_argument("-o", "--out", default="models/latest.pkl")
-    ap.add_argument("--model", default="auto", choices=["auto", "hgb", "rf"])
+    ap.add_argument("--model", default="auto", choices=["auto"] + list(zoo.MODELS),
+                    help="auto = race the zoo shortlist by leave-one-person-out macro-F1; or any zoo name "
+                         "(rf, et, hgb, logreg, svm, mlp, dnn, tcn -- see gsense_ml.zoo)")
     ap.add_argument("--export-c", help="write the edge decision tree to this header (firmware/csi-node/model_params.h)")
     ap.add_argument("--edge-depth", type=int, default=6)
     ap.add_argument("--report", help="write metrics JSON here")
     ap.add_argument("--name", default="GroundingSun", help="model display name (shown by the hub as meta.name)")
     ap.add_argument("--states4", action="store_true",
                     help="train directly on the 4 product states (absent/present/moving/fall) instead of 7 activities")
-    ap.add_argument("--features", default="all", choices=["all", "radar"],
-                    help="radar: radar-only feature set (immune to CSI stream warm-up)")
+    ap.add_argument("--features", default="all", choices=list(VIEWS),
+                    help="radar: radar-only feature set (immune to CSI stream warm-up); csi: CSI + vitals only")
     ap.add_argument("--augment", type=int, default=1,
                     help="augmented copies of every training row (0 = off); fold-internal, test rows untouched. "
                          "1 chosen by sweep: fall recall 0.32->0.38, 4-state macro-F1 +0.013, more copies add nothing")
-    ap.add_argument("--trim-lead", type=float, default=2.5,
-                    help="seconds after a manual button press to leave unlabelled (getting-into-position time; "
-                         "2.5 chosen by sweep: best person-transfer macro-F1, fall recall 0.20->0.32)")
-    ap.add_argument("--fall-min-jerk", type=float, default=0.25,
-                    help="drop 'fall'-labelled windows below this peak-jerk (same threshold rules.py uses for "
-                         "'impulsive') -- a sticky fall label also covers the still seconds before/after the "
-                         "fall itself; 0 or negative disables this filter")
+    ap.add_argument("--trim-lead", type=float, default=TRIM_LEAD,
+                    help="seconds after a manual button press to leave unlabelled (getting-into-position time). "
+                         "Default tuned by `gsense_ml.bench --label-sweep` on the real data")
+    ap.add_argument("--fall-span", type=float, default=FALL_SPAN,
+                    help="a 'fall' press labels only its first N seconds (the fall itself); later windows are "
+                         "lying still on the mat and stay unlabelled. 0 or negative = until the next press")
+    ap.add_argument("--fall-min-jerk", type=float, default=FALL_MIN_JERK or 0.0,
+                    help="drop 'fall' windows below this peak-jerk. Off by default: in the real data every class "
+                         "exceeds 0.25 (jerk measures link noise, not impacts), so the old filter only removed dead windows")
     a = ap.parse_args(argv)
     fall_min_jerk = a.fall_min_jerk if a.fall_min_jerk and a.fall_min_jerk > 0 else None
+    fall_span = a.fall_span if a.fall_span and a.fall_span > 0 else None
 
-    if a.db:
-        X, y, names, groups, people, t = load_db(a.db, [s for s in a.sessions.split(",") if s] if a.sessions else None,
-                                                 trim_lead=a.trim_lead, fall_min_jerk=fall_min_jerk)
-    elif a.dataset:
-        X, y, names, groups, people, t = load_npz(a.dataset)
-    else:
-        raise SystemExit("give a dataset .npz or --db")
-    sys.path.insert(0, str(HUB))
-    from gsense.context import augment_matrix, augment_names   # noqa: E402
-    Xa = augment_matrix(X, t, groups)         # context over the FULL timeline (matches what live inference sees),
-    keep = np.array([bool(v) for v in y])     # then unlabelled / trimmed windows leave the training set
-    # sensor-dead windows never reach the model in deployment (Engine consults it
-    # only while CSI links are live), so they must not teach it either -- half the
-    # fall windows had zero links and the model learned "no signal = fall"
-    if a.features != "radar" and "n_links" in names:
-        alive = X[:, names.index("n_links")] >= 1
-        if (~alive).sum():
-            print(f"[train] dropped {int((keep & ~alive).sum())} sensor-dead labelled windows (n_links=0)")
-        keep &= alive
-    X, Xa, groups, people, t = X[keep], Xa[keep], groups[keep], people[keep], t[keep]
-    y = np.array([str(v) for v in y[keep]])
-    ENG4 = {"empty": "absent", "still": "present", "walk": "moving", "run": "moving",
-            "sit": "present", "lie": "present", "fall": "fall", "stand": "present"}
+    d = load_data(a.db, a.dataset, [s for s in a.sessions.split(",") if s] if a.sessions else None,
+                  trim_lead=a.trim_lead, fall_min_jerk=fall_min_jerk, fall_span=fall_span)
+    kind = zoo.input_kind(a.model) if a.model != "auto" else "context"
+    Xa_full, names_a = make_input(d, a.features, kind)   # context over the FULL timeline (what live inference sees),
+    keep = d.mask(a.features)                             # then unlabelled / trimmed / sensor-dead windows leave the set
+    labelled = np.array([bool(v) for v in d.y])
+    if (labelled & ~keep).sum():
+        print(f"[train] dropped {int((labelled & ~keep).sum())} sensor-dead labelled windows (n_links=0)")
+    X, Xa, groups, people, t = d.X[keep], Xa_full[keep], d.groups[keep], d.people[keep], d.t[keep]
+    names = d.names
+    y = np.array([str(v) for v in d.y[keep]])
     if a.states4:
         y = np.array([ENG4[v] for v in y])
     E = edge_matrix(X, names)                 # edge tree: raw features only (no context buffer on the board)
-    names_a = augment_names(names)
-    if a.features == "radar":
-        keep_f = [i for i, n in enumerate(names_a) if n.split("~")[0].startswith("r_") or n.split("~")[0] == "n_radars"]
-        Xa = Xa[:, keep_f]
-        names_a = [names_a[i] for i in keep_f]
-        print(f"[train] radar-only features: {len(names_a)}")
+    if a.features != "all":
+        print(f"[train] {a.features}-only features: {len(names_a)} ({kind})")
     labels = sorted(set(y.tolist()))
     yi = np.array([labels.index(v) for v in y])
     report: dict = {"n": int(len(y)), "classes": dict(Counter(y.tolist())), "sessions": sorted(set(groups.tolist())),
-                    "features": len(names_a), "model": a.model, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+                    "features": len(names_a), "model": a.model, "time": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                    "label_rules": {"trim_lead": a.trim_lead, "fall_span": fall_span, "fall_min_jerk": fall_min_jerk}}
     print(f"[train] X={X.shape} classes={report['classes']} sessions={len(report['sessions'])}")
 
-    def make(kind: str):
-        if kind == "hgb":
-            return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.06, max_leaf_nodes=15,
-                                                  l2_regularization=0.5, class_weight="balanced", random_state=0)
-        return make_pipeline(StandardScaler(), RandomForestClassifier(400, class_weight="balanced", random_state=0, n_jobs=-1))
+    make = zoo.make
 
     n_people = len(set(people.tolist()))
     chosen = a.model
@@ -299,14 +384,14 @@ def main(argv=None):
         if n_people >= 2:
             from sklearn.metrics import f1_score
             scores = {}
-            for kind in ("hgb", "rf"):
-                pk = cross_val_predict(make(kind), Xa, yi, groups=people, cv=LeaveOneGroupOut())
-                scores[kind] = f1_score(yi, pk, average="macro")
+            for cand in [c for c in zoo.DEFAULT_AUTO if c in zoo.available()]:
+                pk = cross_val_predict(make(cand), Xa, yi, groups=people, cv=LeaveOneGroupOut())
+                scores[cand] = f1_score(yi, pk, average="macro")
             chosen = max(scores, key=scores.get)
             report_sel = {k: round(v, 4) for k, v in scores.items()}
             print(f"[train] model auto-selection (leave-one-person-out macro-F1): {report_sel} -> {chosen}")
         else:
-            chosen, report_sel = "hgb", {"note": "single person: default hgb"}
+            chosen, report_sel = zoo.DEFAULT, {"note": f"single person: default {zoo.DEFAULT}"}
     else:
         report_sel = {"forced": chosen}
     clf = make(chosen)
@@ -314,11 +399,7 @@ def main(argv=None):
         clf = AugmentedClassifier(clf, names_a, copies=a.augment)
     edge = DecisionTreeClassifier(max_depth=a.edge_depth, min_samples_leaf=max(3, len(y) // 200), class_weight="balanced", random_state=0)
 
-    # 앉기·눕기 "동작"은 짧고 끝나면 사람이 방에 머무는 상태라 재실로 합친다
-    # (움직임에 넣는 A안과 실측 비교: 사람 전이 4분류 0.696 -> 0.755, macro-F1 0.332 -> 0.491)
-    MERGE4 = ({"absent": "부재", "present": "재실", "moving": "움직임", "fall": "낙상"} if a.states4 else
-              {"empty": "부재", "still": "재실", "walk": "움직임", "run": "움직임",
-               "sit": "재실", "lie": "재실", "fall": "낙상", "stand": "재실"})
+    merge4 = MERGE4_STATES if a.states4 else MERGE4
     n_groups = len(set(groups.tolist()))
     if n_groups >= 2 and len(labels) >= 2:
         cv = GroupKFold(n_splits=min(5, n_groups))
@@ -338,11 +419,11 @@ def main(argv=None):
     if n_people >= 2 and len(labels) >= 2:
         proba = cross_val_predict(clf, Xa, yi, groups=people, cv=LeaveOneGroupOut(), method="predict_proba")
         pred_p = np.argmax(proba, axis=1)
-        labs4 = sorted(set(MERGE4[l] for l in labels))
+        labs4 = sorted(set(merge4[l] for l in labels))
         P4 = np.zeros((len(yi), len(labs4)), dtype=np.float64)
         for j, l in enumerate(labels):
-            P4[:, labs4.index(MERGE4[l])] += proba[:, j]
-        y4 = np.array([labs4.index(MERGE4[l]) for l in y])
+            P4[:, labs4.index(merge4[l])] += proba[:, j]
+        y4 = np.array([labs4.index(merge4[l]) for l in y])
         pred4 = np.argmax(P4, axis=1)
         cm4 = confusion_matrix(y4, pred4, labels=list(range(len(labs4))))
         report["cv_person"] = {"model_selection": report_sel, "people": sorted(set(people.tolist())),
@@ -359,17 +440,13 @@ def main(argv=None):
     report["train_accuracy"] = float(accuracy_score(yi, clf.predict(Xa)))
     report["edge_train_accuracy"] = float(accuracy_score(yi, edge.predict(E)))
     report["edge_nodes"] = int(edge.tree_.node_count)
-    name = f"{a.name}-{time.strftime('%Y%m%d-%H%M')}"
-    # ship the fitted inner estimator: augmentation only exists at fit time,
-    # and the hub venv must be able to unpickle the bundle without this module
-    ship = clf.base_ if isinstance(clf, AugmentedClassifier) else clf
-    bundle = {"clf": ship, "feature_names": names_a, "labels": labels,
-              "meta": {"name": name, "n": int(len(y)), "sessions": sorted(set(groups.tolist())),
-                       "algo": chosen, "context": {"lags": [1, 2, 4], "roll": 8, "hop_s": 0.5},
-                       "merge4": MERGE4,
-                       "cv": report["cv"] and {"accuracy": report["cv"]["accuracy"]},
-                       "cv_person": report["cv_person"] and {"accuracy": report["cv_person"]["accuracy"],
-                                                            "merged4_accuracy": report["cv_person"]["merged4"]["accuracy"]}}}
+    name = f"{a.name}-{chosen}-{time.strftime('%Y%m%d-%H%M')}"
+    # ship the fitted inner estimator: augmentation only exists at fit time, torch only
+    # at training time, and the hub venv must unpickle the bundle without either
+    bundle = make_bundle(clf, names_a, labels, name, kind, len(y), sorted(set(groups.tolist())), chosen, merge4,
+                         report["cv"], report["cv_person"])
+    report["algo"] = chosen
+    report["input"] = kind
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "wb") as f:
         pickle.dump(bundle, f)

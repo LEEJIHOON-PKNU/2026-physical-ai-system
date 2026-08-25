@@ -32,7 +32,8 @@ GroundingSense 의 Wi-Fi CSI 와 24 GHz 레이더를 어떤 모델에 먹일지 
 |---|---|---|---|---|---|
 | A. 규칙 | 허브 보드 | 임계값 + 상태기계 (`fusion.cpp`) | motion, jerk, 레이더 에너지 | absent / still / moving / fall | **동작 중** (자동 보정 포함) |
 | B. 경량 ML | 허브 보드 | **결정 트리** (`ml/train.py --export-c` → `model_params.h`) | 10개 특징 (motion, jerk, cadence, 주기성, 레이더 4, 호흡 신뢰도, 정지시간) | 활동 6클래스 | **파이프라인 동작** (수집 페이지 "모델 학습" 버튼) |
-| C. 딥러닝 | 서버 (노트북 → 클라우드) | **1D-CNN + BiGRU** (아래) | 링크 12 × 4 s(200 프레임) × 부반송파 64(다운샘플) 진폭 + 레이더 10 Hz 시퀀스 | 활동 6클래스 + 재실 + 인원(0/1/2+) 멀티헤드 | **설계 완료, 학습 스크립트 골격 `ml/gsense_ml/deep.py`** |
+| C. 서버 모델 동물원 | 서버 (노트북) | 후보 8종 (`ml/gsense_ml/zoo.py`): 트리 3종, 선형, SVM, MLP, **PyTorch MLP(dnn)**, **PyTorch 1D-CNN(tcn)** | 특징 창 86개 + 시간 맥락(맥락 벡터 516개) 또는 최근 8홉 시퀀스 | 활동 7클래스 → 4분류 병합 | **동작 중**. 같은 기준으로 벤치마크(`bench.py`), 고른 것이 `latest.pkl` |
+| D. 원본 CSI 딥러닝 | 서버 (노트북 → 클라우드) | **1D-CNN + BiGRU** (아래) | 링크 12 × 4 s(200 프레임) × 부반송파 64(다운샘플) 진폭 + 레이더 10 Hz 시퀀스 | 활동 6클래스 + 재실 + 인원(0/1/2+) 멀티헤드 | 설계 완료, 골격 `ml/gsense_ml/deep.py`. 원본 CSI 가 시간 단위로 쌓이면 시작 |
 
 ### 랩 모델 구성 (latest.pkl)
 
@@ -44,6 +45,26 @@ GroundingSense 의 Wi-Fi CSI 와 24 GHz 레이더를 어떤 모델에 먹일지 
 4. 두 분류 체계 동시 산출. 7클래스(활동 세부)로 학습하고, 확률을 합쳐 4분류(부재·재실·움직임·낙상) 판정을 같이 낸다(`meta.merge4`). 추론(`inference.py`)은 확률을 EMA로 평활하고 도전 클래스가 확실히 이길 때만 라벨을 바꿔(히스테리시스) 화면 깜빡임을 없애며, `state4`로 4분류를 함께 내보낸다.
 
 낙상은 모델과 별개로 규칙 엔진(저크 임펄스 후 정지)이 이중으로 감시한다.
+
+### 모델 동물원 (zoo.py)과 고르는 기준
+
+모델 후보는 `ml/gsense_ml/zoo.py` 에만 등록한다. `train.py --model <이름>` 이 그 이름으로 배포본을 만들고,
+`bench.py` 가 전 후보를 같은 데이터·같은 기준으로 겨루게 한다.
+
+| 이름 | 입력 | 무엇 | 배포 파일 안 |
+|---|---|---|---|
+| rf / et / hgb | 맥락 벡터 | 랜덤 포레스트 / 엑스트라 트리 / 그래디언트 부스팅 | sklearn |
+| logreg / svm / mlp | 맥락 벡터 | 선형 기준선 / RBF SVM / sklearn MLP | sklearn |
+| dnn | 맥락 벡터 | PyTorch MLP 256-128 | numpy 순전파(`hub/gsense/npnet.py`). 토치 없음 |
+| tcn | 최근 8홉 시퀀스 | PyTorch 1D-CNN 64-64, 시간축 평균+최대 풀링 | numpy 순전파. 토치 없음 |
+
+- 입력 두 가지. 맥락 벡터(`context.augment_matrix`)는 창 특징에 1·2·4홉 전 값과 최근 8홉 평균·최대를 붙인 516차원.
+  시퀀스(`context.sequence_matrix`)는 최근 8홉 원본 행 86 × 8. 허브의 `ContextBuffer` 가 라이브에서 둘 다 같은 규칙으로 만든다.
+- 토치 모델은 학습이 끝나면 가중치를 numpy 배열로 내보낸다. 허브 가상환경에는 토치가 없고, 0.5초마다 창 하나를 판정하는 데
+  큰 런타임이 필요 없기 때문이다. 내보낸 그물의 출력이 토치 출력과 같은지 테스트가 확인한다(`ml/tests/test_zoo.py`).
+- 고르는 기준은 순서대로 ① 사람 한 명 빼기 4분류 macro-F1 ② 낙상 재현율 ③ 배포 스택(smoother 통과 뒤) 4분류 F1 ④ 크기.
+  세션 단위 CV 는 같은 사람이 양쪽에 섞여 낙관적이므로 참고만 한다.
+- 결과 표는 `ml/models/BENCHMARK.md`, 데이터 쪽 검증은 `ml/models/DATA_REPORT.md`(`validate.py`).
 
 
 ### C. 딥러닝 구조 (PyTorch)
@@ -64,6 +85,8 @@ GroundingSense 의 Wi-Fi CSI 와 24 GHz 레이더를 어떤 모델에 먹일지 
 
 1. 수집은 `docs/COLLECT.md` 대로. 폰 카메라 라벨로 6분 프로토콜 → 낙상 5회(매트) → 호흡 3분. 장소를 바꿔 2회 이상.
 2. 학습: 수집 페이지 **모델 학습** 버튼(= `ml/train.py`) → 정확도 확인 → 허브 OTA(`scripts/ota.sh`).
-3. 딥러닝: `ml/.venv/bin/python -m gsense_ml.deep --db hub/data/gsense.db --epochs 30` (골격; 데이터가 쌓이면 실행).
+3. 검증과 비교: `cd ml && .venv/bin/python -m gsense_ml.validate --report models/DATA_REPORT.md` 로 데이터를 점검하고,
+   `.venv/bin/python -m gsense_ml.bench --save` 로 후보 8종을 겨루게 한 뒤 `train.py --model <이름>` 으로 배포본을 만든다.
+4. 원본 CSI 딥러닝: `ml/.venv/bin/python -m gsense_ml.deep --db hub/data/gsense.db --epochs 30` (골격; 원본 CSI 가 쌓이면 실행).
 
 관련 코드: `ml/gsense_ml/`(features·train·posture), `hub/gsense/features.py`, `firmware/csi-node/dsp.h`.

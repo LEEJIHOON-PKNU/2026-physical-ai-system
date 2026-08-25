@@ -98,7 +98,7 @@ class NotesReq(BaseModel):
 
 class TrainReq(BaseModel):
     sessions: Optional[list[str]] = None
-    model: str = "hgb"
+    model: str = "rf-lite"      # any ml/gsense_ml/zoo.py name, or "auto" (races the shortlist by leave-one-person-out F1)
     export_firmware: bool = True
 
 

@@ -6,6 +6,7 @@ hub/data/
 hub/data-smoke/
 ml/data/
 ml/models/*.pkl
+ml/models/zoo/*.pkl
 *.pt
 # node
 web/node_modules/

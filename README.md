@@ -15,7 +15,7 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 | **허브를 Wi-Fi에 연결 (팀원 기본, 설치 없음)** | **[pknu-leejihoon.github.io/groundingsense-setup](https://pknu-leejihoon.github.io/groundingsense-setup/)** | 노트북 크롬으로 링크만 열면 됨 (블루투스) · 설명 [app/web/README.md](app/web/README.md) |
 | 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 인두 없이 점퍼선 5가닥, 케이스에 넣고 끝 (노드당 10분) |
 | 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
-| 딥러닝 모델 설계 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) | 데이터 → 규칙 → 결정 트리 → 1D-CNN+BiGRU |
+| 모델 설계 · 후보 비교 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) · [ml/models/MODELS.md](ml/models/MODELS.md) | 데이터 → 규칙 → 결정 트리 → 서버 모델 동물원 8종(트리·SVM·MLP·PyTorch) 같은 기준으로 벤치마크 |
 | 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
 | 서버(랩 스테이션) | [hub/README.md](hub/README.md) | 비콘·요약 패킷·API·DB |
 | iPhone 앱 (대시보드·알림·Live Activity, 선택) | [app/ios/README.md](app/ios/README.md) | Xcode로 설치 (무료 서명은 7일) |
@@ -54,7 +54,7 @@ claude                      # Claude Code 실행 (https://claude.com/claude-code
 | `firmware/csi-node/` | 노드 펌웨어 **v0.7**: 한 소스 → **`hub.bin`(1대) + `sensor.bin`(3대 동일, 설정 0)**. 허브가 센서 번호 자동 배정, 서버 자동 발견(비콘) + 1 Hz 요약 패킷, **레이더 기반 빈 방 자동 보정**, Wi-Fi 는 블루투스로 설정(USB 아님), 공유기 끊겨도 감지 지속 · CSI 특징 + **호흡수·보행 케이던스(dsp.h)**, 레이더, 웹 API, 온디바이스 활동 분류기, 구역/인원, 수면, 경계, 낙상 후 호흡 확인, 앱·웹 알림, HA MQTT, OTA(허브) | 컴파일 OK hub 1,797,392 B · sensor 1,062,864 B (OTA 슬롯 1,966,080 안) · DSP 호스트 테스트 OK · **보드 4대에서 검증** | **`docs/FIRMWARE_GUIDE.md`** → `firmware/csi-node/README.md` |
 | `firmware/alert-unit/` | **(선택)** 키트 보드(XIAO ESP32S3) OLED·부저·네오픽셀 알림 유닛. 허브가 ESP-NOW 로 뿌리는 상태(+호흡·수면·경계)를 받는다 | 컴파일 OK 941 KB | 스케치 상단 주석 |
 | `hub/` | **랩 스테이션**(노트북): 원본 CSI 기록 · 룰/ML 추론 · FastAPI/WS · MQTT · 시뮬레이터 (LLM 에이전트는 선택) | 단위 7 + E2E 스모크 통과 | `hub/README.md` |
-| `ml/` | 카메라 자동 라벨링(YOLO26-pose, YOLOE 장면) · 데이터셋 · 학습 | 라벨러 실행 확인, 규칙 테스트 5 통과 | `ml/README.md` |
+| `ml/` | 카메라 자동 라벨링(YOLO26-pose, YOLOE 장면) · DB 검증(`validate.py`) · 모델 동물원 8종(`zoo.py`) · 벤치마크(`bench.py`) · 학습(`train.py`) | 실데이터로 후보 8종 사람 빼기 검증 완료(`ml/models/BENCHMARK.md`), 테스트 통과 | `ml/README.md` |
 | `web/` | Next.js 16 대시보드 (워터폴·타임라인·이벤트·수집·발표 모드), ESP 허브/랩 스테이션 모두 지원 | `next build` OK | `web/README.md` |
 | `app/web/` | **허브 Wi-Fi 설정 웹 도구**. 크롬 Web Bluetooth 로 허브 BLE 프로비저닝(Security1)을 직접 한다. 앱도 서명도 필요 없고 오프라인에서도 돈다 | 프로토콜 자동 검증 15/15 통과 (`app/web/test/`) | `app/web/README.md` |
 | `app/ios/` | SwiftUI iPhone 앱 + Live Activity (XcodeGen), 허브 폴링 · BLE 온보딩 | 실기기 빌드·설치 확인 (팀 ID는 각자) | `app/ios/README.md` |

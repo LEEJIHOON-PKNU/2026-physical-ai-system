@@ -48,7 +48,7 @@ def load_lineup(models_dir: Path):
     from gsense.inference import ModelBundle
     deployed = _md5(models_dir / "latest.pkl") if (models_dir / "latest.pkl").exists() else ""
     rows = []
-    for p in sorted(models_dir.glob("*.pkl")):
+    for p in sorted(models_dir.glob("*.pkl")) + sorted((models_dir / "zoo").glob("*.pkl")):
         if p.name == "latest.pkl":
             continue
         try:
@@ -62,7 +62,7 @@ def load_lineup(models_dir: Path):
         rep_p = p.with_name(p.stem + "_report.json")
         rep = json.loads(rep_p.read_text()) if rep_p.exists() else {}
         cvp = rep.get("cv_person") or {}
-        rows.append({"file": p.name, "ok": ok, "name": m.meta.get("name", "?"),
+        rows.append({"file": p.relative_to(models_dir).as_posix(), "ok": ok, "name": m.meta.get("name", "?"),
                      "classes": len(m.labels), "feats": len(m.feature_names),
                      "mb": round(p.stat().st_size / 1048576, 1),
                      "sess_cv": (rep.get("cv") or {}).get("accuracy"),
@@ -75,19 +75,19 @@ def load_lineup(models_dir: Path):
 
 def print_table(rows) -> None:
     f = lambda v: "  -- " if v is None else f"{v:5.3f}"
-    print(f"{'모델':<24}{'클래스':>4}{'MB':>6}  {'세션CV':>6} {'사람CV':>6} {'4분류':>6} {'낙상재현':>7}  비고")
+    print(f"{'모델':<28}{'클래스':>4}{'MB':>6}  {'세션CV':>6} {'사람CV':>6} {'4분류':>6} {'낙상재현':>7}  비고")
     for r in rows:
         if not r["ok"]:
-            print(f"{r['file']:<24}  로드 실패: {r.get('err')}")
+            print(f"{r['file']:<28}  로드 실패: {r.get('err')}")
             continue
         note = "<- 배포 중 (latest.pkl)" if r["deployed"] else ""
-        print(f"{r['file']:<24}{r['classes']:>4}{r['mb']:>6}  {f(r['sess_cv'])} {f(r['person_cv'])} "
+        print(f"{r['file']:<28}{r['classes']:>4}{r['mb']:>6}  {f(r['sess_cv'])} {f(r['person_cv'])} "
               f"{f(r['state4_cv'])} {f(r['fall'])}  {note}")
     print("\n  세션CV = 세션 하나 빼고(낙관적) / 사람CV = 사람 한 명 빼고(정직) / 4분류 = 부재·재실·움직임·낙상")
 
 
 def replay(rows, db_path: str, sid: str) -> None:
-    from gsense.context import ContextBuffer, augment_names
+    from gsense.context import ContextBuffer, augment_names, sequence_names
     from gsense.db import DB
     from gsense.smoother import ActivitySmoother
     db = DB(db_path)
@@ -106,7 +106,7 @@ def replay(rows, db_path: str, sid: str) -> None:
             continue
         m = r["bundle"]
         cb, sm = ContextBuffer(), ActivitySmoother()
-        na = augment_names(names) if m.wants_context else names
+        na = sequence_names(names, m.seq_len) if m.seq_len else (augment_names(names) if m.wants_context else names)
         nl_i = names.index("n_links") if "n_links" in names else None
         nr_i = names.index("n_radars") if "n_radars" in names else None
         out = []
@@ -115,7 +115,11 @@ def replay(rows, db_path: str, sid: str) -> None:
             if dead:
                 out.append("-")                    # 배포 가드: CSI 죽으면 모델 대신 규칙 엔진
                 continue
-            x_in = cb.push(float(t[i]), X[i]) if m.wants_context else X[i]
+            x_in = X[i]
+            if m.wants_context or m.seq_len:
+                x_in = cb.push(float(t[i]), X[i])
+                if m.seq_len:
+                    x_in = cb.sequence(m.seq_len)
             act, _ = sm.update(m.predict_proba(x_in, na), m.labels)
             out.append(act)
         lab = np.array(y)[order]
@@ -123,7 +127,7 @@ def replay(rows, db_path: str, sid: str) -> None:
         pairs = [(o, g) for o, g in zip(np.array(out)[mvalid], lab[mvalid]) if o != "-"]
         agree = float(np.mean([KO.get(o, "?") == KO.get(str(g), "?") or (o in ("walk", "run") and str(g) in ("walk", "run"))
                                for o, g in pairs])) if pairs else float("nan")
-        print(f"{r['file']:<24} {''.join('-' if o == '-' else KO.get(o, '?') for o in out)}   일치 {agree:.0%} (- = 규칙 후퇴)")
+        print(f"{r['file']:<28} {''.join('-' if o == '-' else KO.get(o, '?') for o in out)}   일치 {agree:.0%} (- = 규칙 후퇴)")
 
 
 def main(argv=None):

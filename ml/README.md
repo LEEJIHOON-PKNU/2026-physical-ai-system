@@ -24,7 +24,42 @@ cd ml
 .venv/bin/python -m gsense_ml.dataset ../hub/data/sessions/20260821-* -o data/dataset.npz
 .venv/bin/python -m gsense_ml.train data/dataset.npz -o models/latest.pkl     # 허브가 자동으로 읽음 (GS_MODEL)
 ```
-세션을 단위로 교차검증(leave-session-out)한 정밀도/재현율 표가 출력된다. 발표 자료에 그대로 쓴다.
+세션을 단위로 교차검증(leave-session-out)한 정밀도/재현율 표가 출력된다. 사람이 2명 이상이면 "사람 한 명 빼고 학습"
+수치가 같이 나오는데, 그쪽이 정직한 수치다(같은 사람이 학습·평가에 섞이면 낙관적으로 나온다).
+
+## DB 검증 (학습 전에 한 번)
+
+```bash
+.venv/bin/python -m gsense_ml.validate --report models/DATA_REPORT.md
+```
+DB 를 읽기만 하고 다음을 보고한다. 파일 무결성, 세션마다 창 수·라벨·링크 수, 무신호(링크 0) 창, 녹화 직후 예열 창,
+학습에 실제로 들어가는 사람 × 클래스 표, 특징 값 이상(NaN·상수 열·중복 행), 그리고 "어느 사람의 어느 클래스가 비어서
+사람 빼기 검증이 흔들리는지". 결과는 `models/DATA_REPORT.md` 에 남는다.
+
+## 모델 동물원과 벤치마크
+
+후보 모델은 `gsense_ml/zoo.py` 한 곳에 등록돼 있고, `train.py --model <이름>` 과 `bench.py` 가 이름으로 꺼내 쓴다.
+
+| 이름 | 입력 | 무엇 |
+|---|---|---|
+| `rf` | 맥락 벡터 | 랜덤 포레스트 (기본) |
+| `et` | 맥락 벡터 | 엑스트라 트리 |
+| `hgb` | 맥락 벡터 | 히스토그램 그래디언트 부스팅 |
+| `logreg` | 맥락 벡터 | 로지스틱 회귀 (선형 기준선) |
+| `svm` | 맥락 벡터 | RBF SVM |
+| `mlp` | 맥락 벡터 | sklearn 다층 퍼셉트론 |
+| `dnn` | 맥락 벡터 | PyTorch 다층 퍼셉트론. 학습 뒤 numpy 순전파(`hub/gsense/npnet.py`)로 내보내 허브에 토치 없이 돈다 |
+| `tcn` | 최근 8홉 시퀀스 | PyTorch 1D-CNN. 최근 4초의 원본 특징 행을 시간축 그대로 본다. 역시 numpy 로 내보냄 |
+
+맥락 벡터 = 창 특징 + 1·2·4홉 전 값 + 최근 8홉 평균·최대(`hub/gsense/context.py`). 시퀀스 = 최근 8홉 원본 행. 둘 다 허브가
+라이브에서 똑같이 만들어 넣으므로(`ContextBuffer.push` / `.sequence`) 학습과 추론이 어긋나지 않는다.
+
+```bash
+.venv/bin/python -m gsense_ml.bench --save            # 전 후보를 같은 기준(사람 한 명 빼기)으로 학습·검증, models/zoo/ 에 저장
+.venv/bin/python -m gsense_ml.bench --models rf,et,tcn --quick    # 일부만, 세션CV 생략
+.venv/bin/python -m gsense_ml.train --db ../hub/data/gsense.db --model et -o models/latest.pkl   # 고른 모델로 배포본 학습
+```
+결과 표는 `models/BENCHMARK.md`, 모델 고르는 기준과 현재 라인업은 `models/MODELS.md`.
 
 ## 라벨 규칙 (`gsense_ml/posture.py`, 단위 테스트 있음)
 
@@ -35,7 +70,7 @@ cd ml
 
 ## 파일
 
-`gsense_ml/labeler.py` 카메라 라벨러 · `posture.py` 자세/활동 규칙 · `dataset.py` 창 단위 특징+라벨 · `train.py` HGB/RF 학습 · `record_session.py` 수집 CLI · `tests/` 규칙 테스트.
+`gsense_ml/labeler.py` 카메라 라벨러 · `posture.py` 자세/활동 규칙 · `dataset.py` 창 단위 특징+라벨 · `validate.py` DB 검증 · `zoo.py` 후보 모델 등록 · `train.py` 학습·배포본 생성 · `bench.py` 후보 비교 · `compare.py` 저장된 모델 로드 검증·세션 재생 · `record_session.py` 수집 CLI · `tests/`.
 모델/특징 코드는 허브와 **같은 파일**(`hub/gsense/features.py`)을 쓰므로 학습과 실시간 추론이 어긋나지 않는다.
 
 ## DB에서 바로 학습 + 노드용 결정 트리 내보내기
