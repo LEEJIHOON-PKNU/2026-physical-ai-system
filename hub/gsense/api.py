@@ -352,6 +352,12 @@ def dataset(sessions: Optional[str] = None):
 _train = {"running": False, "log": "", "report": None, "started": 0.0, "finished": 0.0, "cmd": ""}
 
 
+def _report_path() -> Path:
+    """Metrics JSON next to the model the hub actually loads (GS_MODEL): models/latest.pkl -> models/latest_report.json."""
+    m = Path(C.MODEL_PATH)
+    return m.with_name(m.stem + "_report.json")
+
+
 def _train_worker(cmd: list[str]):
     _train.update(running=True, log="", report=None, started=time.time(), finished=0.0, cmd=" ".join(cmd))
     try:
@@ -359,7 +365,7 @@ def _train_worker(cmd: list[str]):
         for line in p.stdout:
             _train["log"] = (_train["log"] + line)[-20000:]
         p.wait()
-        rep = C.ML_DIR / "models" / "latest_report.json"
+        rep = _report_path()
         if rep.exists():
             _train["report"] = json.loads(rep.read_text())
         _train["log"] += f"\n[exit {p.returncode}]"
@@ -392,8 +398,10 @@ def train(req: TrainReq):
     if not py.exists():
         py = Path("python3")
     hub.db.flush()
-    cmd = [str(py), "-m", "gsense_ml.train", "--db", str(C.DB_PATH), "-o", "models/latest.pkl", "--model", req.model,
-           "--report", "models/latest_report.json"]
+    # write where this hub loads from (GS_MODEL). The e2e smoke runs a throwaway hub with its own
+    # GS_MODEL so a test train never overwrites the real ml/models/latest.pkl
+    cmd = [str(py), "-m", "gsense_ml.train", "--db", str(C.DB_PATH), "-o", str(C.MODEL_PATH), "--model", req.model,
+           "--report", str(_report_path())]
     if req.sessions:
         cmd += ["--sessions", ",".join(req.sessions)]
     if req.export_firmware:

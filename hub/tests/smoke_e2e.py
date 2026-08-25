@@ -9,7 +9,8 @@ import httpx, websockets
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PY = str(ROOT / ".venv" / "bin" / "python")
 DATA = ROOT / "data-smoke"
-env = dict(os.environ, GS_MQTT="0", GS_API_PORT="8011", GS_HTTPS_PORT="0", GS_UDP_PORT="5011", GS_DATA_DIR=str(DATA))
+env = dict(os.environ, GS_MQTT="0", GS_API_PORT="8011", GS_HTTPS_PORT="0", GS_UDP_PORT="5011", GS_DATA_DIR=str(DATA),
+           GS_MODEL=str(DATA / "latest.pkl"))     # the /api/train step must not overwrite the real ml/models/latest.pkl
 import shutil; shutil.rmtree(DATA, ignore_errors=True)
 hub = subprocess.Popen([PY, "main.py"], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
 base = "http://127.0.0.1:8011"
