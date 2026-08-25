@@ -217,8 +217,10 @@ def load_npz(path: str):
     y = np.array([LEGACY_LABELS.get(str(v), str(v)) for v in y])
     meta = [json.loads(m) for m in z["meta"]]
     groups = np.array([m["session"] for m in meta])
+    # curate.py 가 쓴 npz 는 사람도 같이 들고 있다.  없으면 예전처럼 세션을 사람 자리에 쓴다.
+    people = np.array([str(m.get("person") or m["session"]) for m in meta])
     t = np.array([float(m.get("t", i)) for i, m in enumerate(meta)])
-    return X, y, names, groups, groups.copy(), t
+    return X, y, names, groups, people, t
 
 
 @dataclass
