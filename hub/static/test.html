@@ -12,9 +12,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"A
 .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
 h1{font-size:18px;margin:4px 0 14px}
 .sub{color:var(--mute);font-size:13px;margin:-8px 0 16px}
-#big{font-size:15vmin;font-weight:800;text-align:center;line-height:1;margin:10px 0}
+#big{font-size:15vmin;font-weight:800;text-align:center;line-height:1;margin:10px 0;transition:color .2s}
+#big.watch{font-size:7vmin;color:var(--mute);font-weight:700}
+#big.fall{color:var(--crit);animation:flash 1s infinite}
+@keyframes flash{50%{opacity:.5}}
 #conf{text-align:center;color:var(--ink2);font-size:16px;margin-bottom:8px}
 #state{text-align:center;font-size:14px;color:var(--mute)}
+#fallcount{text-align:center;font-size:13px;color:var(--mute);margin-top:4px}
 .meta{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .meta div{text-align:center;min-width:70px}
 .meta b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
@@ -38,7 +42,7 @@ button:disabled{opacity:.4;cursor:default}
 </head>
 <body><div class="w">
 <h1>모델 테스트</h1>
-<div class="sub">지금 예측되는 활동을 실시간으로 보여줍니다. 값이 바뀔 때마다 아래 표에 기록되니, 방금 한 동작이랑 맞는지 눈으로 확인하세요.</div>
+<div class="sub">평소엔 "감시 중"만 표시하고, <b>낙상이 감지될 때만</b> 크게 뜹니다. 여러 번 넘어져봐도 매번 다시 뜨도록 자동으로 초기화됩니다 -- 감지될 때마다 아래 표에 기록.</div>
 
 <div class="c">
   <div class="row"><span id="recdot" class="dot"></span><b id="rectxt">대기</b></div>
@@ -50,9 +54,10 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 
 <div class="c">
-  <div id="big">연결 중…</div>
+  <div id="big" class="watch">연결 중…</div>
   <div id="conf"></div>
   <div id="state"></div>
+  <div id="fallcount"></div>
   <div class="meta">
     <div><b id="nodes">–</b><span>노드</span></div>
     <div><b id="motion">–</b><span>모션</span></div>
@@ -62,7 +67,7 @@ button:disabled{opacity:.4;cursor:default}
 </div>
 
 <div class="c">
-  <h1 style="font-size:14px;margin-bottom:8px">기록 (값이 바뀐 시점만)</h1>
+  <h1 style="font-size:14px;margin-bottom:8px">낙상 감지 기록 (감지될 때마다 한 줄)</h1>
   <div class="log">
     <table><thead><tr><th>시각</th><th>활동</th><th>신뢰도</th><th>상태</th></tr></thead><tbody id="log"></tbody></table>
   </div>
@@ -74,13 +79,15 @@ const ST = {absent:"부재", present_still:"재실 · 정지", moving:"활동 �
 const $ = id => document.getElementById(id);
 const api = (p, o) => fetch(p, o).then(r => r.json());
 const post = (p, b) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(b || {})});
-let status = {}, lastActivity = null;
+let status = {}, wasFall = false, fallCount = 0;
 const rows = [];
 
 window.startTest = async () => {
   if (status.recording) return;
   const btn = $("startbtn");
   btn.disabled = true;
+  fallCount = 0; wasFall = false;
+  $("fallcount").textContent = "";
   // no countdown, no label -- this just flips recording on so the model has data to run on;
   // the session isn't for training data, so there's no hand-motion contamination to guard against
   await post("/api/record/start", {name: "test", meta: {device: navigator.userAgent.slice(0, 60)}});
@@ -89,14 +96,13 @@ window.startTest = async () => {
 };
 window.stopSession = async () => { await post("/api/record/stop"); await tick(); };
 
-function logRow(t, activity, conf, state) {
-  rows.unshift({t, activity, conf, state});
+function logRow(t, conf, state) {
+  rows.unshift({t, conf, state});
   if (rows.length > 200) rows.pop();
   const tb = $("log");
   tb.innerHTML = rows.map(r => {
     const time = new Date(r.t * 1000).toLocaleTimeString("ko-KR", {hour12: false});
-    const isFall = r.activity === "fall";
-    return `<tr><td>${time}</td><td>${isFall ? `<span class="pill fall">${A[r.activity] || r.activity}</span>` : (A[r.activity] || r.activity)}</td>` +
+    return `<tr><td>${time}</td><td><span class="pill fall">낙상</span></td>` +
            `<td>${Math.round(r.conf * 100)}%</td><td>${ST[r.state] || r.state}</td></tr>`;
   }).join("");
 }
@@ -110,17 +116,30 @@ async function tick() {
     $("rectxt").textContent = status.recording ? "녹화 중" : "대기";
     $("stopbtn").disabled = !status.recording;
     $("startbtn").disabled = status.recording;
-    $("big").textContent = A[s.activity] || s.activity || "—";
-    $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
-    $("state").textContent = ST[s.state] || s.state || "";
+    const isFall = s.activity === "fall";
+    const big = $("big");
+    if (isFall) {
+      big.textContent = "🚨 낙상 감지";
+      big.className = "fall";
+      $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
+      $("state").textContent = ST[s.state] || s.state || "";
+      if (!wasFall) { fallCount += 1; logRow(s.t, s.confidence || 0, s.state); }
+    } else {
+      big.textContent = status.recording ? "감시 중" : "대기 중";
+      big.className = "watch";
+      $("conf").textContent = "";
+      $("state").textContent = "";
+    }
+    wasFall = isFall;
+    $("fallcount").textContent = fallCount ? `이번 세션 낙상 감지 ${fallCount}회` : "";
     $("nodes").textContent = s.n_links ?? "–";
     $("motion").textContent = (s.motion_index ?? 0).toFixed(2);
     $("radar").textContent = s.n_radars ? (s.radar_distance_cm ? `${(s.radar_distance_cm / 100).toFixed(1)}m` : "감지") : "없음";
     $("model").textContent = s.model || "–";
-    if (s.activity !== lastActivity) { logRow(s.t, s.activity, s.confidence || 0, s.state); lastActivity = s.activity; }
   } catch (e) {
     document.body.classList.add("stale");
     $("big").textContent = "연결 끊김";
+    $("big").className = "watch";
   }
 }
 tick();
