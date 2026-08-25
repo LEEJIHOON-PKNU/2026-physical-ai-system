@@ -90,7 +90,7 @@ cd ml
 ```bash
 cp models/zoo/dnn.pkl models/latest.pkl                       # 원하는 것으로 교체
 # 또는 .venv/bin/python -m gsense_ml.train --db ../hub/data/gsense.db --model dnn -o models/latest.pkl
-# 랩 스테이션 재시작 -> /test 화면 '모델' 칸의 이름(GroundingSun-<모델>-<시각>)으로 확인
+# 랩 스테이션 재시작 -> /test 화면 '모델' 칸의 이름(GroundingSun-<모델>-<창수>w-<지문>)으로 확인
 ```
 
 `models/zoo/*.pkl` 은 저장소에 올리지 않는다(`bench.py --save` 가 만든다). 저장소에는 `latest.pkl` 만 올라간다.

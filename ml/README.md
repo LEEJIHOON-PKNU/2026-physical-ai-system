@@ -43,20 +43,32 @@ DB 를 읽기만 하고 다음을 보고한다. 파일 무결성, 세션마다 �
 
 ```bash
 .venv/bin/python -m gsense_ml.curate --db ../hub/data/gsense.db --eval   # -> data/curated.npz + models/CURATION.md
-.venv/bin/python -m gsense_ml.train data/curated.npz -o models/curated.pkl --model rf-lite
+.venv/bin/python -m gsense_ml.train data/curated.npz -o models/latest.pkl --model rf-lite \
+    --report models/latest_report.json --export-c ../firmware/csi-node/model_params.h
 ```
+
+**지금 배포된 `models/latest.pkl` 이 이 명령의 결과다.** 노드용 결정 트리
+(`firmware/csi-node/model_params.h`) 도 같은 데이터에서 나왔으니 허브와 노드가 같은 것을 본다.
+노드에 반영하려면 펌웨어를 다시 빌드해서 OTA 해야 한다.
 
 고치는 것은 하나다. **한 사람이 한 클래스를 독점하는 것.** 실제 데이터에서 낙상의 66% 가
 한 사람에게서 나왔고, 그래서 모델은 낙상이 아니라 그 사람의 신호를 배웠다. 클래스마다
 사람별 상한(그 클래스를 가진 사람들의 창 수 중앙값)을 두면 데이터는 20% 줄지만 처음 보는
 사람에 대한 성능이 올라간다. 상한 배수는 `--cap-ratio` 로 바꾼다(0.75 / 1.0 / 1.25 를 재고 1.0 을 골랐다).
 
-| 같은 모델·같은 특징 | 재편 전 | 재편 후 |
+| 같은 모델·같은 특징 | 재편 전 | 재편 후 (배포본) |
 |---|---|---|
 | 학습에 쓴 창 | 1,909 | 1,516 |
-| 사람 CV · **낙상 recall** | **0.53** | **0.71** |
-| 사람 CV · 4상태 정확도 | 0.723 | 0.771 |
-| 사람 CV · 7클래스 macro-F1 | 0.485 | 0.500 |
+| 사람 CV · **낙상 recall** | **0.56** | **0.70** |
+| 사람 CV · 4상태 정확도 | 0.710 | 0.765 |
+| 사람 CV · 7클래스 정확도 | 0.534 | 0.545 |
+| 세션 CV · 정확도 | 0.805 | 0.765 |
+| 노드 결정 트리 CV | 0.472 | 0.490 |
+
+세션 CV 만 내려간다. 같은 사람이 학습과 평가에 같이 들어가는 낙관적인 수치라 그렇고,
+발표에 쓸 숫자는 **사람 CV** 쪽이다. `--model auto` 로 후보를 훑어 보면 `rf` 가 macro-F1
+0.513 으로 rf-lite(0.500)를 이기지만, 정확도·낙상 recall 이 낮고 파일이 23.6 MB 라
+9.3 MB 인 rf-lite 를 배포본으로 뒀다.
 
 npz 는 **타임라인 전체**를 담고, 뺄 창은 지우는 대신 라벨만 비운다. 시간 맥락(1·2·4홉 전)이
 라이브 추론과 똑같이 계산되려면 중간이 빈 타임라인이 아니라 원래 타임라인이 필요하기 때문이다.

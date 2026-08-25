@@ -10,6 +10,8 @@ hub/data/*
 hub/data-smoke/
 ml/data/
 ml/models/*.pkl
+# gsense.db 와 같은 이유의 예외: 허브가 실제로 읽는 배포 모델은 저장소에 있어야 한다.
+!ml/models/latest.pkl
 ml/models/zoo/*.pkl
 *.pt
 # node
