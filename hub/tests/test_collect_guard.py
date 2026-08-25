@@ -143,7 +143,7 @@ def test_browser_session_idles_out_but_not_during_protocol(hub):
     assert not hub.store.recording
 
 
-def test_stream_watchdog_retries_and_warns_once(hub):
+def test_stream_watchdog_retries_without_its_own_events(hub):
     from gsense.inference import RoomState
     hub.set_recording(True, "x", {"device": "phone"})
     hub.record_cmds.clear()
@@ -153,15 +153,16 @@ def test_stream_watchdog_retries_and_warns_once(hub):
     hub._watch_stream(t0 + 1.0, silent)                              # too early after start: give the nodes time
     assert hub.record_cmds == [] and not hub._stream_warned
     hub._last_record_cmd = 0.0
+    n_ev = len(hub.events)
     hub._watch_stream(t0 + 4.0, silent)
     assert hub.record_cmds == [True] and hub._stream_warned
-    assert [e["kind"] for e in hub.events][-1] == "stream_missing"
     hub._watch_stream(t0 + 6.0, silent)                              # inside the retry interval: no spam
     assert hub.record_cmds == [True]
     hub._watch_stream(t0 + 10.0, silent)
-    assert hub.record_cmds == [True, True] and sum(e["kind"] == "stream_missing" for e in hub.events) == 1
+    assert hub.record_cmds == [True, True]
     hub._watch_stream(t0 + 11.0, RoomState(n_links=12))
-    assert not hub._stream_warned and [e["kind"] for e in hub.events][-1] == "stream_ok"
+    assert not hub._stream_warned
+    assert len(hub.events) == n_ev                                   # gaps are announced by _watch_signal (signal_gap/signal_ok), once
 
 
 def test_status_reports_live_stream_and_warnings(hub):

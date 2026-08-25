@@ -26,6 +26,10 @@ video,canvas{width:100%;border-radius:10px;background:#000;aspect-ratio:4/3;obje
 .vid{position:relative}.vid canvas{position:absolute;inset:0;width:100%;height:100%;background:transparent}
 .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
 .pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.crit{color:var(--crit)}
+.pill.lg{font-size:16px;padding:6px 14px}.pill.lg.ok{background:#173a2a;border-color:var(--ok)}.pill.lg.warn{background:#3b2f14;border-color:var(--warn)}.pill.lg.crit{background:#3d1f1b;border-color:var(--crit)}
+.choice button{flex:1 1 45%;background:var(--card2);color:var(--ink);border:1px solid var(--line)}.choice button.on{background:var(--accent);color:#03201f;border-color:var(--accent)}
+.strip{width:100%;height:14px;border-radius:4px;background:var(--card2);display:block}
+.msg{font-size:13px;min-height:1.2em}.msg.crit{color:var(--crit)}
 .bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .step{font-size:22px;font-weight:700;margin:4px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -39,7 +43,7 @@ a{color:var(--accent2)}
 </head>
 <body><div class="w">
 <h1>GroundingSense 데이터 수집</h1>
-<div class="sub">카메라가 자세를 자동으로 읽어 라벨을 붙이고, 노드의 Wi-Fi CSI·레이더 데이터와 함께 DB에 저장합니다. 영상은 저장되지 않고 관절 좌표만 전송됩니다.</div>
+<div class="sub">노드의 Wi-Fi CSI·레이더 데이터를 라벨과 함께 DB에 저장합니다. 카메라를 쓰면 자세를 자동으로 읽어 라벨을 붙입니다(영상은 저장되지 않고 관절 좌표만 전송). 수집하는 동안 신호가 계속 검사되고, 끊기면 프로토콜이 멈추고 기다립니다.</div>
 
 <div class="grid">
   <div class="c">
@@ -49,12 +53,19 @@ a{color:var(--accent2)}
       <input id="subject" placeholder="이름(수집 대상)" style="flex:1;min-width:100px">
       <input id="room" placeholder="장소(예: 실험실)" style="flex:1;min-width:100px">
     </div>
+    <div class="k" style="margin-top:6px">카메라를 쓸까요? (먼저 정하세요)</div>
+    <div class="row choice" id="camchoice">
+      <button data-cam="1" onclick="chooseCamera(true)">카메라로 자동 라벨</button>
+      <button data-cam="0" onclick="chooseCamera(false)">카메라 없이</button>
+    </div>
+    <div class="k" id="camnote" style="margin-bottom:6px"></div>
     <div class="row">
       <select id="proto" style="flex:1"></select>
     </div>
     <div class="row">
       <button id="start" class="big" onclick="startSession()">● 녹화 + 프로토콜 시작</button>
     </div>
+    <div id="startmsg" class="msg"></div>
     <div class="row">
       <button id="stop" class="red" onclick="stopSession()" disabled>■ 중지</button>
       <button class="sec" onclick="startSession(true)">프로토콜 없이 녹화만</button>
@@ -65,11 +76,13 @@ a{color:var(--accent2)}
       <div class="bar"><i id="pbar" style="width:0%"></i></div>
       <div class="k" id="premain"></div>
     </div>
-    <div class="hint" style="margin-top:10px">순서: ① 이름·장소 입력 → ② 프로토콜 선택 → ③ 시작 → 화면 지시대로 움직이기 → ④ 중지. 카메라가 사람을 보면 라벨이 자동으로 붙고, 안 보이면 프로토콜 단계의 라벨이 쓰입니다.</div>
+    <div class="hint" style="margin-top:10px">순서: ① 이름·장소 입력 → ② 카메라 여부 → ③ 프로토콜 선택 → ④ 시작(노드 신호를 확인한 뒤 시작됩니다) → 화면 지시대로 움직이기 → ⑤ 중지. 카메라를 쓰면 사람이 보일 때 라벨이 자동으로 붙고, 안 보이거나 카메라를 안 쓰면 프로토콜 단계의 라벨이 쓰입니다.</div>
   </div>
 
   <div class="c">
     <h2>2 · 카메라 (자동 라벨)</h2>
+    <div id="camoff" class="k" style="display:none">이 세션은 카메라를 쓰지 않습니다. 라벨은 프로토콜 단계와 버튼에서 옵니다. 1번 칸에서 바꿀 수 있습니다.</div>
+    <div id="cambox">
     <div class="vid"><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
     <div class="row">
       <button id="cam" onclick="toggleCamera()">카메라 켜기</button>
@@ -77,7 +90,8 @@ a{color:var(--accent2)}
       <span id="camstat" class="pill">꺼짐</span>
     </div>
     <div class="row"><span class="k">인식:</span> <b id="pose">—</b> <span class="k" id="posefps"></span></div>
-    <div class="k">MediaPipe Pose가 이 기기에서 실행됩니다. 폰은 HTTPS로 열어야 카메라 권한이 나옵니다 (인증서 경고 → 계속).</div>
+    <div class="k">MediaPipe Pose가 이 기기에서 실행됩니다. 폰은 HTTPS로 열어야 카메라 권한이 나옵니다 (인증서 경고 → 계속). 수집 중에는 화면을 켜 두세요. 포즈가 몇 초 안 오면 경고가 뜹니다.</div>
+    </div>
   </div>
 
   <div class="c">
@@ -96,7 +110,10 @@ a{color:var(--accent2)}
     <div class="row"><span class="big" id="state">—</span></div>
     <div class="k" id="statemeta">—</div>
     <div class="row"><span class="pill" id="nodes">노드 0</span><span class="pill" id="links">링크 0</span><span class="pill" id="radars">레이더 0</span><span class="pill" id="vital">호흡 —</span><span class="pill" id="cad">걸음 —</span></div>
-    <div id="warn" class="hint" style="display:none;border-left-color:var(--crit)"></div>
+    <div class="row" style="margin-top:10px"><span class="pill lg" id="sig">신호 —</span><span class="k" id="sigmeta"></span></div>
+    <div id="warn" class="hint" style="display:none;border-left-color:var(--warn)"></div>
+    <canvas id="sigstrip" class="strip" height="14"></canvas>
+    <div class="k">신호 띠 = 최근 2분. 초록 좋음 · 노랑 약함(링크 부족, 패킷 손실, 레이더/카메라 없음) · 빨강 끊김(링크 0). 끊긴 동안은 프로토콜이 멈추고 기다립니다. 세션마다 끊김 횟수와 초가 기록됩니다.</div>
     <canvas id="motion" height="70" style="width:100%;aspect-ratio:auto;height:70px;background:var(--card2);border-radius:8px;margin-top:8px"></canvas>
     <div class="k">초록 = 모션 지수(움직임), 회색 선 = 재실 임계값. 보드 4대가 켜져 있고 링크가 보여야 데이터가 쌓입니다.</div>
   </div>
@@ -116,7 +133,7 @@ a{color:var(--accent2)}
   </div>
   <div class="c">
     <h2>6 · 세션 목록</h2>
-    <table id="sessions"><thead><tr><th>세션</th><th>길이</th><th>창/라벨</th><th>라벨 분포</th><th></th></tr></thead><tbody></tbody></table>
+    <table id="sessions"><thead><tr><th>세션</th><th>길이</th><th>창/라벨</th><th>라벨 분포</th><th>신호</th><th></th></tr></thead><tbody></tbody></table>
   </div>
   <div class="c">
     <h2>폰으로 열기</h2>
@@ -132,7 +149,18 @@ const STATE_KO = {absent:"부재", present_still:"재실 · 정지", moving:"활
 const $ = (id) => document.getElementById(id);
 const api = (p, o) => fetch(p, o).then(r => r.json());
 const post = (p, b) => api(p, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(b || {})});
-let status = {}, protocols = {}, camOn = false, landmarker = null, stream = null, sendQueue = [], lastSend = 0, motionHist = [];
+let status = {}, protocols = {}, camOn = false, landmarker = null, stream = null, sendQueue = [], lastSend = 0, motionHist = [], posesSent = 0;
+// ---- camera: asked first, remembered on this phone.  null = not answered yet (start refuses until it is)
+let useCamera = localStorage.useCamera === "1" ? true : localStorage.useCamera === "0" ? false : null;
+window.chooseCamera = (on) => {
+  useCamera = on; localStorage.useCamera = on ? "1" : "0";
+  [...$("camchoice").children].forEach(b => b.classList.toggle("on", (b.dataset.cam === "1") === on));
+  $("camnote").textContent = on ? "시작할 때 카메라를 켜고 포즈가 들어오는지 확인한 뒤 녹화합니다." : "카메라를 켜지 않습니다. 프로토콜 단계와 수동 버튼으로 라벨을 붙입니다.";
+  $("camoff").style.display = on ? "none" : "block"; $("cambox").style.display = on ? "block" : "none";
+  if (!on && camOn) toggleCamera();
+};
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+async function waitFor(cond, ms, step = 250) { const t0 = performance.now(); while (performance.now() - t0 < ms) { if (cond()) return true; await sleep(step); } return cond(); }
 const SOURCE = "phone-" + (localStorage.gsid || (localStorage.gsid = Math.random().toString(36).slice(2, 6)));
 
 // ---- pressing a button means a hand is on the phone -- that motion would leak into the start of
@@ -152,7 +180,7 @@ async function manual(k, btn) {
     lab.querySelectorAll("button").forEach(b => b.disabled = true);
     await countdown(btn, READY_MS);            // let go of the phone before recording (and the label) begins
     lab.querySelectorAll("button").forEach(b => b.disabled = false);
-    await startSession(true);                 // not recording yet -- start one (no protocol), tagged with this label
+    if (!await startSession(true)) return;    // not recording yet -- start one (no protocol; the server checks the stream first)
     for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await refresh(); }
   }
   await post("/api/labels", {label: k, source: "manual"});
@@ -177,7 +205,7 @@ async function quickCapture(k, btn) {
     const subject = $("subject").value.trim(), room = $("room").value.trim();
     localStorage.subject = subject; localStorage.room = room;
     const res = await fetch("/api/collect/quick", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({label: k, seconds, name: subject || "team", meta: {subject, room, device: navigator.userAgent.slice(0, 60)}})});
+      body: JSON.stringify({label: k, seconds, name: subject || "team", meta: {subject, room, device: navigator.userAgent.slice(0, 60), camera: !!(useCamera && camOn)}})});
     const r = await res.json();
     if (!res.ok || !r.ok) {
       $("qmsg").textContent = "기록 안 됨: " + (r.detail || r.error || res.status);
@@ -202,13 +230,34 @@ async function loadProtocols() {
   protocols = await api("/api/collect/protocols");
   $("proto").innerHTML = Object.entries(protocols).map(([k, p]) => `<option value="${k}">${p.title} (${Math.round(p.seconds/60)}분)</option>`).join("");
 }
+const say = (m, bad) => { $("startmsg").textContent = m || ""; $("startmsg").className = "msg" + (bad ? " crit" : ""); };
 window.startSession = async (noProto) => {
+  if (useCamera === null) { say("먼저 카메라를 쓸지 정해 주세요 (위의 두 버튼 중 하나).", true); $("camchoice").scrollIntoView({behavior: "smooth", block: "center"}); return false; }
   const subject = $("subject").value.trim(), room = $("room").value.trim(), proto = $("proto").value;
   localStorage.subject = subject; localStorage.room = room;
-  const r = await post("/api/record/start", {name: (subject || "team") + (noProto ? "" : "-" + proto), meta: {subject, room, scenario: noProto ? "" : proto, device: navigator.userAgent.slice(0, 60)}});
-  if (!noProto) await post("/api/collect/protocol/start", {name: proto});
-  if (!noProto && !camOn) toggleCamera();   // camera is only for protocol sessions (auto pose labeling) -- manual/quick-capture stays off
-  refresh();
+  const start = $("start"), orig = start.textContent; start.disabled = true;
+  let camera = useCamera;
+  try {
+    if (camera) {
+      // the session promises poses, so make sure they really flow before the clock starts
+      start.textContent = "카메라 확인 중…"; say("카메라를 켜고 포즈가 들어오는지 봅니다…");
+      if (!camOn) await toggleCamera();
+      if (camOn) { posesSent = 0; await waitFor(() => posesSent > 0, 12000); }
+      if (!camOn || posesSent === 0) {
+        if (!confirm("카메라 포즈가 들어오지 않습니다. 카메라 없이 (프로토콜·버튼 라벨만) 계속할까요?")) { say("시작하지 않았습니다. 카메라 권한/HTTPS 를 확인한 뒤 다시 누르세요.", true); return false; }
+        camera = false;
+      }
+    }
+    start.textContent = "노드 신호 확인 중…"; say("노드에서 데이터가 실제로 들어오는지 확인합니다 (최대 8초)…");
+    const res = await fetch("/api/collect/start", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({name: (subject || "team") + (noProto ? "" : "-" + proto), protocol: noProto ? "" : proto,
+        meta: {subject, room, scenario: noProto ? "" : proto, device: navigator.userAgent.slice(0, 60), camera}})});
+    const r = await res.json();
+    if (!res.ok || !r.ok) { say("시작 안 됨: " + (r.detail || r.error || res.status), true); return false; }
+    say(`시작됨 · 링크 ${r.links} · 레이더 ${r.radars}` + (camera ? " · 카메라 사용" : " · 카메라 없음") + (r.warning ? " · " + r.warning : ""), !!r.warning);
+    return true;
+  } catch (e) { say("서버 연결 실패", true); return false; }
+  finally { start.textContent = orig; refresh(); }
 };
 window.stopSession = async () => { await post("/api/collect/protocol/stop"); await post("/api/record/stop"); refresh(); loadSessions(); };
 
@@ -262,6 +311,7 @@ async function flushPose() {
   const frames = sendQueue.splice(0, 20); lastSend = performance.now();
   try {
     const r = await post("/api/pose", {source: SOURCE, frames});
+    if (r.ok) posesSent += frames.length;
     if (r.latest) { const KO = {empty:"없음", standing:"서 있음", sitting:"앉아 있음", walking:"걷기", lying:"누워 있음", fall:"낙상!", transition:"전환 중"}; $("pose").textContent = (KO[r.latest.activity] || r.latest.activity) + (r.latest.posture && r.latest.posture !== "none" ? ` (${r.latest.posture})` : ""); }
   } catch (e) {}
 }
@@ -279,7 +329,13 @@ async function refresh() {
     $("start").disabled = !!status.recording; $("stop").disabled = !status.recording;
     const p = status.protocol || {};
     $("protobox").style.display = p.running ? "block" : "none";
-    if (p.running) { $("pstep").textContent = `${p.step.index + 1}/${p.step.total}`; $("ptext").textContent = p.step.text; $("premain").textContent = `${Math.ceil(p.step.remaining_s)}초 남음 · 전체 ${Math.round(p.step.elapsed_s)}/${Math.round(p.total_s)}초`; $("pbar").style.width = (100 * p.step.elapsed_s / p.total_s) + "%"; }
+    if (p.running) {
+      $("pstep").textContent = `${p.step.index + 1}/${p.step.total}`;
+      $("ptext").textContent = p.step.paused ? "⏸ 신호 끊김: 잠시 기다려 주세요 (돌아오면 이어집니다)" : p.step.text;
+      $("ptext").style.color = p.step.paused ? "var(--crit)" : "";
+      $("premain").textContent = `${Math.ceil(p.step.remaining_s)}초 남음 · 전체 ${Math.round(p.step.elapsed_s)}/${Math.round(p.total_s)}초` + (p.step.paused_s ? ` · 멈춤 ${Math.round(p.step.paused_s)}초` : "");
+      $("pbar").style.width = (100 * p.step.elapsed_s / p.total_s) + "%";
+    }
     else if (p.finished && status.recording) { $("ptext").textContent = "프로토콜이 끝났어요. 중지를 누르세요"; $("protobox").style.display = "block"; }
     const KO = {empty:"비어 있음", still:"가만히 있음", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
     $("curlabel").textContent = status.current_label ? (KO[status.current_label] || status.current_label) : "—";
@@ -289,8 +345,16 @@ async function refresh() {
     $("nodes").textContent = `노드 ${status.nodes_online}`; $("nodes").className = "pill " + (status.nodes_online ? "ok" : "warn");
     $("links").textContent = `링크 ${status.links_alive ?? status.links}`; $("links").className = "pill " + ((status.links_alive ?? 0) >= 6 ? "ok" : (status.links_alive ? "warn" : "crit"));
     $("radars").textContent = `레이더 ${status.radars_alive ?? 0}`; $("radars").className = "pill " + (status.radars_alive ? "ok" : "warn");
+    const sig = status.signal || {};
+    const cls = {ok: "ok", warn: "warn", bad: "crit"}[sig.grade] || "";
+    $("sig").className = "pill lg " + cls;
+    $("sig").textContent = (sig.grade_ko || "신호 —") + (sig.links_expected ? ` · 링크 ${sig.links_alive}/${sig.links_expected}` : "") + (sig.loss ? ` · 손실 ${Math.round(sig.loss * 100)}%` : "");
+    const ss = sig.session || {};
+    $("sigmeta").textContent = status.recording ? (ss.gaps ? `이 세션 끊김 ${ss.gaps}회 · ${ss.gap_s}초` : "이 세션 끊김 없음") + (sig.gap_open_s ? ` · 지금 ${sig.gap_open_s}초째 끊김` : "") + (sig.camera ? (sig.camera_ok ? " · 카메라 OK" : " · 카메라 포즈 없음") : "") : "";
     const ws = status.warnings || [];
     $("warn").style.display = ws.length ? "block" : "none"; $("warn").textContent = ws.join(" · ");
+    $("warn").style.borderLeftColor = sig.grade === "bad" ? "var(--crit)" : "var(--warn)";
+    drawStrip(sig.strip || "");
     if (status.quick && !quickBusy) $("qmsg").textContent = `캡처 중: ${KO[status.quick.label] || status.quick.label} ${status.quick.remaining_s}초`;
     const v = st.vitals || {}; $("vital").textContent = v.bpm ? `호흡 ${v.bpm.toFixed(1)}/분 (${Math.round(v.conf*100)}%)` : "호흡 —";
     $("cad").textContent = st.cadence_hz ? `걸음 ${st.cadence_hz.toFixed(1)} Hz` : "걸음 —";
@@ -299,6 +363,12 @@ async function refresh() {
     $("dbwin").textContent = `창 ${d.windows || 0}`; $("dblab").textContent = `라벨 창 ${Object.values(d.label_dist || {}).reduce((a, b) => a + b, 0)}`; $("dbpose").textContent = `포즈 ${d.pose_frames || 0}`; $("dbsize").textContent = ((d.db_bytes || 0) / 1048576).toFixed(1) + " MB";
     $("dbdist").textContent = Object.entries(d.label_dist || {}).map(([k, n]) => `${KO[k] || k} ${n}`).join(" · ") || "아직 라벨된 창이 없습니다";
   } catch (e) { $("rectxt").textContent = $("labrectxt").textContent = "서버 연결 끊김"; }
+}
+function drawStrip(strip) {
+  const c = $("sigstrip"), ctx = c.getContext("2d"); c.width = c.clientWidth * devicePixelRatio; c.height = 14 * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio);
+  const W = c.clientWidth, n = strip.length || 120, w = W / n, col = {o: "#4cc07a", w: "#e0a24a", b: "#e26a5c", ".": "#1e2a28"};
+  ctx.clearRect(0, 0, W, 14);
+  for (let i = 0; i < strip.length; i++) { ctx.fillStyle = col[strip[i]] || col["."]; ctx.fillRect(i * w, 0, Math.ceil(w), 14); }
 }
 function drawMotion() {
   const c = $("motion"), ctx = c.getContext("2d"); c.width = c.clientWidth * devicePixelRatio; c.height = 70 * devicePixelRatio; ctx.scale(devicePixelRatio, devicePixelRatio);
@@ -312,7 +382,9 @@ async function loadSessions() {
   const KO = {empty:"빈방", still:"가만히", walk:"걷기", run:"뛰기", lie:"눕기", sit:"앉기", fall:"낙상"};
   rows.forEach(s => {
     const dist = Object.entries(s.label_dist || {}).map(([k, n]) => `${KO[k] || k} ${n}`).join(", ");
-    tb.insertAdjacentHTML("beforeend", `<tr><td>${s.session_id}<br><span class="k">${s.subject || ""} ${s.room || ""} ${s.scenario || ""}</span></td><td>${Math.round((s.duration_s || 0) / 60)}분</td><td>${(s.counts || {}).windows || 0} / ${s.labelled_windows || 0}</td><td>${dist}</td><td><a href="/api/sessions/${s.session_id}/export.zip">zip</a> · <a href="#" onclick="deleteSession('${s.session_id}');return false">삭제</a></td></tr>`);
+    const sg = s.signal, cam = (s.meta || {}).camera;
+    const sigtxt = sg ? (sg.gaps ? `<span class="pill crit">끊김 ${sg.gaps}회 ${sg.gap_s}초</span>` : `<span class="pill ok">끊김 없음</span>`) + (s.weak_windows ? `<br><span class="k">약한 창 ${s.weak_windows}</span>` : "") : "<span class='k'>기록 없음</span>";
+    tb.insertAdjacentHTML("beforeend", `<tr><td>${s.session_id}<br><span class="k">${s.subject || ""} ${s.room || ""} ${s.scenario || ""}${cam === true ? " · 카메라" : cam === false ? " · 카메라 없음" : ""}</span></td><td>${Math.round((s.duration_s || 0) / 60)}분</td><td>${(s.counts || {}).windows || 0} / ${s.labelled_windows || 0}</td><td>${dist}</td><td>${sigtxt}</td><td><a href="/api/sessions/${s.session_id}/export.zip">zip</a> · <a href="#" onclick="deleteSession('${s.session_id}');return false">삭제</a></td></tr>`);
   });
 }
 window.deleteSession = async (sid) => {
@@ -330,6 +402,7 @@ window.train = async () => {
 };
 (async () => {
   $("subject").value = localStorage.subject || ""; $("room").value = localStorage.room || "";
+  if (useCamera !== null) chooseCamera(useCamera); else $("camnote").textContent = "위에서 하나를 고르면 기억해 둡니다.";
   await loadProtocols(); refresh(); loadSessions(); setInterval(refresh, 1000); setInterval(loadSessions, 15000);
   try { const q = await api("/api/qr"); $("qr").innerHTML = q.svg || ""; $("qrurl").textContent = q.https || q.http; } catch (e) {}
 })();

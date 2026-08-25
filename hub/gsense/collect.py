@@ -142,14 +142,32 @@ class ProtocolRun:
     started: float
     steps: list
     idx: int = 0
+    paused_s: float = 0.0                 # time spent paused so far (signal gaps)
+    pause_since: Optional[float] = None   # set while paused: the step clock stands still
+
+    def pause(self, now: float) -> None:
+        if self.pause_since is None:
+            self.pause_since = now
+
+    def resume(self, now: float) -> None:
+        if self.pause_since is not None:
+            self.paused_s += max(0.0, now - self.pause_since)
+            self.pause_since = None
+
+    def elapsed(self, now: float) -> float:
+        """Step time that actually counted: wall time minus the paused stretches."""
+        paused = self.paused_s + (max(0.0, now - self.pause_since) if self.pause_since is not None else 0.0)
+        return max(0.0, now - self.started - paused)
 
     def current(self, now: float) -> Optional[dict]:
-        t = self.started
+        e = self.elapsed(now)
+        t = 0.0
         for i, s in enumerate(self.steps):
-            if now < t + s["seconds"]:
+            if e < t + s["seconds"]:
                 self.idx = i
-                return {"index": i, "label": s["label"], "text": s["text"], "remaining_s": round(t + s["seconds"] - now, 1),
-                        "total": len(self.steps), "elapsed_s": round(now - self.started, 1)}
+                return {"index": i, "label": s["label"], "text": s["text"], "remaining_s": round(t + s["seconds"] - e, 1),
+                        "total": len(self.steps), "elapsed_s": round(e, 1), "paused": self.pause_since is not None,
+                        "paused_s": round(self.paused_s + (now - self.pause_since if self.pause_since is not None else 0.0), 1)}
             t += s["seconds"]
         return None
 
@@ -175,6 +193,9 @@ class Collector:
         self.dead_hops = 0                              # hops with no CSI and no radar while recording (not stored)
         self.last_client_t = 0.0                        # last request from a collection page (idle auto-stop)
         self.quick: Optional[dict] = None               # active quick capture {label, t0, t1}
+        self.camera = False                             # this session promised camera poses (asked up front on the page)
+        self.signal = None                              # SignalMonitor, attached by the hub
+        self.hop_quality = 1.0                          # the current hop's signal quality (0..1), set by the hub
 
     def touch(self, now: Optional[float] = None) -> None:
         """A collection page is alive (status poll, pose batch, label press)."""
@@ -268,7 +289,7 @@ class Collector:
         vit = state.get("vitals") or {}
         extra = np.array([state.get("cadence_hz", 0.0), state.get("periodicity", 0.0), vit.get("conf", 0.0), state.get("still_s", 0)], dtype=np.float32)
         x = np.concatenate([np.asarray(x, dtype=np.float32), extra]); names = list(names) + ["v_cadence_hz", "v_periodicity", "v_breath_conf", "v_still_s"]
-        self.db.add_window(sid, now, self.window_s, x, names, label, source, n_links, n_radars)
+        self.db.add_window(sid, now, self.window_s, x, names, label, source, n_links, n_radars, quality=self.hop_quality)
         self.windows_written += 1
         if int(now * 2) % 2 == 0:                         # 1 Hz state rows are plenty
             self.db.add_state(sid, state)
@@ -291,8 +312,20 @@ class Collector:
             warnings.append("레이더 데이터가 없습니다")
         if self.dead_hops and recording:
             warnings.append(f"이 세션에서 무신호 {self.dead_hops * 0.5:.0f}초는 저장하지 않았습니다")
-        return {"links_alive": links, "radars_alive": radars, "csi_rate_hz": round(rate, 1),
-                "stream_ok": bool(links or radars), "dead_hops": self.dead_hops, "warnings": warnings}
+        out = {"links_alive": links, "radars_alive": radars, "csi_rate_hz": round(rate, 1),
+               "stream_ok": bool(links or radars), "dead_hops": self.dead_hops, "warnings": warnings}
+        if self.signal is not None:
+            if self.signal.last is None or now - self.signal.last.get("t", 0) > 2.0:
+                # the hub loop refreshes this every hop; a page asking before the first hop (or a
+                # test without the loop) still gets a current verdict
+                self.signal.check(now, recording=recording, camera=self.camera, pose_age_s=self.pose_age_s(now),
+                                  session_started=(getattr(self.store, "session_meta", None) or {}).get("started"))
+            sig = self.signal.status(now)
+            # the monitor's reasons are the same facts in one place; the page shows those and keeps
+            # the legacy warnings for anything the monitor does not cover (dead hops)
+            out["signal"] = sig
+            out["warnings"] = list(sig.get("reasons") or []) + [w for w in warnings if "무신호" in w]
+        return out
 
     def status(self, now: Optional[float] = None) -> dict:
         now = now or time.time()
@@ -304,7 +337,11 @@ class Collector:
         q = None
         if self.quick:
             q = {**self.quick, "remaining_s": round(max(0.0, self.quick["t1"] - now), 1)}
-        return {"pose_sources": latest, "pose_fps": self.pose_fps, "pose_age_s": round(now - self.last_pose_t, 1) if self.last_pose_t else None,
+        return {"pose_sources": latest, "pose_fps": self.pose_fps, "pose_age_s": self.pose_age_s(now),
                 "current_label": label, "label_source": source, "protocol": self.protocol_status(now),
                 "windows_written": self.windows_written, "session_id": self.store.session_id,
-                "quick": q, **self.stream_status(now)}
+                "camera": self.camera, "quick": q, **self.stream_status(now)}
+
+    def pose_age_s(self, now: Optional[float] = None) -> Optional[float]:
+        now = now or time.time()
+        return round(now - self.last_pose_t, 1) if self.last_pose_t else None

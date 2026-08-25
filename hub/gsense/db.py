@@ -71,11 +71,20 @@ class DB:
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.execute("PRAGMA synchronous=NORMAL")
         self.conn.executescript(SCHEMA)
+        self._migrate()
         self._fs_cache: dict[str, int] = {}
         self._pending_windows: list[tuple] = []
         self._last_flush = time.time()
 
     # ------------------------------------------------------------ sessions
+    def _migrate(self) -> None:
+        """Columns added after the first DBs were written.  CREATE TABLE IF NOT EXISTS leaves an
+        old file as it was, so add what is missing; old rows read back as NULL (= unknown)."""
+        cols = {r[1] for r in self.conn.execute("PRAGMA table_info(windows)").fetchall()}
+        if "quality" not in cols:
+            self.conn.execute("ALTER TABLE windows ADD COLUMN quality REAL")   # 0..1 signal quality of the hop
+            self.conn.commit()
+
     def start_session(self, sid: str, name: str, meta: dict, directory: str) -> None:
         with self.lock:
             self.conn.execute("INSERT OR REPLACE INTO sessions(id,name,started,subject,room,scenario,dir,meta) VALUES(?,?,?,?,?,?,?,?)",
@@ -125,11 +134,13 @@ class DB:
                 counts = {t: self.conn.execute(f"SELECT COUNT(*) FROM {t} WHERE session=?", (sid,)).fetchone()[0]
                           for t in ("labels", "pose_frames", "windows", "vitals", "events")}
                 labelled = self.conn.execute("SELECT COUNT(*) FROM windows WHERE session=? AND label IS NOT NULL AND label!=''", (sid,)).fetchone()[0]
+                weak = self.conn.execute("SELECT COUNT(*) FROM windows WHERE session=? AND quality IS NOT NULL AND quality < 0.5", (sid,)).fetchone()[0]
                 dist = self.conn.execute("SELECT label, COUNT(*) FROM windows WHERE session=? AND label IS NOT NULL AND label!='' GROUP BY label", (sid,)).fetchall()
                 out.append({"session_id": sid, "name": r[1], "started": r[2], "stopped": r[3], "subject": r[4], "room": r[5],
                             "scenario": r[6], "dir": r[7], "meta": json.loads(r[8] or "{}"), "notes": r[9] or "",
                             "duration_s": round((r[3] or time.time()) - (r[2] or 0), 1), "counts": counts,
-                            "labelled_windows": labelled, "label_dist": {k: v for k, v in dist}})
+                            "labelled_windows": labelled, "label_dist": {k: v for k, v in dist},
+                            "weak_windows": weak, "signal": (json.loads(r[8] or "{}")).get("signal")})
             return out
 
     # --------------------------------------------------------------- writes
@@ -161,9 +172,10 @@ class DB:
         return fid
 
     def add_window(self, sid: str, t: float, window_s: float, x: np.ndarray, names: list[str], label: Optional[str],
-                   source: str, n_links: int, n_radars: int) -> None:
+                   source: str, n_links: int, n_radars: int, quality: Optional[float] = None) -> None:
         fid = self.feature_set_id(names)
-        self._pending_windows.append((sid, t, window_s, label, source, n_links, n_radars, fid, np.asarray(x, dtype=np.float32).tobytes()))
+        self._pending_windows.append((sid, t, window_s, label, source, n_links, n_radars, fid, np.asarray(x, dtype=np.float32).tobytes(),
+                                      None if quality is None else float(quality)))
         if len(self._pending_windows) >= 20 or time.time() - self._last_flush > 2.0:
             self.flush()
 
@@ -171,7 +183,7 @@ class DB:
         if not self._pending_windows:
             return
         with self.lock:
-            self.conn.executemany("INSERT INTO windows(session,t,window_s,label,label_source,n_links,n_radars,feature_set,features) VALUES(?,?,?,?,?,?,?,?,?)",
+            self.conn.executemany("INSERT INTO windows(session,t,window_s,label,label_source,n_links,n_radars,feature_set,features,quality) VALUES(?,?,?,?,?,?,?,?,?,?)",
                                   self._pending_windows)
             self._pending_windows.clear(); self._last_flush = time.time()
 

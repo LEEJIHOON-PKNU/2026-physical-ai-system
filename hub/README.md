@@ -33,7 +33,8 @@ docker compose up --build            # 데이터는 ./data 에 남음
 | `gsense/inference.py` | 규칙 엔진(노드 `fusion.cpp`와 동일) + 학습 모델(`ml/models/latest.pkl`, sklearn 또는 `npnet.py` 의 numpy 신경망) + v0.5 호흡/케이던스/정지시간 |
 | `gsense/context.py` · `npnet.py` | 시간 맥락(1·2·4홉 전 + 8홉 평균·최대)과 최근 8홉 시퀀스 버퍼. `npnet.py` 는 토치 없이 도는 작은 신경망 순전파 |
 | `gsense/db.py` | **SQLite** `data/gsense.db`: sessions · labels · pose_frames · windows(특징+라벨) · vitals · states · events |
-| `gsense/collect.py` | 카메라 포즈(MediaPipe 33점 / YOLO 17점) → 자세·활동 라벨, 프로토콜(기본/낙상/호흡/일상), 창 라벨 우선순위 **수동 > 카메라 > 프로토콜** |
+| `gsense/collect.py` | 카메라 포즈(MediaPipe 33점 / YOLO 17점) → 자세·활동 라벨, 프로토콜(기본/낙상/호흡/일상, 신호 끊김 중 일시정지), 창 라벨 우선순위 **수동 > 카메라 > 프로토콜** |
+| `gsense/signal_health.py` | 수집 중 신호 검사: 링크·손실·레이더·카메라로 매 홉 등급(좋음/약함/끊김), 끊김 구간 집계, 창 `quality`, 페이지용 2분 띠 |
 | `gsense/posture.py` | `ml/gsense_ml/posture.py` 심볼릭 링크 (라벨 규칙 한 벌) |
 | `gsense/certs.py` | 자체 서명 인증서, QR (segno) |
 | `gsense/api.py` | FastAPI: 기존 API + `/api/pose`, `/api/collect/*`, `/api/vitals`, `/api/db/*`, `/api/sessions/{id}/export.zip`, `/api/dataset.npz`, `/api/train` |
@@ -43,8 +44,9 @@ docker compose up --build            # 데이터는 ./data 에 남음
 | `gsense/mqtt_bridge.py`, `gsense/agent.py`, `mcp_server.py` | 선택: 팀 브로커 연동, Claude 에이전트(평가 필수 아님) |
 
 ## 수집 → 학습 흐름
-1. `./start_lab.sh` → 폰으로 `https://<노트북IP>:8443/collect` (QR) → 카메라 켜기.
-2. 이름·장소 → 프로토콜 선택 → **녹화 + 프로토콜 시작** → 지시대로 움직임 → 중지. (`docs/COLLECT.md`)
+1. `./start_lab.sh` → 폰으로 `https://<노트북IP>:8443/collect` (QR).
+2. 이름·장소 → **카메라를 쓸지 고르기** → 프로토콜 선택 → **녹화 + 프로토콜 시작**(노드 데이터가 실제로 들어온 뒤 시계가 돈다; 8초 안에 아무것도 안 오면 세션을 만들지 않는다) → 지시대로 움직임 → 중지. (`docs/COLLECT.md`)
+   수집 중에는 매 홉 신호를 검사한다(`gsense/signal_health.py`): 링크 수 대 기대치, CSI 시퀀스 번호로 잰 패킷 손실, 느린 링크, 빈 프레임, 레이더, 카메라 포즈 나이. 좋음/약함/끊김 등급이 페이지 알약과 2분 띠로 보이고, 끊김이 2초 넘으면 프로토콜이 멈췄다가 이어진다. 세션 메타 `signal` 에 끊김 횟수·초가, 창마다 `windows.quality`(0~1)가 남는다.
 3. 페이지에서 **DB 파일 받기**(`gsense.db`) 또는 세션 zip, `dataset.npz`.
 4. **모델 학습 시작** 버튼 → `ml/gsense_ml/train.py --db` 실행 → `ml/models/latest.pkl`(랩 스테이션이 즉시 로드) + `firmware/csi-node/model_params.h`(노드용 결정 트리; 펌웨어 재빌드 후 OTA).
 
@@ -65,9 +67,20 @@ python3 hub/db_peek.py --html --open       # 브라우저로 볼 파일 하나
 한두 세션에서만 나와서 그 방을 외우게 될 클래스, 한 라벨로 쏠린 분포, 라벨 없는 창의 비율,
 끝나지 않은 세션, 특징 블롭의 NaN 을 짚어 준다.
 
+라벨 분포를 **두 개** 보여 준다. 이 둘을 헷갈리면 없는 문제를 고치게 된다.
+
+| | 무엇인가 |
+|---|---|
+| 저장된 라벨 | `windows.label` 컬럼. 수집할 때 붙은 값 그대로다 |
+| **학습이 쓰는 라벨** | `train.py` 가 실제로 넣는 것. 수동으로 누른 세션은 누름 타임라인에서 **다시 만든다** |
+
+`train.py` 의 `load_db` 는 누름 뒤 `TRIM_LEAD` 초를 버리고, 낙상 누름은 `FALL_SPAN` 초만 낙상으로 치고
+(그 뒤 누워 있는 구간은 낙상이 아니다), `mask` 가 링크 0개인 창을 뺀다. db_peek 은 같은 규칙을
+`train.py` 에서 상수째 읽어와 다시 계산하므로, 두 숫자는 서로 맞아야 한다. 어긋나면 규칙이 바뀐 것이다.
+
 ## API 요약 (ESP 허브와 같은 모양 + 랩 전용)
 공통: `/api/health state nodes links events timeline thresholds calibrate record/* sessions nodes/{id}/cmd`, `/ws`.
-랩 전용: `/api/vitals` · `/api/pose`(POST 포즈 배치) · `/api/collect/status|protocols|protocol/start|protocol/stop` · `/api/qr` ·
+랩 전용: `/api/vitals` · `/api/pose`(POST 포즈 배치) · `/api/collect/start`(카메라 여부 + 프로토콜, 노드 데이터 확인 뒤 시작) · `/api/collect/status|protocols|protocol/start|protocol/stop|quick` · `/api/qr` ·
 `/api/db/stats|download` · `/api/sessions/{id}/export.zip|relabel|notes` · `/api/dataset.npz` · `/api/train`, `/api/train/status`, `/api/model`.
 
 ## 링크 표가 이상할 때

@@ -42,12 +42,15 @@ class LinkBuffer:
     n_bins: int = 0
     last_header: Optional[P.Header] = None
     count: int = 0
+    bad_frames: int = 0                     # NaN or all-zero amplitude vectors (a broken radio, not a quiet room)
 
     def push(self, t: float, h: P.Header, amp: np.ndarray) -> None:
         if self.n_bins and amp.size != self.n_bins:
             # PHY format changed (HT<->HE); restart the ring rather than mix shapes.
             self.times.clear(); self.amps.clear(); self.rssi.clear()
         self.n_bins = amp.size
+        if amp.size == 0 or not np.isfinite(amp).all() or not amp.any():
+            self.bad_frames += 1
         self.times.append(t); self.amps.append(amp); self.rssi.append(h.rssi)
         self.last_header = h; self.count += 1
 
@@ -83,6 +86,9 @@ class NodeState:
     vital: Optional[P.Vital] = None          # v0.5 respiration / cadence report
     vital_time: float = 0.0
     addr_warned: Optional[tuple] = None       # peer we already complained about for this id
+    csi_seq: Optional[int] = None             # last CSI header.seq (per-node u16 counter, wraps)
+    csi_recv: int = 0                         # CSI datagrams received from this node
+    csi_lost: int = 0                         # gaps in the CSI seq counter (datagrams that never arrived)
 
 
 class Store:
@@ -147,6 +153,13 @@ class Store:
                 if (h.flags & P.FLAG_SRC_IS_NODE) and h.src_node_id == h.node_id:
                     self.self_links += 1
                     return None
+                # the node numbers its CSI datagrams; a jump in the counter is a datagram lost on
+                # the way here (Wi-Fi, UDP).  A jump of many hundreds is a node reboot, not loss.
+                if node.csi_seq is not None:
+                    gap = (h.seq - node.csi_seq - 1) & 0xFFFF
+                    if 0 < gap < 1000:
+                        node.csi_lost += gap
+                node.csi_seq = h.seq; node.csi_recv += 1
                 amp = np.abs(P.csi_complex(payload, bool(h.flags & P.FLAG_FIRST_WORD_INVALID)))
                 lb = self.links.get(h.link)
                 if lb is None:
@@ -265,6 +278,25 @@ class Store:
     def csi_rate_hz(self, seconds: float = 2.0) -> float:
         with self.lock:
             return float(sum(lb.rate_hz(seconds) for lb in self.links.values()))
+
+    def signal_report(self, now: Optional[float] = None, max_age: float = 2.0) -> dict:
+        """What the signal monitor needs each hop: live links with their rate, the nodes with
+        their CSI loss counters, and how many boards are online at all."""
+        now = now if now is not None else time.time()
+        with self.lock:
+            links = {}
+            for k, lb in self.links.items():
+                if not lb.times or now - lb.times[-1] > max_age:
+                    continue
+                links[k] = {"rate_hz": lb.rate_hz(2.0), "rssi": lb.rssi[-1] if lb.rssi else None,
+                            "bad_frames": lb.bad_frames, "age_s": now - lb.times[-1]}
+            nodes = {nid: {"online": now - n.last_seen < 5.0, "csi_recv": n.csi_recv, "csi_lost": n.csi_lost,
+                           "radar_alive": bool(n.radar) and now - n.radar_time <= 3.0}
+                     for nid, n in self.nodes.items()}
+            return {"links": links, "nodes": nodes,
+                    "nodes_online": sum(1 for n in nodes.values() if n["online"]),
+                    "radars_alive": sum(1 for n in nodes.values() if n["radar_alive"]),
+                    "last_csi_age_s": (now - self.last_csi_t) if self.last_csi_t else None}
 
     def snapshot(self) -> dict:
         now = time.time()

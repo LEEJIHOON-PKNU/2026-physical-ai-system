@@ -19,11 +19,14 @@ QUICK_IDLE_STOP_S = 20.0  # a session opened by quick capture closes itself this
 CLIENT_IDLE_STOP_S = 120.0  # any browser-started session closes when its page has been silent this long
 STREAM_RETRY_S = 5.0      # while recording with no data, re-send the record command this often
 QUICK_MIN_S, QUICK_MAX_S = 2.0, 60.0   # clip length bounds for quick capture
+SESSION_WAIT_S = 8.0      # how long a page-started session waits for the first CSI link before giving up
+PAUSE_AFTER_S = 2.0       # a protocol pauses once the signal has been gone this long (blips do not pause)
 from .collector import local_ip, start_beacon, start_udp
 from .db import DB
 from .inference import Engine, RoomState
 from .mqtt_bridge import Bridge
 from .progress import report as progress_report
+from .signal_health import SignalMonitor
 from .store import Store
 
 
@@ -37,6 +40,8 @@ class Hub:
         self.bridge = Bridge(self.store, C.MQTT_HOST, C.MQTT_PORT, C.MQTT_BASE, self.advertise) if C.MQTT_ENABLED else None
         self.db = DB(C.DB_PATH)
         self.collector = Collector(self.db, self.store, C.WINDOW_S)
+        self.signal = SignalMonitor(self.store, C.HOP_S)
+        self.collector.signal = self.signal
         self.store.on_vital = self._on_vital
         self.events: deque = deque(maxlen=5000)
         self.state_hist: deque = deque(maxlen=86400 // max(1, int(C.HOP_S)) * 2)   # ~1 day at 0.5 s
@@ -49,6 +54,7 @@ class Hub:
         self._task: Optional[asyncio.Task] = None
         self._last_record_cmd = 0.0
         self._stream_warned = False
+        self._camera_warned = False
         self._quick_last_t1 = 0.0
         self._quick_lock = threading.Lock()
         self.events_path = Path(C.DATA_DIR) / "events.jsonl"
@@ -163,15 +169,20 @@ class Hub:
                     n._offline_flag = False
                     self._emit("node_online", "info", f"노드 {n.name or nid} 복구", node_id=nid)
         if self.store.recording:
+            self._watch_signal(now, d)
             self._watch_stream(now, st)
             self._watch_idle(now)
-        elif self.store.hub_snapshot and self.store.hub_snapshot.get("raw_streaming") and now - self.store.hub_snapshot_time < 3 \
-                and now - self._last_record_cmd > STREAM_RETRY_S:
-            # the ESP hub remembers "stream" across its reboots; if it is still streaming to us
-            # after we stopped (or after our own restart) tell it to stop -- raw CSI outside a
-            # session is dropped anyway and only loads the Wi-Fi
-            self._last_record_cmd = now
-            self._hub_record(False)
+        else:
+            self.collector.hop_quality = 1.0
+            if int(now * 2) % 2 == 0:                     # idle: a 1 Hz look at the boards is enough for the page
+                self.signal.check(now, recording=False)
+            if self.store.hub_snapshot and self.store.hub_snapshot.get("raw_streaming") and now - self.store.hub_snapshot_time < 3 \
+                    and now - self._last_record_cmd > STREAM_RETRY_S:
+                # the ESP hub remembers "stream" across its reboots; if it is still streaming to us
+                # after we stopped (or after our own restart) tell it to stop -- raw CSI outside a
+                # session is dropped anyway and only loads the Wi-Fi
+                self._last_record_cmd = now
+                self._hub_record(False)
         # per-hop window -> DB while a session is open (labels fused by the collector)
         if self.store.session_id and self.engine.last_x is not None:
             try:
@@ -183,22 +194,53 @@ class Hub:
         self._broadcast({"type": "state", "state": d})
 
     # ---------------------------------------------------------------- collection guards
+    def _watch_signal(self, now: float, d: dict) -> None:
+        """Grade this hop's signal, tally it for the session, pause/resume the protocol across
+        real gaps and say what happened -- so a dropout mid-protocol costs seconds, not the step."""
+        c = self.collector
+        health = self.signal.check(now, recording=True, camera=c.camera, pose_age_s=c.pose_age_s(now),
+                                   session_started=self.store.session_meta.get("started"))
+        c.hop_quality = health["quality"]
+        d["signal"] = {k: health[k] for k in ("grade", "quality", "links_alive", "links_expected", "loss", "radars_alive", "camera_ok")}
+        change = self.signal.note(now, health)
+        if "gap_started" in change:
+            self._emit("signal_gap", "warning", "CSI 신호가 끊겼습니다. 허브에 녹화 시작을 다시 요청합니다 (보드 전원·허브 Wi-Fi 확인)"
+                       + (" · 프로토콜은 멈추고 기다립니다" if c.protocol is not None else ""), t0=change["gap_started"])
+        if "gap_ended" in change:
+            self._emit("signal_ok", "info", f"CSI 신호가 {change['gap_ended']:.0f}초 만에 돌아왔습니다", gap_s=change["gap_ended"])
+        # protocol pause: only for a sustained gap, and only while a protocol is running
+        p = c.protocol
+        if p is not None:
+            gap_s = self.signal.gap_open_s(now)
+            if health["grade"] == "bad" and gap_s >= PAUSE_AFTER_S:
+                if p.pause_since is None:
+                    p.pause(now); self.signal.paused_since = now
+            elif p.pause_since is not None and health["grade"] != "bad":
+                p.resume(now); self.signal.paused_since = None
+        # camera promised but silent: say it once per outage
+        if c.camera:
+            if health.get("camera_ok") is False and not health.get("warming") and not self._camera_warned:
+                self._camera_warned = True
+                self._emit("camera_stale", "warning", "카메라 포즈가 들어오지 않습니다. 폰 화면을 켜 두고 수집 페이지를 앞에 두세요")
+            elif health.get("camera_ok") and self._camera_warned:
+                self._camera_warned = False
+                self._emit("camera_ok", "info", "카메라 포즈 수신 재개")
+
     def _watch_stream(self, now: float, st: RoomState) -> None:
         """Recording but nothing arrives: 21 sessions (374 windows) were stored that way, all
-        zeros, labelled fall/still.  Ask the ESP hub again and say so, instead of storing silence."""
+        zeros, labelled fall/still.  Ask the ESP hub again instead of storing silence.  The
+        saying-so is `_watch_signal`'s job (signal_gap / signal_ok), so one outage is one pair
+        of events, not two."""
         silent = st.n_links == 0 and now - self.store.last_csi_t > 3.0 and now - self.store.session_meta.get("started", now) > 3.0
         if silent:
             if now - self._last_record_cmd >= STREAM_RETRY_S:
                 self._last_record_cmd = now
+                self._stream_warned = True
                 self._hub_record(True)
                 if self.bridge:
                     self.bridge.command_all({"record": True, "lab": self.advertise, "source": "lab"})
-            if not self._stream_warned:
-                self._stream_warned = True
-                self._emit("stream_missing", "warning", "노드에서 원본 데이터가 오지 않습니다. 허브에 녹화 시작을 다시 요청했습니다 (보드 전원·허브 Wi-Fi 확인)")
         elif self._stream_warned and st.n_links:
             self._stream_warned = False
-            self._emit("stream_ok", "info", "원본 데이터 수신 재개")
 
     def _watch_idle(self, now: float) -> None:
         """Sessions nobody is looking at do not stay open: a quick-capture session closes 20 s after
@@ -252,6 +294,36 @@ class Hub:
             threading.Timer(seconds, self._quick_close, args=(t0 + seconds,)).start()
             return {"ok": True, "session_id": self.store.session_id, "label": lab, "t0": t0, "t1": t0 + seconds,
                     "links": links, "radars": self.store.alive_radars(), "started_here": started_here}
+
+    def start_collection(self, name: str = "", meta: Optional[dict] = None, protocol: str = "",
+                         wait_s: float = SESSION_WAIT_S) -> dict:
+        """A page-started session: open it, wait until the nodes really stream, only then start the
+        protocol clock.  With no data at all the session is discarded and the page told why, the
+        same way quick capture refuses -- a 6-minute protocol run against silence teaches nothing."""
+        meta = dict(meta or {})
+        with self._quick_lock:
+            if self.store.recording:
+                return {"ok": False, "error": "이미 녹화 중입니다", "session_id": self.store.session_id}
+            self.collector.manual.clear()
+            self.collector.camera = bool(meta.get("camera"))
+            self.set_recording(True, name, meta)
+            deadline = time.time() + wait_s
+            while time.time() < deadline and self.store.alive_links() == 0:
+                time.sleep(0.2)
+            links = self.store.alive_links(); radars = self.store.alive_radars()
+            if links == 0 and radars == 0:
+                self._discard_session(self.store.session_id)
+                return {"ok": False, "links": 0, "radars": 0,
+                        "error": f"{wait_s:.0f}초를 기다려도 노드에서 데이터가 오지 않아 시작하지 않았습니다. 보드 전원, 허브 Wi-Fi, 노트북 방화벽(UDP 5005)을 확인하세요"}
+            out = {"ok": True, "session_id": self.store.session_id, "links": links, "radars": radars, "camera": self.collector.camera}
+            if protocol:
+                try:
+                    out["protocol"] = self.collector.start_protocol(protocol)
+                except KeyError:
+                    out["protocol"] = {"running": False, "error": f"unknown protocol {protocol!r}"}
+            if links == 0:
+                out["warning"] = "레이더만 들어오고 CSI 링크는 아직 없습니다. 몇 초 더 기다리면 링크가 잡히는지 보세요"
+            return out
 
     def _quick_close(self, t1: float) -> None:
         with self._quick_lock:
@@ -390,8 +462,11 @@ class Hub:
             self.db.start_session(sid, name, self.store.session_meta, str(self.store.session_dir))
             self.collector.dead_hops = 0
             self.collector.quick = None
+            self.collector.camera = bool(meta and meta.get("camera")) if meta is not None else self.collector.camera
+            self.signal.reset()
             self._quick_last_t1 = 0.0
             self._stream_warned = False
+            self._camera_warned = False
             self._last_record_cmd = time.time()
             if self.bridge:
                 self.bridge.command_all({"record": True, "lab": self.advertise, "source": "lab"})
@@ -399,22 +474,35 @@ class Hub:
             self._broadcast({"type": "session", "recording": True, "session_id": sid})
             return sid
         sid = self.store.session_id
+        sdir = self.store.session_dir
+        if self.collector.protocol is not None:
+            self.collector.protocol.resume(time.time())
         meta_out = self.store.stop_session()
         self.collector.quick = None
         if meta_out and sid:
+            meta_out["signal"] = self.signal.session.summary(meta_out.get("stopped"))
+            meta_out["dead_hops"] = self.collector.dead_hops
+            try:
+                if sdir:
+                    (sdir / "meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2))
+            except OSError:
+                pass
             self.db.stop_session(sid, meta_out)
             try:
                 row = next((r for r in self.db.sessions() if r["session_id"] == sid), None)
                 # the team log gets real sessions, not every 8 s clip (the first day posted ~200 of them)
                 if row and not _quiet and row["duration_s"] >= 60:
                     dist = ", ".join(f"{k} {v}" for k, v in sorted(row["label_dist"].items()))
-                    good = row["labelled_windows"] >= 60 and len(row["label_dist"]) >= 2
+                    sig = meta_out.get("signal") or {}
+                    good = row["labelled_windows"] >= 60 and len(row["label_dist"]) >= 2 and not sig.get("gaps")
                     progress_report("수집 세션 종료", "ok" if good else "warn",
                                     f"{sid}: {round(row['duration_s']/60)}분, 창 {row['counts']['windows']}개 중 라벨 {row['labelled_windows']}개, 포즈 {row['counts']['pose_frames']}, 노드 vital {row['counts']['vitals']} · 라벨 분포: {dist or '없음'}"
-                                    + ("" if good else " 라벨이 적거나 한 종류뿐입니다(카메라/프로토콜 확인)"))
+                                    + f" · 신호 끊김 {sig.get('gaps', 0)}회 {sig.get('gap_s', 0)}초"
+                                    + ("" if good else " 라벨이 적거나 한 종류뿐이거나 신호가 끊겼습니다(카메라/프로토콜/보드 확인)"))
             except Exception:  # noqa: BLE001
                 pass
         self.collector.stop_protocol()
+        self.signal.check(time.time(), recording=False)     # the page's idle verdict, not the closed session's last hop
         if self.bridge:
             self.bridge.command_all({"record": False, "source": "lab"})
         self._hub_record(False)

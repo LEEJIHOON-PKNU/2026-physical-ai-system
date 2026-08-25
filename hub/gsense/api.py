@@ -244,7 +244,7 @@ def sessions():
             meta["csi_bytes"] = (d / "csi_raw.bin").stat().st_size if (d / "csi_raw.bin").exists() else 0
             meta["labels"] = len(load_jsonl(d / "labels.jsonl"))
             if d.name in db_rows:
-                meta.update({k: v for k, v in db_rows[d.name].items() if k in ("counts", "labelled_windows", "label_dist", "notes", "subject", "room", "scenario")})
+                meta.update({k: v for k, v in db_rows[d.name].items() if k in ("counts", "labelled_windows", "label_dist", "notes", "subject", "room", "scenario", "weak_windows", "signal", "meta")})
             seen.add(d.name); out.append(meta)
     for sid, row in db_rows.items():
         if sid not in seen:
@@ -309,6 +309,24 @@ def collect_status():
     st["self_links_dropped"] = hub.store.self_links
     st["id_conflicts"] = hub.store.id_conflicts
     return st
+
+
+class StartReq(BaseModel):
+    name: str = ""
+    meta: dict = {}
+    protocol: str = ""
+    wait_s: float = 8.0
+
+
+@app.post("/api/collect/start")
+def collect_start(req: StartReq):
+    """The page's start button: opens the session, waits until the nodes stream (up to wait_s),
+    then starts the protocol clock.  409 + reason when nothing arrives (session discarded)."""
+    hub.collector.touch()
+    r = hub.start_collection(req.name, req.meta, req.protocol, float(min(30.0, max(1.0, req.wait_s))))
+    if not r.get("ok"):
+        raise HTTPException(409, r.get("error", "start failed"))
+    return r
 
 
 @app.post("/api/collect/quick")
