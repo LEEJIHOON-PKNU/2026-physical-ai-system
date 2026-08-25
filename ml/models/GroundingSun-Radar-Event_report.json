@@ -1,0 +1,120 @@
+{
+  "n": 234,
+  "classes": {
+    "other": 199,
+    "fall": 35
+  },
+  "features": [
+    "dur",
+    "mov_peak",
+    "mov_mean",
+    "mov_median",
+    "t_to_peak",
+    "t_peak_to_end",
+    "post_peak_mean",
+    "post_peak_max",
+    "frac_quiet_after_peak",
+    "gate_spread",
+    "stat_peak",
+    "stat_mean"
+  ],
+  "time": "2026-08-26T00:34:39",
+  "cv": {
+    "accuracy": 0.9743589743589743,
+    "confusion": [
+      [
+        31,
+        4
+      ],
+      [
+        2,
+        197
+      ]
+    ],
+    "labels": [
+      "fall",
+      "other"
+    ],
+    "report": {
+      "fall": {
+        "precision": 0.9393939393939394,
+        "recall": 0.8857142857142857,
+        "f1-score": 0.9117647058823529,
+        "support": 35.0
+      },
+      "other": {
+        "precision": 0.9800995024875622,
+        "recall": 0.9899497487437185,
+        "f1-score": 0.985,
+        "support": 199.0
+      },
+      "accuracy": 0.9743589743589743,
+      "macro avg": {
+        "precision": 0.9597467209407509,
+        "recall": 0.9378320172290021,
+        "f1-score": 0.9483823529411765,
+        "support": 234.0
+      },
+      "weighted avg": {
+        "precision": 0.9740110635633024,
+        "recall": 0.9743589743589743,
+        "f1-score": 0.9740460030165912,
+        "support": 234.0
+      }
+    }
+  },
+  "cv_person": {
+    "accuracy": 0.9401709401709402,
+    "confusion": [
+      [
+        27,
+        8
+      ],
+      [
+        6,
+        193
+      ]
+    ],
+    "labels": [
+      "fall",
+      "other"
+    ],
+    "people": [
+      "20260824-230344-test",
+      "나민교",
+      "낙상A",
+      "낙상B",
+      "낙상C",
+      "박세은",
+      "이건"
+    ],
+    "report": {
+      "fall": {
+        "precision": 0.8181818181818182,
+        "recall": 0.7714285714285715,
+        "f1-score": 0.7941176470588235,
+        "support": 35.0
+      },
+      "other": {
+        "precision": 0.9601990049751243,
+        "recall": 0.9698492462311558,
+        "f1-score": 0.965,
+        "support": 199.0
+      },
+      "accuracy": 0.9401709401709402,
+      "macro avg": {
+        "precision": 0.8891904115784712,
+        "recall": 0.8706389088298636,
+        "f1-score": 0.8795588235294117,
+        "support": 234.0
+      },
+      "weighted avg": {
+        "precision": 0.9389571180615957,
+        "recall": 0.9401709401709402,
+        "f1-score": 0.9394406737053795,
+        "support": 234.0
+      }
+    }
+  },
+  "train_accuracy": 1.0
+}

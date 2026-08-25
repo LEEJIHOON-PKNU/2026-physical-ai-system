@@ -86,7 +86,13 @@ def link_features(times: np.ndarray, amps: np.ndarray, rssi: np.ndarray | None =
 RADAR_FEATURE_NAMES = [
     "r_state", "r_mov_cm", "r_mov_e", "r_stat_cm", "r_stat_e", "r_det_cm",
     "r_mov_e_mean", "r_mov_e_max", "r_stat_e_mean", "r_mov_cm_std", "r_presence_frac",
-] + [f"r_gm{i}" for i in range(9)] + [f"r_gs{i}" for i in range(9)]
+] + [f"r_gm{i}" for i in range(9)] + [f"r_gs{i}" for i in range(9)] + ["r_gate_spread", "r_mov_e_decay"]
+
+GATE_ACTIVE_THRESHOLD = 40.0   # per-gate moving energy counted as "this gate saw someone" (0..100 scale)
+_I_GM = 11                     # RADAR_FEATURE_NAMES layout: [0:11) scalars, [11:20) gm, [20:29) gs, then 2 more
+_I_GS = 20
+_I_SPREAD = 29
+_I_DECAY = 30
 
 
 def radar_features(frames: list[dict]) -> np.ndarray:
@@ -105,9 +111,19 @@ def radar_features(frames: list[dict]) -> np.ndarray:
     gm = np.array([x.get("gates_m", [0] * 9)[:9] for x in frames], dtype=np.float32)
     gs = np.array([x.get("gates_s", [0] * 9)[:9] for x in frames], dtype=np.float32)
     if gm.size:
-        f[11:20] = gm.mean(axis=0)[:9]
+        f[_I_GM:_I_GM + 9] = gm.mean(axis=0)[:9]
+        # how many distance gates saw real movement in this window (one node's own
+        # frame): walking/running cross several gates even in 2 s, a fall stays put.
+        # context.py's rolling max over ~4 s turns this into "kept finding new gates"
+        # vs "stuck at one" without needing a longer window here.
+        f[_I_SPREAD] = float((gm.max(axis=0) > GATE_ACTIVE_THRESHOLD).sum())
     if gs.size:
-        f[20:29] = gs.mean(axis=0)[:9]
+        f[_I_GS:_I_GS + 9] = gs.mean(axis=0)[:9]
+    if me.size >= 4:
+        half = me.size // 2
+        # positive = energy was higher in the first half of the window than the second --
+        # the "impact then quiet" shape, not just "quiet" or "still moving".
+        f[_I_DECAY] = float(me[:half].mean() - me[half:].mean())
     return f
 
 

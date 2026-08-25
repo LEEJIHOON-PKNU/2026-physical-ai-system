@@ -103,7 +103,7 @@ class Hub:
               "kind": kind, "severity": severity, "message": message, "ack": False, **data}
         self.events.append(ev)
         try:
-            with open(self.events_path, "a") as f:
+            with open(self.events_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(ev, ensure_ascii=False) + "\n")
         except OSError:
             pass
@@ -119,7 +119,7 @@ class Hub:
     def _load_events(self) -> None:
         if self.events_path.exists():
             cutoff = time.time() - 7 * 86400
-            with open(self.events_path) as f:
+            with open(self.events_path, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     try:
                         ev = json.loads(line)

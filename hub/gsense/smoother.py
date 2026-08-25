@@ -9,7 +9,9 @@
  2. EMA 평활 + 히스테리시스. 도전 클래스가 현 클래스를 여유 있게 이길 때만
     라벨을 바꾼다. 화면 깜빡임과 순간 오분류를 막는다.
  3. 낙상 fast-path. 낙상은 순간 사건이라 평활을 기다리지 않는다. 단, 앉는·
-    눕는 동작 중에는 문턱을 올려 닮은꼴 오경보를 억제한다.
+    눕는 동작 중에는 문턱을 올려 닮은꼴 오경보를 억제하고, 창 한 번의 튐이
+    아니라 FALL_STREAK_MIN번 연속으로 문턱을 넘어야 확정한다 (사람 기준
+    검증 정확도가 아직 낮아 순간 오분류가 잦기 때문 -- 2026-08-25).
 """
 from __future__ import annotations
 
@@ -19,8 +21,9 @@ import numpy as np
 
 EMA_A = 0.5              # 순간 확률과 이력의 혼합비
 MARGIN = 0.08            # 히스테리시스: 도전자가 이만큼 이겨야 전환
-FALL_FAST = 0.6          # 낙상 fast-path 기본 문턱 (순간 확률)
-FALL_FAST_GUARDED = 0.75 # 앉기·눕기 동작 중의 낙상 문턱 (닮은꼴 구간)
+FALL_FAST = 0.85         # 낙상 fast-path 기본 문턱 (순간 확률)
+FALL_FAST_GUARDED = 0.92 # 앉기·눕기 동작 중의 낙상 문턱 (닮은꼴 구간)
+FALL_STREAK_MIN = 2      # 문턱을 이만큼 연속으로 넘어야 확정 (0.5s/창 -> ~1s 지속)
 
 # (지금 상태, 후보) -> 확률 배수.  1.0 은 생략, 값이 작을수록 비개연적 전환.
 PRIOR = {
@@ -39,9 +42,11 @@ class ActivitySmoother:
     def __init__(self) -> None:
         self.p_ema: Optional[np.ndarray] = None
         self.act: Optional[str] = None
+        self._fall_streak: int = 0
 
     def reset(self) -> None:
         self.p_ema, self.act = None, None
+        self._fall_streak = 0
 
     def update(self, p: np.ndarray, labels: list[str]) -> tuple[str, float]:
         """순간 클래스 확률 p (labels 순서) -> (활동, 신뢰도)."""
@@ -62,5 +67,9 @@ class ActivitySmoother:
         if "fall" in labels:
             thr = FALL_FAST_GUARDED if prev in ("sit", "lie") else FALL_FAST
             if q[labels.index("fall")] >= thr:
+                self._fall_streak += 1
+            else:
+                self._fall_streak = 0
+            if self._fall_streak >= FALL_STREAK_MIN:
                 self.act = "fall"
         return self.act, float(self.p_ema[labels.index(self.act)])
