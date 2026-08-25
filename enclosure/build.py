@@ -288,11 +288,13 @@ def _snap_arm(body, sx, side):
                  S.SNAP_ROOT_Z + i * step, S.SNAP_ROOT_Z + (i + 1) * step)
 
     # Hook: the full-projection band, a lead-in ABOVE it (the descending cover's
-    # rim meets that face first and deflects the arm) and a steeper release
-    # BELOW it (the pocket's lip rides up that one when the lid comes off).
+    # rim meets that face first and deflects the arm) and a release BELOW it
+    # (the pocket's lip rides up that one when the lid comes off).
     # Both ramps are stepped rather than sloped: every feature in this model is
-    # an XY extrude, and at 0.2 mm layers a four-step stair and a true 45 degree
-    # face slice to nearly the same thing.
+    # an XY extrude, and a stair whose step is exactly one layer tall slices to
+    # the same thing as a true 45 degree face.  Steeper than 45, or steps
+    # shorter than a layer, and it stops being a stair and starts being droop --
+    # spec.check() enforces both.
     z0, z1 = S.SNAP_HOOK_Z
     steps = S.SNAP_RAMP_STEPS
     lead, release = S.SNAP_LEAD_MM / steps, S.SNAP_RELEASE_MM / steps
@@ -303,7 +305,7 @@ def _snap_arm(body, sx, side):
         bands.append((z1 + i * lead, lead,
                       S.SNAP_HOOK_PROJ_MM * (steps - 1 - i) / steps))
     for bz0, dz, proj in bands:
-        if proj <= 1e-6:
+        if proj <= 1e-6 or dz <= 1e-6:
             continue
         h0, h1 = arm_band(side, S.SNAP_ARM_CLEAR_MM - proj, proj)
         body.add(rect(sx - half, h0, sx + half, h1), bz0, bz0 + dz)

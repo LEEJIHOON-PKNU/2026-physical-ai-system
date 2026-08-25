@@ -82,12 +82,13 @@ DUPONT_SHELL_CROSS_MM = 4.8      # GATED: across the pin row
 DUPONT_FLOOR_GAP_MM = 1.5        # shell bottom to basement floor
 
 # RP-SMA bulkhead jack with U.FL pigtail (협신전자 3157197712).
-RPSMA_HOLE_DIA_MM = 6.6          # 1/4-36 UNS panel hole
+RPSMA_HOLE_DIA_MM = 7.0          # 1/4-36 UNS panel hole, opened up for crown droop
 RPSMA_FLANGE_DIA_MM = 11.0
 RPSMA_BODY_DIA_MM = 8.5
 RPSMA_BODY_IN_MM = 8.0           # GATED: how far the body reaches inboard
 RPSMA_SPOTFACE_DIA_MM = 10.0
 RPSMA_SPOTFACE_DEPTH_MM = 1.0
+RPSMA_NUT_AF_MM = 8.0            # hex across flats; it has to cover the hole
 PIGTAIL_LEN_MM = 120.0           # shortest stocked pigtail
 COAX_BEND_R_MM = 5.0             # 1.13 mm coax minimum bend radius
 
@@ -100,12 +101,37 @@ JUMPER_COUNT = 5                 # VCC GND TX RX OUT
 JUMPER_BEND_ALLOW_MM = 8.0       # two right-angle bends out of the shells
 BASEMENT_PACKING = 0.20          # share of free basement volume loose wire may claim
 
+# ---------------------------------------------------------------------------
+# 1b. The printer is part of the contract
+# ---------------------------------------------------------------------------
+# Bambu Lab A1 mini, 0.4 mm nozzle, 0.2 mm layers, Bambu PETG Basic
+# (enclosure/print/petg_process.json).  Three of its limits decide geometry, so
+# they live here and check() enforces them instead of leaving them to be found
+# on the plate:
+#
+#   * an air gap thinner than the nozzle does not survive.  Two PETG beads laid
+#     0.2 mm apart in the same layer weld to each other, and a snap arm welded
+#     to the wall behind it is not a snap arm.
+#   * a ledge may not step outward by more than about half a bead per layer, so
+#     no printed ramp may be steeper than 45 degrees, and a stepped ramp's steps
+#     must be at least one layer tall or a single layer swallows two of them.
+#   * a bore whose axis is horizontal has no bottom at its crown.  It sags, and
+#     Bambu's hole compensation does not help: that only moves circles that lie
+#     in the layer plane.
+NOZZLE_MM = 0.4
+LAYER_MM = 0.2
+MIN_AIR_GAP_MM = NOZZLE_MM        # thinnest slot that stays open
+MAX_OVERHANG_DEG = 45.0           # how far off vertical a printed face may lean
+CROWN_DROOP_MM = 0.25             # how far a horizontal bore's crown sags inward
+
 MEASUREMENT_GATE = (
-    "Print CLEARANCE_COUPON and check three things on it before the real "
+    "Print CLEARANCE_COUPON and check four things on it before the real "
     "parts: (1) a XIAO with jumpers pushed fully onto its header sits flat on "
     "the bay rails -- if it rocks, DUPONT_SHELL_LEN_MM is short; (2) a USB-C "
     "plug reaches the receptacle through the doorway; (3) the board drops "
-    "between the fences without force.")
+    "between the fences without force; (4) each snap arm springs back when you "
+    "push it in with a fingernail -- if it feels solid, the 0.45 mm slot behind "
+    "it printed shut and the lid will not seat.")
 
 # ---------------------------------------------------------------------------
 # 2. Where the modules sit
@@ -182,7 +208,9 @@ PARTING_Z = 0.8
 # 4. Module bays
 # ---------------------------------------------------------------------------
 FIT_MM = 0.25                     # per side, module edge to fence
-RAIL_UNDER_MM = 1.5               # how far a rail reaches under a module edge
+RAIL_UNDER_MM = 1.5               # how far a rail would like to reach under a module edge
+RAIL_UNDER_MIN_MM = 1.0           # ...and the narrowest ledge a module may sit on
+SHELL_CLEAR_MM = 0.4              # air between a plugged DuPont shell and any printed rail
 FENCE_W_MM = 1.4
 # The fences are taller than a module can rise, so nothing has to press down on
 # it: a module lifts only until its own tallest part meets the ceiling, and it
@@ -193,13 +221,20 @@ FENCE_TOP_Z = 4.6
 # XIAO: supported at its two ends, because both pin rows run down its long
 # edges and the shells hang past them.  The -x rail is merged into the wall, so
 # the board's USB end is stopped by the wall itself and needs no lip.
-XIAO_RAIL_X0 = (INT_X_MIN, XIAO_X0_MM + RAIL_UNDER_MM)                 # -1.0 .. 1.5
-XIAO_RAIL_X1 = (XIAO_X1_MM - RAIL_UNDER_MM, XIAO_X1_MM + FIT_MM + FENCE_W_MM)
+# How far the rails reach is NOT a free choice: the outermost jumper shell on
+# each row hangs 1.53 mm in from the board's own end, so a rail that reaches the
+# full RAIL_UNDER_MM would stand 0.03 mm from a plugged connector -- which on a
+# printed part means touching it, and a board that will not sit down.  The shell
+# envelope wins, and check() proves the ledge that is left is still wide enough.
+XIAO_RAIL_X0 = (INT_X_MIN,
+                min(XIAO_X0_MM + RAIL_UNDER_MM, XIAO_SHELL_X0 - SHELL_CLEAR_MM))
+XIAO_RAIL_X1 = (max(XIAO_X1_MM - RAIL_UNDER_MM, XIAO_SHELL_X1 + SHELL_CLEAR_MM),
+                XIAO_X1_MM + FIT_MM + FENCE_W_MM)
 XIAO_RAIL_Y = XIAO_Y_HALF_MM + FIT_MM + FENCE_W_MM                     # 10.4
 XIAO_STOP_X = XIAO_X1_MM + FIT_MM                                      # 21.25
 
 # Radar: supported along its two long edges, outside the shell row.
-RADAR_RAIL_Y = (RADAR_SHELL_Y + 0.4, RADAR_Y_HALF_MM + FIT_MM + FENCE_W_MM)
+RADAR_RAIL_Y = (RADAR_SHELL_Y + SHELL_CLEAR_MM, RADAR_Y_HALF_MM + FIT_MM + FENCE_W_MM)
 RADAR_RAIL_X = (RADAR_X0_MM - FIT_MM - FENCE_W_MM, RADAR_X1_MM + FIT_MM + FENCE_W_MM)
 RADAR_STOP_LEN_MM = 4.0           # length of the end lips that sit on the rails
 
@@ -212,9 +247,15 @@ RADAR_STOP_LEN_MM = 4.0           # length of the end lips that sit on the rails
 # tray's outer face below the seam.
 SNAP_X_MM = (12.0, 38.0)
 SNAP_ARM_W_MM = 12.0
-SNAP_ARM_T_MM = 2.0
-SNAP_ARM_CLEAR_MM = 0.2           # arm back face to the inside wall
-SNAP_ARM_TOP_Z = 4.2
+# The arm is 1.75 mm thick, not 2.0, and that 0.25 mm is bought deliberately.
+# v2.7's first arms were 2.0 mm with 0.2 mm of air behind them, and 0.2 mm is
+# half a bead: the slicer does lay two separate walls, but two PETG beads that
+# close together weld, and a welded arm cannot flex.  Thinning the arm rather
+# than moving it opens the slot to 0.45 mm without touching the arm's INNER
+# face, which is the one that has to stay clear of the jumper shells.
+SNAP_ARM_T_MM = 1.75
+SNAP_ARM_CLEAR_MM = 0.45          # arm back face to the inside wall; >= NOZZLE_MM
+SNAP_ARM_TOP_Z = 4.9
 # The arms are rooted at the basement floor, not on a plinth.  The jumper
 # shells own the y-space next to them, so an arm cannot be made thicker, and a
 # short arm of a thickness it cannot change is a snapped-off arm: from the
@@ -231,15 +272,22 @@ ARM_STRAIN_MAX = 0.020            # PETG yields near 0.04
 # is what actually holds the lid on.  Getting this wrong does not look wrong: it
 # reads as a normal snap and the lid simply will not seat, which is why
 # build.py intersects the two closed bodies and check() enforces containment.
-SNAP_HOOK_PROJ_MM = 0.9
-SNAP_HOOK_Z = (2.4, 3.0)          # full-projection band
-SNAP_LEAD_MM = 0.9                # above the band; the cover's rim rides down it (45 deg)
-SNAP_RELEASE_MM = 0.5             # below the band; steeper on purpose, so it takes
-                                  # the pry scallop rather than a tug to open
-SNAP_RAMP_STEPS = 4
-SNAP_POCKET_Z = (1.7, 4.1)
+SNAP_HOOK_PROJ_MM = 1.2
+SNAP_HOOK_Z = (3.0, 3.6)          # full-projection band
+# Both ramps are 45 degrees and both are stepped in exact 0.2 mm layers, so a
+# layer never advances more than one step.  v2.7 gave the release ramp 0.5 mm of
+# rise for 0.9 mm of projection -- 29 degrees, a 0.36 mm outward step per layer,
+# 86 % of a bead hanging in air -- and the slicer duly tagged it "Overhang wall".
+# A drooped release ramp is not a stiffer catch, it is a rounded one on a free
+# standing arm, with curl for the nozzle to catch.  The lid is meant to need the
+# pry scallop, and it still does: four arms at 0.75 mm of travel hold it with
+# roughly 2 kgf.
+SNAP_LEAD_MM = 1.2                # above the band; the cover's rim rides down it
+SNAP_RELEASE_MM = 1.2             # below the band; the pocket lip rides up it
+SNAP_RAMP_STEPS = 6               # 1.2 / 6 = one 0.2 mm layer per step
+SNAP_POCKET_Z = (1.7, 4.9)
 SNAP_POCKET_W_MM = 13.0
-SNAP_POCKET_DEPTH_MM = 1.2
+SNAP_POCKET_DEPTH_MM = 1.45
 
 PRY_X_MM = 25.0
 PRY_W_MM = 12.0
@@ -438,6 +486,9 @@ def check():
                     f"(min {COAX_BEND_R_MM:.0f})")
 
     # --- nothing structural inside the shell envelope ----------------------
+    # "Does not overlap" is not enough here.  A rail that stops 0.03 mm from a
+    # plugged connector overlaps nothing and still stops the board sitting down,
+    # so every rail owes the shells a real, printable air gap.
     def overlaps(a0, a1, b0, b1):
         return a0 < b1 and b0 < a1
 
@@ -445,6 +496,19 @@ def check():
                                 ("+x", XIAO_RAIL_X1, XIAO_RAIL_Y)):
         if overlaps(rx0, rx1, XIAO_SHELL_X0, XIAO_SHELL_X1) and ry > XIAO_SHELL_Y_IN:
             bad.append(f"XIAO {tag} rail runs into the jumper shells")
+    for tag, gap in (("-x", XIAO_SHELL_X0 - XIAO_RAIL_X0[1]),
+                     ("+x", XIAO_RAIL_X1[0] - XIAO_SHELL_X1)):
+        if gap < SHELL_CLEAR_MM - 1e-9:
+            bad.append(f"XIAO {tag} rail leaves the jumper shells {gap:.2f} mm, "
+                       f"need {SHELL_CLEAR_MM}")
+    for tag, ledge in (("-x", XIAO_RAIL_X0[1] - XIAO_X0_MM),
+                       ("+x", XIAO_X1_MM - XIAO_RAIL_X1[0])):
+        if ledge < RAIL_UNDER_MIN_MM:
+            bad.append(f"XIAO {tag} rail gives the board a {ledge:.2f} mm ledge, "
+                       f"need {RAIL_UNDER_MIN_MM}")
+    else:
+        note.append(f"XIAO rails: {XIAO_RAIL_X0[1] - XIAO_X0_MM:.2f} mm of ledge under each "
+                    f"end, {SHELL_CLEAR_MM:.1f} mm of air to the nearest shell")
     if RADAR_RAIL_Y[0] <= RADAR_SHELL_Y:
         bad.append("radar rails run into the jumper shells")
     else:
@@ -455,6 +519,22 @@ def check():
                    f"at {XIAO_SHELL_Y_OUT:.2f}")
     else:
         note.append(f"snap arms clear the XIAO shells by {arm_in - XIAO_SHELL_Y_OUT:.2f} mm")
+
+    # ...and they have to clear them while they are BENT, which is the state the
+    # static rule above never looks at.  The arm is a cantilever rooted at the
+    # basement floor and pushed at its hook, so at the height where the shells
+    # are it has only moved a fraction of the hook's travel.
+    arm_len = SNAP_ARM_TOP_Z - SNAP_ROOT_Z
+    travel = (INT_Y_MAX - SNAP_ARM_CLEAR_MM + SNAP_HOOK_PROJ_MM) - INT_Y_MAX
+    h = SHELL_TOP_Z - SNAP_ROOT_Z
+    swing = travel * (3 * arm_len * h ** 2 - h ** 3) / (2 * arm_len ** 3)
+    free = arm_in - XIAO_SHELL_Y_OUT
+    if swing >= free:
+        bad.append(f"closing the lid swings the arm {swing:.2f} mm where the shells are "
+                   f"and there is only {free:.2f} mm; the lid would press on the connectors")
+    else:
+        note.append(f"a closing lid bends the arm {swing:.2f} mm at the top of the shells, "
+                    f"{free / swing:.1f}x inside the {free:.2f} mm available")
     jack_x0 = INT_X_MAX - RPSMA_BODY_IN_MM
     if jack_x0 < RADAR_SHELL_X1:
         bad.append("the antenna jack reaches into the radar's jumper shells")
@@ -518,6 +598,50 @@ def check():
                     f"strain at full hook travel")
     if PRY_DEPTH_MM >= WALL_MM - 1.5:
         bad.append("the pry scallop leaves too little tray wall")
+
+    # --- printability on the A1 mini ---------------------------------------
+    # These are not "nice to have".  Each one has already been the difference
+    # between a part that works and a part that looks right in every render and
+    # fails on the plate.
+    if SNAP_ARM_CLEAR_MM < MIN_AIR_GAP_MM:
+        bad.append(f"the slot behind a snap arm is {SNAP_ARM_CLEAR_MM:.2f} mm; under "
+                   f"{MIN_AIR_GAP_MM:.2f} mm the two walls weld and the arm cannot flex")
+    else:
+        note.append(f"slot behind each snap arm {SNAP_ARM_CLEAR_MM:.2f} mm = "
+                    f"{SNAP_ARM_CLEAR_MM / NOZZLE_MM:.2f} nozzles, so it stays open")
+    import math as _m
+    for tag, rise in (("lead-in", SNAP_LEAD_MM), ("release", SNAP_RELEASE_MM)):
+        lean = _m.degrees(_m.atan2(SNAP_HOOK_PROJ_MM, rise))
+        if lean > MAX_OVERHANG_DEG + 1e-9:
+            bad.append(f"the hook's {tag} ramp leans {lean:.0f} deg off vertical "
+                       f"(limit {MAX_OVERHANG_DEG:.0f}); it will droop, not step")
+        step = rise / SNAP_RAMP_STEPS
+        if step < LAYER_MM - 1e-9:
+            bad.append(f"the {tag} ramp's steps are {step:.2f} mm tall, under one "
+                       f"{LAYER_MM:.2f} mm layer; a single layer would swallow two of them")
+    note.append(f"both hook ramps lean {_m.degrees(_m.atan2(SNAP_HOOK_PROJ_MM, SNAP_LEAD_MM)):.0f} deg "
+                f"off vertical in {SNAP_LEAD_MM / SNAP_RAMP_STEPS:.2f} mm steps -- one step a layer")
+    thread_clear = (RPSMA_HOLE_DIA_MM - 6.35) / 2
+    if thread_clear < CROWN_DROOP_MM:
+        bad.append(f"the antenna bore leaves {thread_clear:.2f} mm on the thread; its crown "
+                   f"is a horizontal overhang and sags about {CROWN_DROOP_MM:.2f} mm")
+    elif RPSMA_HOLE_DIA_MM >= RPSMA_NUT_AF_MM:
+        bad.append("the antenna bore is wider than the nut that is supposed to hide it")
+    else:
+        note.append(f"antenna bore {RPSMA_HOLE_DIA_MM:.1f} mm: {thread_clear:.2f} mm on the "
+                    f"thread for a crown that sags {CROWN_DROOP_MM:.2f}, and the "
+                    f"{RPSMA_NUT_AF_MM:.0f} mm nut still covers it")
+    if abs(RADOME_T_MM / LAYER_MM - round(RADOME_T_MM / LAYER_MM)) > 1e-6:
+        bad.append(f"the radome is {RADOME_T_MM} mm, not a whole number of "
+                   f"{LAYER_MM} mm layers")
+    else:
+        note.append(f"radome = {RADOME_T_MM / LAYER_MM:.0f} layers printed flat on the plate")
+    span = min(TAPE_PAD_MM)
+    if span > 25.0:
+        bad.append(f"the foam-tape recess needs a {span:.0f} mm bridge")
+    else:
+        note.append(f"the only real bridges in the family are the {span:.0f} mm tape recesses "
+                    f"and the stand's {STAND_CABLE_W_MM:.0f} mm cable slot")
 
     # --- the exterior claim ------------------------------------------------
     openings = ["USB-C doorway (cover)", "antenna hole (tray)"]
