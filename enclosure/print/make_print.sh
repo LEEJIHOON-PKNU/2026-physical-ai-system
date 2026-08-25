@@ -38,6 +38,11 @@ build_plate() {
        --arrange 1 --orient 0 --slice 0 --export-3mf "$name.3mf" --outputdir "$W" "$@" \
        2>&1 | grep -E "error" || true
   mv "$W/$name.3mf" .
+  # 자동 배치는 부품을 2.42 mm 만 띄운다.  베드는 180 x 180 인데 판은 그 절반도 안 쓰므로
+  # 자리를 벌려 준다.  형상도 설정도 아닌 build item 의 좌표만 다시 쓴 뒤, 두 번째 패스를
+  # --arrange 0 으로 돌려 그 자리를 그대로 굳힌다.
+  python3 tools/layout.py "$name.3mf" "$W/$name.laid.3mf" --gap "${GAP:-8}"
+  mv "$W/$name.laid.3mf" "$name.3mf"
   "$B" --debug 2 --load-settings "$M;$PR" --load-filaments "$FL" \
        --arrange 0 --orient 0 --slice 0 --export-3mf "${name}_SLICED.3mf" --outputdir "$W" \
        "$name.3mf" 2>&1 | grep -E "NON_CRITICAL|error|conflict" | sed 's/.*\] //' || true

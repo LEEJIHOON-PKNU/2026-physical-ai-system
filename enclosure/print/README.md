@@ -12,7 +12,7 @@ Bambu Lab A1 mini 에 Bambu PETG Basic(검정)으로 뽑는다. **서포트는 �
 | `…_SLICED.3mf` | 같은 내용에 G-code 포함 (microSD / "G-code 로드") | |
 | `petg_process.json` / `petg_filament.json` | 프로세스 `0.20mm PETG GroundingSense v27 @BBL A1M`, 필라멘트 `PETG Basic Black GS v25d @BBL A1M` | |
 | `stl/` | 출력 자세로 눕혀 놓은 STL. `enclosure/build.py` 가 쓴다 | |
-| `tools/` | 프리셋 해석 · 설정 동기화 · 검사 | `make_print.sh` 가 호출 |
+| `tools/` | 프리셋 해석 · **배치 간격** · 설정 동기화 · 검사 | `make_print.sh` 가 호출 |
 
 ![플레이트 첫 층](../../docs/figures/print_layout_plate1.png)
 
@@ -26,6 +26,20 @@ Bambu Lab A1 mini 에 Bambu PETG Basic(검정)으로 뽑는다. **서포트는 �
 
    **쿠폰을 건너뛰고 한 판에 몰아 뽑지 않는다.** 쿠폰이 확인하는 `DUPONT_SHELL_LEN_MM` 이 틀리면 트레이 지하실 깊이가 통째로 틀린 것이라, 같이 뽑은 뚜껑·스탠드까지 버리게 된다. 쿠폰 44분을 아끼려다 4시간 19분과 91 g 을 버리는 셈이다.
 3. 어긋나면 `enclosure/spec.py` 의 `DUPONT_SHELL_LEN_MM` 을 실측값으로 고치고 `python3 enclosure/build.py` → `./make_print.sh` 를 다시 돌린다.
+
+## 부품 사이 간격
+
+Bambu 의 자동 배치는 부품을 **2.42 mm** 만 띄운다. 노즐 옆의 실리콘 양말과 팬 덕트는 노즐 끝보다 굵고, PETG 는 가장자리가 말려 올라간다. 1 mm 만 말려도 2.42 mm 옆을 지나는 노즐이 걸고 간다. 이 팀은 이미 PETG 출력물이 노즐에 맞아 실패한 적이 있다.
+
+베드는 180 × 180 인데 2대분 판은 118 × 117 밖에 안 썼다. 자리가 남는데 굳이 붙여 놓은 셈이라, `tools/layout.py` 가 슬라이스 전에 부품을 중심에서 바깥으로 밀어 간격을 벌린다. 형상도 설정도 아닌 **좌표만** 다시 쓰고, 두 번째 패스를 `--arrange 0` 으로 돌려 그 자리를 굳힌다.
+
+| 판 | 간격 | 무게·시간 |
+|---|---|---|
+| 쿠폰 | 부품 1개 | 그대로 |
+| 1대분 | 2.42 mm (원본 유지) | 45.7 g · 2시간 15분 |
+| **2대분** | **8.54 mm** | 91.2 g · 4시간 20분 |
+
+1대분은 세 부품이 이미 붙어 있어 더 벌릴 자리가 안 나온다. `layout.py` 는 **나아지지 않으면 손대지 않는다.** 어설프게 옮겨서 슬라이서가 "partly inside" 로 거절하는 배치를 만드느니, 자동 배치가 이미 통과시킨 판을 그대로 쓴다. 간격을 바꾸려면 `GAP=10 ./make_print.sh`.
 
 ## 서포트가 없어진 이유
 
