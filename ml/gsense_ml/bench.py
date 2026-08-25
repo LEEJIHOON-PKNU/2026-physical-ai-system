@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import pickle
 import sys
@@ -339,7 +340,12 @@ def main(argv=None):
     args = {"trim_lead": a.trim_lead, "fall_span": fall_span, "fall_min_jerk": a.fall_min_jerk, "augment": a.augment,
             "views": a.views, "models": models, "ablate": a.ablate}
     write_md(out, rows, data, args)
-    out.with_name("benchmark.json").write_text(json.dumps({"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "data": data, "args": args,
+    # No wall clock: benchmark.json is committed, and a timestamp made every rerun a diff
+    # even when the numbers were identical.  What identifies a run is the data and the
+    # settings it used, so hash those instead (train.py does the same for the model).
+    build = hashlib.sha1(json.dumps({"data": data, "args": args}, sort_keys=True,
+                                    ensure_ascii=False).encode()).hexdigest()[:8]
+    out.with_name("benchmark.json").write_text(json.dumps({"build": build, "data": data, "args": args,
                                                            "rows": rows}, ensure_ascii=False, indent=1))
     print(f"\n[bench] -> {out}, {out.with_name('benchmark.json')}")
     return rows

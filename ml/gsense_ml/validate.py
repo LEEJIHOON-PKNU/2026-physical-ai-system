@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sqlite3
 import sys
@@ -326,7 +327,11 @@ def run(db: Path, trim_lead: float | None = None, fall_min_jerk: float | None = 
     if not files["exists"]:
         raise SystemExit(f"DB 없음: {db}")
     integ, detail = check_integrity(db)
-    rep: dict = {"files": files, "integrity": integ, "integrity_detail": detail, "time": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    # DATA_REPORT.json 은 커밋된다.  벽시계를 넣으면 내용이 같아도 매번 diff 가 나므로
+    # "언제 돌렸나" 대신 "무엇을 봤나"(DB 크기 + 무결성)로 식별한다.
+    rep: dict = {"files": files, "integrity": integ, "integrity_detail": detail,
+                 "build": hashlib.sha1(json.dumps([files, integ], sort_keys=True,
+                                                  ensure_ascii=False).encode()).hexdigest()[:8]}
     sessions: list[dict] = []
     tables: dict = {}
     eff = None
