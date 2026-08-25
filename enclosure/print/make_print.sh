@@ -54,6 +54,18 @@ build_plate CSI-NODE_v27_node   stl/CSI-NODE_Enclosure_Tray.stl \
                                 stl/CSI-NODE_Enclosure_Cover.stl \
                                 stl/CSI-NODE_Desk_Stand.stl
 
+# 노드 두 대분을 한 판에.  4대를 뽑으려면 판을 네 번 거는 대신 두 번이면 된다(약 20분 절약이
+# 아니라, 사람이 프린터 앞에 가는 횟수가 반으로 준다).  CLI 의 자동 배치는 같은 파일을 여러 번
+# 주면 실패하므로 이름이 다른 사본을 만들어 넘긴다.  세 대분은 베드에 배치되지 않는다.
+D="$W/dup"; mkdir -p "$D"
+for i in 1 2; do
+  cp stl/CSI-NODE_Enclosure_Tray.stl  "$D/Tray$i.stl"
+  cp stl/CSI-NODE_Enclosure_Cover.stl "$D/Cover$i.stl"
+  cp stl/CSI-NODE_Desk_Stand.stl      "$D/Stand$i.stl"
+done
+build_plate CSI-NODE_v27_node_x2 "$D/Tray1.stl" "$D/Cover1.stl" "$D/Stand1.stl" \
+                                 "$D/Tray2.stl" "$D/Cover2.stl" "$D/Stand2.stl"
+
 python3 tools/gcode_check.py CSI-NODE_v27_node_SLICED.3mf --margin 3 \
         --png ../../docs/figures/print_layout > /dev/null
-echo "done -> 쿠폰 먼저 한 번, 그다음 노드 판을 노드 수만큼"
+echo "done -> 쿠폰 한 판 먼저, 확인되면 노드 판(1대분) 또는 x2 판(2대분)"
