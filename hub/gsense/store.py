@@ -112,6 +112,7 @@ class Store:
         self.hub_snapshot: Optional[dict] = None   # v0.7: the ESP hub's own 1 Hz summary of every node
         self.hub_snapshot_time = 0.0
         self.hub_snapshots = 0
+        self.last_csi_t = 0.0                  # when the last raw CSI datagram arrived (stream watchdog)
 
     # ------------------------------------------------------------------ ingest
     def ingest(self, data: bytes, addr: tuple, t: Optional[float] = None) -> Optional[P.Header]:
@@ -151,6 +152,7 @@ class Store:
                 if lb is None:
                     lb = self.links[h.link] = LinkBuffer(h.link)
                 lb.push(t, h, amp)
+                self.last_csi_t = t
             elif h.type == P.TYPE_RADAR:
                 r = P.parse_radar(payload)
                 if r is not None:
@@ -247,6 +249,23 @@ class Store:
                     self._rec_vitals.write(json.dumps(d, separators=(",", ":")) + "\n")
 
     # ----------------------------------------------------------------- queries
+    def alive_links(self, now: Optional[float] = None, max_age: float = 2.0) -> int:
+        """Links that delivered CSI within max_age (what the engine will actually use this hop).
+        len(self.links) also counts links that died minutes ago, which is how the collection
+        page kept saying "링크 12" through a dead stream."""
+        now = now if now is not None else time.time()
+        with self.lock:
+            return sum(1 for lb in self.links.values() if lb.times and now - lb.times[-1] <= max_age)
+
+    def alive_radars(self, now: Optional[float] = None, max_age: float = 3.0) -> int:
+        now = now if now is not None else time.time()
+        with self.lock:
+            return sum(1 for n in self.nodes.values() if n.radar and now - n.radar_time <= max_age)
+
+    def csi_rate_hz(self, seconds: float = 2.0) -> float:
+        with self.lock:
+            return float(sum(lb.rate_hz(seconds) for lb in self.links.values()))
+
     def snapshot(self) -> dict:
         now = time.time()
         with self.lock:

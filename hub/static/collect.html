@@ -85,16 +85,18 @@ a{color:var(--accent2)}
     <div class="row" style="margin-top:-4px"><span id="labrecdot" class="dot"></span><b id="labrectxt">대기</b></div>
     <div class="row lab" id="labels"></div>
     <div class="k">녹화 중이 아닐 때 누르면 <b>2초 대기 후</b>(폰에서 손 떼고 준비할 시간) 프로토콜 없이 그 라벨로 녹화가 시작됩니다. 녹화 중일 때 누르면 그 순간부터 라벨만 바뀝니다(카메라 자동 라벨보다 우선). 현재 라벨: <b id="curlabel">—</b> <span id="cursrc" class="k"></span></div>
-    <h2 style="margin-top:14px">3b · 빠른 캡처 (라벨 + 5초만 녹화)</h2>
+    <h2 style="margin-top:14px">3b · 빠른 캡처 (라벨 + 몇 초만)</h2>
+    <div class="row"><span class="k">길이</span><select id="qdur"><option value="5">5초</option><option value="8" selected>8초</option><option value="10">10초</option><option value="20">20초</option></select><span id="qmsg" class="k"></span></div>
     <div class="row lab" id="quicklabels"></div>
-    <div class="k">누르면 <b>2초 대기</b>(폰에서 손 떼고 준비) 후 그 라벨로 5초간 녹화하고 자동으로 멈춥니다. "털썩 앉기" "빨리 눕기"처럼 짧고 반복적인 동작(낙상 아님 예시)을 여러 번 찍을 때 씁니다. 이미 녹화 중일 땐 대기 없이 바로 5초간 라벨만 겹쳐 붙입니다.</div>
+    <div class="k">누르면 <b>2초 대기</b>(폰에서 손 떼고 준비) 후 서버가 노드 데이터가 살아 있는지 확인하고 그 라벨로 몇 초간 기록합니다. 데이터가 안 오면 기록하지 않고 알려 줍니다. 세션은 마지막 캡처 뒤 20초 동안 열려 있어 연달아 누르면 예열 없이 이어집니다. 낙상은 버튼을 누르고 바로(3초 안에) 넘어지세요.</div>
   </div>
 
   <div class="c">
     <h2>4 · 지금 방 상태 (노드)</h2>
     <div class="row"><span class="big" id="state">—</span></div>
     <div class="k" id="statemeta">—</div>
-    <div class="row"><span class="pill" id="nodes">노드 0</span><span class="pill" id="links">링크 0</span><span class="pill" id="vital">호흡 —</span><span class="pill" id="cad">걸음 —</span></div>
+    <div class="row"><span class="pill" id="nodes">노드 0</span><span class="pill" id="links">링크 0</span><span class="pill" id="radars">레이더 0</span><span class="pill" id="vital">호흡 —</span><span class="pill" id="cad">걸음 —</span></div>
+    <div id="warn" class="hint" style="display:none;border-left-color:var(--crit)"></div>
     <canvas id="motion" height="70" style="width:100%;aspect-ratio:auto;height:70px;background:var(--card2);border-radius:8px;margin-top:8px"></canvas>
     <div class="k">초록 = 모션 지수(움직임), 회색 선 = 재실 임계값. 보드 4대가 켜져 있고 링크가 보여야 데이터가 쌓입니다.</div>
   </div>
@@ -157,7 +159,9 @@ async function manual(k, btn) {
   [...lab.children].forEach(b => b.classList.toggle("on", b.dataset.k === k));  // stays on -- this is the active label until changed or stopped
 }
 
-// ---- quick capture: 2 s "get ready" hold, then label + 5 s recording, then auto-stop (only if this call started the session)
+// ---- quick capture: 2 s "get ready" hold (hand leaves the phone), then the SERVER opens or reuses
+// the session, waits until the nodes really stream, labels for N seconds and closes the label.
+// The session closes itself 20 s after the last clip, so consecutive clips share one warm-up.
 const qlab = $("quicklabels");
 let quickBusy = false;
 LABELS.forEach(([k, ko]) => { const b = document.createElement("button"); b.textContent = ko; b.dataset.k = k; b.onclick = () => quickCapture(k, b); qlab.appendChild(b); });
@@ -165,19 +169,28 @@ async function quickCapture(k, btn) {
   if (quickBusy) return;
   quickBusy = true;
   [...qlab.children].forEach(b => b.disabled = true);
-  const startedByMe = !status.recording;
+  const orig = btn.textContent, seconds = +$("qdur").value;
+  $("qmsg").textContent = "";
   try {
-    if (startedByMe) {
-      await countdown(btn, READY_MS);          // let go of the phone before the clip starts
-      await startSession(true);
-      for (let i = 0; i < 20 && !status.recording; i++) { await new Promise(r => setTimeout(r, 150)); await refresh(); }
+    await countdown(btn, READY_MS);
+    btn.textContent = "노드 확인…";
+    const subject = $("subject").value.trim(), room = $("room").value.trim();
+    localStorage.subject = subject; localStorage.room = room;
+    const res = await fetch("/api/collect/quick", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({label: k, seconds, name: subject || "team", meta: {subject, room, device: navigator.userAgent.slice(0, 60)}})});
+    const r = await res.json();
+    if (!res.ok || !r.ok) {
+      $("qmsg").textContent = "기록 안 됨: " + (r.detail || r.error || res.status);
+      $("qmsg").style.color = "var(--crit)";
+      return;
     }
+    $("qmsg").style.color = ""; $("qmsg").textContent = `링크 ${r.links} · 레이더 ${r.radars}`;
     btn.classList.add("on");
-    await post("/api/labels", {label: k, source: "manual"});
-    await new Promise(r => setTimeout(r, 5000));
-    if (startedByMe) await stopSession();      // don't stop a session someone else was already recording
-    else await post("/api/labels", {label: "", source: "manual"});  // close the label: walking back to the phone must not stay labelled
+    for (let left = Math.ceil(r.t1 - r.t0); left > 0; left--) { btn.textContent = `${orig} ${left}`; await new Promise(res2 => setTimeout(res2, 1000)); }
+  } catch (e) {
+    $("qmsg").textContent = "서버 연결 실패"; $("qmsg").style.color = "var(--crit)";
   } finally {
+    btn.textContent = orig;
     btn.classList.remove("on");
     [...qlab.children].forEach(b => b.disabled = false);
     quickBusy = false;
@@ -274,7 +287,11 @@ async function refresh() {
     $("state").textContent = STATE_KO[st.state] || st.state || "—";
     $("statemeta").textContent = st.t ? `활동 ${st.activity} · 모션 ${(st.motion_index||0).toFixed(3)} · 재실 ${Math.round((st.presence_score||0)*100)}% · 레이더 ${["없음","이동","정지","이동+정지"][st.radar_state||0]} ${st.radar_distance_cm||""}${st.radar_distance_cm?"cm":""}` : "노드 데이터 없음";
     $("nodes").textContent = `노드 ${status.nodes_online}`; $("nodes").className = "pill " + (status.nodes_online ? "ok" : "warn");
-    $("links").textContent = `링크 ${status.links}`;
+    $("links").textContent = `링크 ${status.links_alive ?? status.links}`; $("links").className = "pill " + ((status.links_alive ?? 0) >= 6 ? "ok" : (status.links_alive ? "warn" : "crit"));
+    $("radars").textContent = `레이더 ${status.radars_alive ?? 0}`; $("radars").className = "pill " + (status.radars_alive ? "ok" : "warn");
+    const ws = status.warnings || [];
+    $("warn").style.display = ws.length ? "block" : "none"; $("warn").textContent = ws.join(" · ");
+    if (status.quick && !quickBusy) $("qmsg").textContent = `캡처 중: ${KO[status.quick.label] || status.quick.label} ${status.quick.remaining_s}초`;
     const v = st.vitals || {}; $("vital").textContent = v.bpm ? `호흡 ${v.bpm.toFixed(1)}/분 (${Math.round(v.conf*100)}%)` : "호흡 —";
     $("cad").textContent = st.cadence_hz ? `걸음 ${st.cadence_hz.toFixed(1)} Hz` : "걸음 —";
     motionHist.push([st.motion_index || 0, (st.thresholds || {}).on || 0.06]); if (motionHist.length > 120) motionHist.shift(); drawMotion();

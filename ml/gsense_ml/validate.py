@@ -44,19 +44,26 @@ def check_files(path: Path) -> dict:
     return out
 
 
+def connect_ro(path: Path) -> sqlite3.Connection:
+    """읽기 전용 연결. WAL 모드 DB 는 옆에 -shm 이 없으면(막 pull 받은 파일) mode=ro 로 열리지 않으므로
+    그때는 immutable=1 로 연다(파일을 바꾸지 않고 잠금도 안 잡는다. 랩 스테이션이 쓰는 중이면 mode=ro 가 먼저 성공한다)."""
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        conn.execute("SELECT 1 FROM sqlite_master LIMIT 1")
+        return conn
+    except sqlite3.OperationalError:
+        return sqlite3.connect(f"file:{path}?immutable=1", uri=True)
+
+
 def check_integrity(path: Path) -> tuple[str, list[str]]:
     """읽기 전용 연결로 무결성 검사. 파일은 절대 바꾸지 않는다."""
     try:
-        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        conn = connect_ro(path)
         rows = [r[0] for r in conn.execute("PRAGMA integrity_check").fetchall()]
         conn.close()
     except sqlite3.DatabaseError as e:
         return "error", [str(e)]
     return ("ok" if rows == ["ok"] else "malformed"), rows[:5]
-
-
-def connect_ro(path: Path) -> sqlite3.Connection:
-    return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
 
 
 # ---------------------------------------------------------------- sessions
@@ -79,6 +86,8 @@ def session_table(conn: sqlite3.Connection) -> list[dict]:
             dur = float(ts.max() - st) if st else None
         hop = float(np.median(np.diff(ts))) if n >= 3 else None
         gaps = int((np.diff(ts) > 3.0).sum()) if n >= 2 else 0
+        span = float(ts.max() - ts.min()) if n >= 2 else 0.0
+        coverage = round(min(1.0, n * 0.5 / span), 2) if span > 5 else None   # 1.0 = a window every hop
         dead = int((links == 0).sum()) if n else 0
         warm = 0
         if n and links.max() > 0:
@@ -92,7 +101,7 @@ def session_table(conn: sqlite3.Connection) -> list[dict]:
                     "windows": n, "labelled": n - labs.get("", 0), "labels": {k: v for k, v in labs.items() if k},
                     "links_min": int(links.min()) if n else 0, "links_max": int(links.max()) if n else 0,
                     "radars_min": int(radars.min()) if n else 0, "radars_max": int(radars.max()) if n else 0,
-                    "dead": dead, "warmup": warm, "hop_s": None if hop is None else round(hop, 3), "gaps": gaps,
+                    "dead": dead, "warmup": warm, "hop_s": None if hop is None else round(hop, 3), "gaps": gaps, "coverage": coverage,
                     "presses": len(presses), "press_labels": [p[1] or "∅" for p in presses],
                     "camera_labels": cam, "pose_frames": pose,
                     "feature_sets": sorted({r[4] for r in rows}), "quick": bool(dur is not None and dur < QUICK_S)})
@@ -177,6 +186,16 @@ def analyse(files: dict, integ: str, sessions: list[dict], eff: dict | None, tab
     if quick:
         warn.append(f"5 초 빠른 캡처 세션 {len(quick)}개. 앞 {eff['trim_lead'] if eff else 2.5} s 를 잘라내면 캡처당 창 5~6개만 남는다. "
                     "같은 동작을 20~30 초 이어서 찍는 편이 창 수와 시간 맥락 모두에 유리하다.")
+    holes = [s for s in sessions if s["coverage"] is not None and s["coverage"] < 0.85]
+    if holes:
+        warn.append(f"세션 중간에 창이 빠진 세션 {len(holes)}개 ({', '.join(s['id'] for s in holes[:3])}{' …' if len(holes) > 3 else ''}). "
+                    "허브가 멈췄거나 DB 행을 손으로 지운 흔적이다. 행은 지우지 말고 학습 규칙(train.py --trim-lead / --fall-span)으로 거른다.")
+    odd = sorted({l for s in sessions for l in s["labels"] if l not in CLASSES})
+    if odd:
+        warn.append(f"7 클래스 밖의 라벨이 있다: {', '.join(odd)}. 학습은 stand -> still 로 읽지만, 수집 쪽 어휘를 통일해야 한다.")
+    slow = [s for s in sessions if s["hop_s"] and s["hop_s"] > 0.65]
+    if slow:
+        warn.append(f"허브 홉이 0.5 s 보다 느린 세션 {len(slow)}개 (노트북이 바빴다). 창 수가 줄고 시간 맥락이 성기게 된다.")
     nosub = [s for s in sessions if s["windows"] and s["labelled"] and not s["subject"]]
     if nosub:
         warn.append(f"이름(subject) 없는 라벨 세션 {len(nosub)}개 ({', '.join(s['id'] for s in nosub[:3])}). "

@@ -29,33 +29,52 @@ from .posture import Track, posture_from_keypoints, torso_angle_deg
 # MediaPipe Pose (33) -> COCO-17 indices
 MP_TO_COCO = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]
 
+# The one label vocabulary every source must end up in (buttons, camera, protocol, DB, model).
+# "standing still" is `still`; the old protocol/camera word "stand" was a second spelling of it
+# that became its own class at training time (and mapped to `empty` in the node's tree export).
+CLASSES = ["empty", "still", "walk", "run", "sit", "lie", "fall"]
+LEGACY = {"stand": "still", "standing": "still", "sitting": "sit", "walking": "walk", "lying": "lie",
+          "lying_bed": "lie", "lying_floor": "fall", "running": "run", "absent": "empty", "present": "still"}
+
+
+def canon_label(label) -> str | None:
+    """Any spelling -> canonical class; "" stays "" (a span closer); unknown -> None."""
+    if label is None:
+        return None
+    lab = str(label).strip()
+    if lab == "":
+        return ""
+    lab = LEGACY.get(lab, lab)
+    return lab if lab in CLASSES else None
+
+
 # camera activity -> training class (same map as ml/gsense_ml/dataset.py)
-LABEL_MAP = {"empty": "empty", "standing": "stand", "sitting": "sit", "walking": "walk", "lying": "lie",
+LABEL_MAP = {"empty": "empty", "standing": "still", "sitting": "sit", "walking": "walk", "lying": "lie",
              "lying_bed": "lie", "lying_floor": "fall", "fall": "fall", "transition": None,
-             "stand": "stand", "sit": "sit", "walk": "walk", "lie": "lie"}
+             "stand": "still", "still": "still", "sit": "sit", "walk": "walk", "run": "run", "lie": "lie"}
 
 # Guided protocols the team runs in front of the camera.  Each step: label for
 # windows when no camera label is available, seconds, instruction (Korean).
 PROTOCOLS = {
     "basic": {"title": "기본 6분: 서기·앉기·걷기·눕기", "steps": [
         {"label": "empty", "seconds": 30, "text": "방을 비워 주세요 (카메라 시야 밖으로)"},
-        {"label": "stand", "seconds": 45, "text": "노드 사이에 서 계세요 (가만히)"},
+        {"label": "still", "seconds": 45, "text": "노드 사이에 서 계세요 (가만히)"},
         {"label": "sit", "seconds": 45, "text": "의자에 앉아 계세요"},
         {"label": "walk", "seconds": 60, "text": "방 안을 천천히 걸어 다니세요"},
         {"label": "lie", "seconds": 60, "text": "바닥이나 매트에 누우세요"},
-        {"label": "stand", "seconds": 30, "text": "일어서서 제자리에 서 계세요"},
+        {"label": "still", "seconds": 30, "text": "일어서서 제자리에 서 계세요"},
         {"label": "empty", "seconds": 30, "text": "다시 방을 비워 주세요"},
     ]},
     "fall": {"title": "낙상 5회 (매트 위에서!)", "steps": [
-        {"label": "stand", "seconds": 20, "text": "매트 옆에 서 계세요"},
+        {"label": "still", "seconds": 20, "text": "매트 옆에 서 계세요"},
         {"label": "fall", "seconds": 25, "text": "매트 위로 천천히 쓰러진 뒤 15초간 그대로 누워 계세요"},
-        {"label": "stand", "seconds": 15, "text": "일어나서 서 계세요"},
+        {"label": "still", "seconds": 15, "text": "일어나서 서 계세요"},
         {"label": "fall", "seconds": 25, "text": "다시 쓰러진 뒤 그대로"},
-        {"label": "stand", "seconds": 15, "text": "일어나서 서 계세요"},
+        {"label": "still", "seconds": 15, "text": "일어나서 서 계세요"},
         {"label": "fall", "seconds": 25, "text": "쓰러진 뒤 그대로"},
         {"label": "walk", "seconds": 20, "text": "방 안을 걸어 다니세요"},
         {"label": "fall", "seconds": 25, "text": "걷다가 쓰러진 뒤 그대로"},
-        {"label": "stand", "seconds": 15, "text": "일어나서 서 계세요"},
+        {"label": "still", "seconds": 15, "text": "일어나서 서 계세요"},
         {"label": "fall", "seconds": 25, "text": "마지막: 쓰러진 뒤 그대로"},
         {"label": "empty", "seconds": 20, "text": "방을 비워 주세요"},
     ]},
@@ -153,6 +172,13 @@ class Collector:
         self.pose_fps = 0.0
         self._pose_times: deque = deque(maxlen=30)
         self.windows_written = 0
+        self.dead_hops = 0                              # hops with no CSI and no radar while recording (not stored)
+        self.last_client_t = 0.0                        # last request from a collection page (idle auto-stop)
+        self.quick: Optional[dict] = None               # active quick capture {label, t0, t1}
+
+    def touch(self, now: Optional[float] = None) -> None:
+        """A collection page is alive (status poll, pose batch, label press)."""
+        self.last_client_t = now or time.time()
 
     # --------------------------------------------------------------- pose in
     def ingest_pose(self, source: str, frames: list[dict]) -> list[dict]:
@@ -181,7 +207,10 @@ class Collector:
         return out
 
     def add_manual(self, t: float, label: str) -> None:
-        self.manual.append((t, label))
+        lab = canon_label(label)
+        if lab is None:
+            raise ValueError(f"unknown label {label!r} (use one of {', '.join(CLASSES)})")
+        self.manual.append((t, lab))
 
     # ------------------------------------------------------------- protocol
     def start_protocol(self, name: str, now: Optional[float] = None) -> dict:
@@ -228,6 +257,12 @@ class Collector:
         sid = self.store.session_id
         if not sid:
             return
+        if n_links == 0 and n_radars == 0:
+            # nothing arrived from the nodes this hop: an all-zero feature row teaches nothing and
+            # 374 such rows were labelled "fall"/"still" in the first dataset.  Count it for the page,
+            # let the hub's stream watchdog complain, but keep the DB clean.
+            self.dead_hops += 1
+            return
         label, source = self.window_label(now - self.window_s, now)
         # v0.5: vital-derived columns so the on-device tree (edge_model.h) can be trained from the same rows
         vit = state.get("vitals") or {}
@@ -238,6 +273,27 @@ class Collector:
         if int(now * 2) % 2 == 0:                         # 1 Hz state rows are plenty
             self.db.add_state(sid, state)
 
+    def stream_status(self, now: Optional[float] = None) -> dict:
+        """What the nodes are actually delivering right now, and the warnings the page should show."""
+        now = now or time.time()
+        links = self.store.alive_links(now)
+        radars = self.store.alive_radars(now)
+        rate = self.store.csi_rate_hz()
+        recording = self.store.recording
+        warnings = []
+        if recording and links == 0 and radars == 0:
+            warnings.append("노드에서 데이터가 오지 않습니다. 보드 전원과 허브 Wi-Fi 를 확인하세요 (녹화 시작을 다시 요청 중)")
+        elif recording and links == 0:
+            warnings.append("CSI 링크가 없습니다. 레이더만 들어오고 있습니다")
+        elif recording and links < 6:
+            warnings.append(f"CSI 링크가 {links}개뿐입니다 (보드 4대면 12개). 링크 예열 중이거나 센서 일부가 꺼져 있습니다")
+        if recording and radars == 0 and links:
+            warnings.append("레이더 데이터가 없습니다")
+        if self.dead_hops and recording:
+            warnings.append(f"이 세션에서 무신호 {self.dead_hops * 0.5:.0f}초는 저장하지 않았습니다")
+        return {"links_alive": links, "radars_alive": radars, "csi_rate_hz": round(rate, 1),
+                "stream_ok": bool(links or radars), "dead_hops": self.dead_hops, "warnings": warnings}
+
     def status(self, now: Optional[float] = None) -> dict:
         now = now or time.time()
         latest = {}
@@ -245,6 +301,10 @@ class Collector:
             if tr.last:
                 latest[s] = {**tr.last, "age_s": round(now - tr.last["t"], 1)}
         label, source = self.window_label(now - self.window_s, now)
+        q = None
+        if self.quick:
+            q = {**self.quick, "remaining_s": round(max(0.0, self.quick["t1"] - now), 1)}
         return {"pose_sources": latest, "pose_fps": self.pose_fps, "pose_age_s": round(now - self.last_pose_t, 1) if self.last_pose_t else None,
                 "current_label": label, "label_source": source, "protocol": self.protocol_status(now),
-                "windows_written": self.windows_written, "session_id": self.store.session_id}
+                "windows_written": self.windows_written, "session_id": self.store.session_id,
+                "quick": q, **self.stream_status(now)}

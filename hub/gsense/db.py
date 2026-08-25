@@ -87,6 +87,25 @@ class DB:
             self.flush()
             self.conn.execute("UPDATE sessions SET stopped=?, meta=? WHERE id=?", (meta.get("stopped", time.time()), json.dumps(meta, ensure_ascii=False), sid))
 
+    def close_open_sessions(self, now: Optional[float] = None) -> list[str]:
+        """Sessions whose hub died before /api/record/stop keep stopped=NULL forever (and a
+        negative duration in every report).  Close them at the next start-up at their last
+        window, or at their start if nothing was written."""
+        now = now or time.time()
+        with self.lock:
+            self.flush()
+            rows = self.conn.execute("SELECT id, started FROM sessions WHERE stopped IS NULL").fetchall()
+            closed = []
+            for sid, started in rows:
+                last = self.conn.execute("SELECT MAX(t) FROM windows WHERE session=?", (sid,)).fetchone()[0]
+                stopped = float(last) if last else float(started or now)
+                meta = json.loads(self.conn.execute("SELECT meta FROM sessions WHERE id=?", (sid,)).fetchone()[0] or "{}")
+                meta.update({"stopped": stopped, "duration_s": round(stopped - float(started or stopped), 1), "closed_by": "startup"})
+                self.conn.execute("UPDATE sessions SET stopped=?, meta=?, notes=COALESCE(notes,'') || ? WHERE id=?",
+                                  (stopped, json.dumps(meta, ensure_ascii=False), " [중지 안 된 채 끝난 세션. 다음 시작 때 닫음]", sid))
+                closed.append(sid)
+            return closed
+
     def set_notes(self, sid: str, notes: str) -> None:
         with self.lock:
             self.conn.execute("UPDATE sessions SET notes=? WHERE id=?", (notes, sid))

@@ -86,6 +86,13 @@ class ProtocolReq(BaseModel):
     name: str
 
 
+class QuickReq(BaseModel):
+    label: str
+    seconds: float = 8.0
+    name: str = ""
+    meta: Optional[dict] = None
+
+
 class RelabelReq(BaseModel):
     t0: float
     t1: float
@@ -216,7 +223,11 @@ def add_label(req: LabelReq):
     """Append a label (camera labeler, manual button) to the open session; manual labels win for their window."""
     if not hub.store.recording or not hub.store.session_dir:
         raise HTTPException(409, "no session is recording")
-    rec = hub.add_label(req.t or time.time(), req.label, req.source, req.extra)
+    hub.collector.touch()
+    try:
+        rec = hub.add_label(req.t or time.time(), req.label, req.source, req.extra)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
     return {"ok": True, "label": rec}
 
 
@@ -278,6 +289,7 @@ def notes(sid: str, req: NotesReq):
 # ------------------------------------------------------------------ collection (camera pose, protocols)
 @app.post("/api/pose")
 def pose(req: PoseReq):
+    hub.collector.touch()
     out = hub.collector.ingest_pose(req.source, req.frames)
     st = hub.collector.status()
     return {"ok": True, "n": len(out), "latest": out[-1] if out else None, "current_label": st["current_label"],
@@ -286,15 +298,28 @@ def pose(req: PoseReq):
 
 @app.get("/api/collect/status")
 def collect_status():
+    hub.collector.touch()
     st = hub.collector.status()
     st["recording"] = hub.store.recording
     st["state"] = hub.current_state()
     st["db"] = hub.db.stats()
     st["nodes_online"] = sum(1 for n in hub.store.nodes.values() if time.time() - n.last_seen < 5)
-    st["links"] = len(hub.store.links)
+    st["links"] = st["links_alive"]                   # live links only (len(store.links) counted dead ones)
+    st["links_seen"] = len(hub.store.links)
     st["self_links_dropped"] = hub.store.self_links
     st["id_conflicts"] = hub.store.id_conflicts
     return st
+
+
+@app.post("/api/collect/quick")
+def collect_quick(req: QuickReq):
+    """One labelled clip, stream verified: opens a session if needed, waits for CSI links, labels,
+    closes the label after `seconds`; the session closes itself 20 s after the last clip."""
+    hub.collector.touch()
+    r = hub.quick_capture(req.label, req.seconds, req.name, req.meta)
+    if not r.get("ok"):
+        raise HTTPException(409 if "links" in r else 400, r.get("error", "quick capture failed"))
+    return r
 
 
 @app.get("/api/collect/protocols")

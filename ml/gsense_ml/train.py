@@ -140,6 +140,8 @@ class AugmentedClassifier(BaseEstimator, ClassifierMixin):
 #   * a fall press used to stay "fall" until the next press, so the seconds of lying still on
 #     the mat taught the model "fall = stillness" (person-transfer 4-state F1 0.43 -> 0.54,
 #     fall recall 0.18 -> 0.36, fall precision 0.45 -> 0.98 once capped)
+# older rows / protocol steps spelled "standing still" as `stand`; it is the `still` class
+LEGACY_LABELS = {"stand": "still", "standing": "still"}
 TRIM_LEAD = 1.0          # seconds after a press left unlabelled
 FALL_SPAN = 4.0          # seconds a 'fall' press stays "fall"; later windows unlabelled
 FALL_MIN_JERK = None     # legacy filter; in real data every class exceeds 0.25 so it only removed dead windows
@@ -169,7 +171,8 @@ def load_db(path: str, sessions: list[str] | None, trim_lead: float = TRIM_LEAD,
     db.close()
     if X.size == 0:
         raise SystemExit("no labelled windows in the database yet (record a session with the camera or a protocol first)")
-    y = np.array([str(v) for v in y], dtype=object)
+    y = np.array([LEGACY_LABELS.get(str(v), str(v)) for v in y], dtype=object)
+    presses = {sid: [(tp, LEGACY_LABELS.get(lab, lab)) for tp, lab in ev] for sid, ev in presses.items()}
     recovered = trimmed = 0
     for sid, ev in presses.items():
         for i in np.flatnonzero(groups == sid):
@@ -211,6 +214,7 @@ def load_db(path: str, sessions: list[str] | None, trim_lead: float = TRIM_LEAD,
 def load_npz(path: str):
     z = np.load(path, allow_pickle=False)
     X, y, names = z["X"], z["y"], list(z["feature_names"])
+    y = np.array([LEGACY_LABELS.get(str(v), str(v)) for v in y])
     meta = [json.loads(m) for m in z["meta"]]
     groups = np.array([m["session"] for m in meta])
     t = np.array([float(m.get("t", i)) for i, m in enumerate(meta)])

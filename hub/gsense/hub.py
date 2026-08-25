@@ -12,7 +12,13 @@ from pathlib import Path
 from typing import Optional
 
 from . import config as C
-from .collect import Collector
+from .collect import Collector, canon_label
+
+QUICK_WAIT_S = 4.0        # how long a quick capture waits for the raw stream after asking the hub to record
+QUICK_IDLE_STOP_S = 20.0  # a session opened by quick capture closes itself this long after the last clip
+CLIENT_IDLE_STOP_S = 120.0  # any browser-started session closes when its page has been silent this long
+STREAM_RETRY_S = 5.0      # while recording with no data, re-send the record command this often
+QUICK_MIN_S, QUICK_MAX_S = 2.0, 60.0   # clip length bounds for quick capture
 from .collector import local_ip, start_beacon, start_udp
 from .db import DB
 from .inference import Engine, RoomState
@@ -41,12 +47,19 @@ class Hub:
         self._long_still_fired = False
         self._udp = None
         self._task: Optional[asyncio.Task] = None
+        self._last_record_cmd = 0.0
+        self._stream_warned = False
+        self._quick_last_t1 = 0.0
+        self._quick_lock = threading.Lock()
         self.events_path = Path(C.DATA_DIR) / "events.jsonl"
         self.events_path.parent.mkdir(parents=True, exist_ok=True)
         self._load_events()
 
     # ---------------------------------------------------------------- lifecycle
     async def start(self) -> None:
+        closed = self.db.close_open_sessions()
+        if closed:
+            print(f"[hub] closed {len(closed)} session(s) left open by an earlier run: {', '.join(closed[:3])}{' …' if len(closed) > 3 else ''}")
         self._udp = await start_udp(self.store, C.UDP_HOST, C.UDP_PORT)
         if self.bridge:
             self.bridge.on_command = self._on_mqtt_command
@@ -149,6 +162,16 @@ class Hub:
                 elif not off and flag:
                     n._offline_flag = False
                     self._emit("node_online", "info", f"노드 {n.name or nid} 복구", node_id=nid)
+        if self.store.recording:
+            self._watch_stream(now, st)
+            self._watch_idle(now)
+        elif self.store.hub_snapshot and self.store.hub_snapshot.get("raw_streaming") and now - self.store.hub_snapshot_time < 3 \
+                and now - self._last_record_cmd > STREAM_RETRY_S:
+            # the ESP hub remembers "stream" across its reboots; if it is still streaming to us
+            # after we stopped (or after our own restart) tell it to stop -- raw CSI outside a
+            # session is dropped anyway and only loads the Wi-Fi
+            self._last_record_cmd = now
+            self._hub_record(False)
         # per-hop window -> DB while a session is open (labels fused by the collector)
         if self.store.session_id and self.engine.last_x is not None:
             try:
@@ -158,6 +181,100 @@ class Hub:
         if self.bridge and int(now * 2) % 2 == 0:
             self.bridge.publish_state(d)
         self._broadcast({"type": "state", "state": d})
+
+    # ---------------------------------------------------------------- collection guards
+    def _watch_stream(self, now: float, st: RoomState) -> None:
+        """Recording but nothing arrives: 21 sessions (374 windows) were stored that way, all
+        zeros, labelled fall/still.  Ask the ESP hub again and say so, instead of storing silence."""
+        silent = st.n_links == 0 and now - self.store.last_csi_t > 3.0 and now - self.store.session_meta.get("started", now) > 3.0
+        if silent:
+            if now - self._last_record_cmd >= STREAM_RETRY_S:
+                self._last_record_cmd = now
+                self._hub_record(True)
+                if self.bridge:
+                    self.bridge.command_all({"record": True, "lab": self.advertise, "source": "lab"})
+            if not self._stream_warned:
+                self._stream_warned = True
+                self._emit("stream_missing", "warning", "노드에서 원본 데이터가 오지 않습니다. 허브에 녹화 시작을 다시 요청했습니다 (보드 전원·허브 Wi-Fi 확인)")
+        elif self._stream_warned and st.n_links:
+            self._stream_warned = False
+            self._emit("stream_ok", "info", "원본 데이터 수신 재개")
+
+    def _watch_idle(self, now: float) -> None:
+        """Sessions nobody is looking at do not stay open: a quick-capture session closes 20 s after
+        its last clip, a browser-started session 2 min after the page went silent (two sessions in
+        the first dataset never got their stop button and one collected 2301 unlabelled windows)."""
+        meta = self.store.session_meta
+        c = self.collector
+        if c.quick:
+            return
+        if meta.get("quick"):
+            if self._quick_last_t1 and now - self._quick_last_t1 > QUICK_IDLE_STOP_S:
+                self._auto_stop("빠른 캡처 뒤 20초 동안 다음 캡처가 없어 세션을 닫았습니다")
+            return
+        if meta.get("device") and c.last_client_t and now - c.last_client_t > CLIENT_IDLE_STOP_S \
+                and not (c.protocol and c.protocol_status(now).get("running")):
+            self._auto_stop("수집 페이지가 2분 동안 응답이 없어 세션을 닫았습니다")
+
+    def _auto_stop(self, why: str) -> None:
+        sid = self.store.session_id
+        self._emit("session_auto_stop", "info", why, session_id=sid)
+        self.set_recording(False)
+
+    def quick_capture(self, label: str, seconds: float = 8.0, name: str = "", meta: Optional[dict] = None,
+                      wait_s: float = QUICK_WAIT_S) -> dict:
+        """One labelled clip with the raw stream verified alive.  Opens a session if none is open
+        (and reuses it for the next clips, so only the first pays the link warm-up), waits for CSI
+        links, applies the label, closes it after `seconds`.  Refuses instead of storing silence."""
+        lab = canon_label(label)
+        if not lab:
+            return {"ok": False, "error": f"unknown label {label!r}"}
+        seconds = float(min(QUICK_MAX_S, max(QUICK_MIN_S, seconds)))
+        with self._quick_lock:
+            if self.collector.quick:
+                return {"ok": False, "error": "이미 캡처 중입니다", "quick": self.collector.quick}
+            started_here = not self.store.recording
+            if started_here:
+                self.collector.dead_hops = 0
+                self.set_recording(True, name or "quick", {**(meta or {}), "quick": True})
+            deadline = time.time() + wait_s
+            while time.time() < deadline and self.store.alive_links() == 0:
+                time.sleep(0.2)
+            links = self.store.alive_links()
+            if links == 0 and self.store.alive_radars() == 0:
+                if started_here:
+                    self._discard_session(self.store.session_id)
+                return {"ok": False, "links": 0, "radars": 0,
+                        "error": "노드에서 데이터가 오지 않아 캡처하지 않았습니다. 보드 전원, 허브 Wi-Fi, 노트북 방화벽(UDP 5005)을 확인하세요"}
+            t0 = time.time()
+            self.add_label(t0, lab, "manual")
+            self.collector.quick = {"label": lab, "t0": t0, "t1": t0 + seconds, "started_here": started_here}
+            threading.Timer(seconds, self._quick_close, args=(t0 + seconds,)).start()
+            return {"ok": True, "session_id": self.store.session_id, "label": lab, "t0": t0, "t1": t0 + seconds,
+                    "links": links, "radars": self.store.alive_radars(), "started_here": started_here}
+
+    def _quick_close(self, t1: float) -> None:
+        with self._quick_lock:
+            q = self.collector.quick
+            self.collector.quick = None
+            if q is None or not self.store.recording:
+                return
+            self.add_label(t1, "", "manual")     # walking back to the phone stays unlabelled
+            self._quick_last_t1 = t1
+
+    def _discard_session(self, sid: Optional[str]) -> None:
+        """A session that never received data: nothing to keep."""
+        self.set_recording(False, _quiet=True)
+        if not sid:
+            return
+        try:
+            self.db.delete_session(sid)
+            d = Path(C.DATA_DIR) / "sessions" / sid
+            if d.is_dir():
+                import shutil
+                shutil.rmtree(d, ignore_errors=True)
+        except Exception as e:  # noqa: BLE001
+            print(f"[hub] discard {sid} failed: {e}")
 
     # ---------------------------------------------------------------- websocket fan-out
     def subscribe(self) -> asyncio.Queue:
@@ -264,13 +381,18 @@ class Hub:
                 print(f"[hub] esp hub record {'start' if on else 'stop'} failed: {e}")
         threading.Thread(target=_go, daemon=True).start()
 
-    def set_recording(self, on: bool, name: str = "", meta: Optional[dict] = None):
+    def set_recording(self, on: bool, name: str = "", meta: Optional[dict] = None, _quiet: bool = False):
         """Start/stop a session (files + DB) AND tell every node to stream raw CSI to this lab station."""
         if on:
             if self.store.recording:
                 return self.store.session_id
             sid = self.store.start_session(name, meta)
             self.db.start_session(sid, name, self.store.session_meta, str(self.store.session_dir))
+            self.collector.dead_hops = 0
+            self.collector.quick = None
+            self._quick_last_t1 = 0.0
+            self._stream_warned = False
+            self._last_record_cmd = time.time()
             if self.bridge:
                 self.bridge.command_all({"record": True, "lab": self.advertise, "source": "lab"})
             self._hub_record(True)
@@ -278,11 +400,13 @@ class Hub:
             return sid
         sid = self.store.session_id
         meta_out = self.store.stop_session()
+        self.collector.quick = None
         if meta_out and sid:
             self.db.stop_session(sid, meta_out)
             try:
                 row = next((r for r in self.db.sessions() if r["session_id"] == sid), None)
-                if row:
+                # the team log gets real sessions, not every 8 s clip (the first day posted ~200 of them)
+                if row and not _quiet and row["duration_s"] >= 60:
                     dist = ", ".join(f"{k} {v}" for k, v in sorted(row["label_dist"].items()))
                     good = row["labelled_windows"] >= 60 and len(row["label_dist"]) >= 2
                     progress_report("수집 세션 종료", "ok" if good else "warn",
@@ -298,6 +422,11 @@ class Hub:
         return meta_out
 
     def add_label(self, t: float, label: str, source: str, extra: Optional[dict] = None) -> dict:
+        if source in ("manual", "button", "protocol"):
+            lab = canon_label(label)
+            if lab is None:
+                raise ValueError(f"unknown label {label!r}")
+            label = lab
         rec = {"t": t, "label": label, "source": source, **(extra or {})}
         sid = self.store.session_id
         if sid and self.store.session_dir:

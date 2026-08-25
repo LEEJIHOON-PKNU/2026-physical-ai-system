@@ -82,6 +82,13 @@ try:
     time.sleep(1.2)
     st = httpx.get(base + "/api/collect/status").json(); print("collect status:", st["current_label"], st["label_source"], "windows:", st["windows_written"], "pose fps:", st["pose_fps"])
     check(st["current_label"] == "fall" and st["label_source"] == "manual", "manual label overrides camera")
+    check(st.get("links_alive", 0) > 0 and st.get("stream_ok"), f"status reports live stream (links {st.get('links_alive')})")
+    # quick capture through the server: stream verified, label applied, closed after `seconds`
+    q = httpx.post(base + "/api/collect/quick", json={"label": "sit", "seconds": 2}).json(); print("quick:", {k: q.get(k) for k in ("ok", "label", "links", "started_here")})
+    check(q.get("ok") and q.get("links", 0) > 0 and not q.get("started_here"), "quick capture accepted on the open session")
+    time.sleep(2.6)
+    st = httpx.get(base + "/api/collect/status").json()
+    check(st.get("quick") is None and st["current_label"] in ("", None), "quick capture closed its label")
     state = httpx.get(base + "/api/state").json(); print("state:", {k: state[k] for k in ("state", "activity", "motion_index", "n_links", "n_radars")}, "vitals:", state.get("vitals"), "cadence:", state.get("cadence_hz"))
     check("vitals" in state and "cadence_hz" in state, "state carries vitals/cadence")
     vit = httpx.get(base + "/api/vitals").json(); print("vitals nodes:", [(v["node_id"], v["bpm"], v["cadence_hz"]) for v in vit["nodes"]])
