@@ -84,9 +84,35 @@ class DB:
         if "quality" not in cols:
             self.conn.execute("ALTER TABLE windows ADD COLUMN quality REAL")   # 0..1 signal quality of the hop
             self.conn.commit()
+        self._relativise_dirs()
+
+    def _relativise_dirs(self) -> None:
+        """`sessions.dir` must not carry the recording machine's own path.
+
+        It used to be stored absolute (`C:\\Users\\...\\hub\\data\\sessions\\<id>`), which is
+        wrong twice over: this file is committed as the team's training snapshot, so a
+        teammate's home path travels with it, and the path is meaningless on any other
+        machine, so `export_zip` silently found no raw files.  Stored relative to the data
+        directory it is both anonymous and actually resolvable wherever the files are."""
+        rows = self.conn.execute(
+            "SELECT id, dir FROM sessions WHERE dir IS NOT NULL AND dir!=''").fetchall()
+        fixed = [(f"sessions/{sid}", sid) for sid, d in rows
+                 if d.startswith("/") or d[1:3] == ":\\" or d.startswith("\\\\")]
+        if fixed:
+            self.conn.executemany("UPDATE sessions SET dir=? WHERE id=?", fixed)
+            self.conn.commit()
+
+    def session_dir(self, stored: str | None) -> Optional[Path]:
+        """Stored value -> a real directory.  Relative values hang off this DB's own
+        data directory, so the same row works on whoever's machine has the raw files."""
+        if not stored:
+            return None
+        p = Path(stored)
+        return p if p.is_absolute() else self.path.parent / p
 
     def start_session(self, sid: str, name: str, meta: dict, directory: str) -> None:
         with self.lock:
+            directory = self._store_dir(directory)
             self.conn.execute("INSERT OR REPLACE INTO sessions(id,name,started,subject,room,scenario,dir,meta) VALUES(?,?,?,?,?,?,?,?)",
                               (sid, name, meta.get("started", time.time()), meta.get("subject", ""), meta.get("room", ""),
                                meta.get("scenario", ""), directory, json.dumps(meta, ensure_ascii=False)))
@@ -114,6 +140,15 @@ class DB:
                                   (stopped, json.dumps(meta, ensure_ascii=False), " [중지 안 된 채 끝난 세션. 다음 시작 때 닫음]", sid))
                 closed.append(sid)
             return closed
+
+    def _store_dir(self, directory: str) -> str:
+        """Keep only the part below the data directory, so nobody's home path is written."""
+        if not directory:
+            return ""
+        try:
+            return str(Path(directory).resolve().relative_to(self.path.parent.resolve()))
+        except (ValueError, OSError):
+            return f"sessions/{Path(directory).name}"
 
     def set_notes(self, sid: str, notes: str) -> None:
         with self.lock:
@@ -305,7 +340,7 @@ class DB:
                 meta = self.conn.execute("SELECT meta, dir, notes FROM sessions WHERE id=?", (sid,)).fetchone()
                 if meta:
                     z.writestr("meta.json", json.dumps({**json.loads(meta[0] or "{}"), "notes": meta[2] or ""}, ensure_ascii=False, indent=2))
-                    d = Path(meta[1]) if meta[1] else None
+                    d = self.session_dir(meta[1])
                     if include_raw and d and d.exists():
                         for f in d.iterdir():
                             if f.is_file():

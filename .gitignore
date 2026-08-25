@@ -2,7 +2,11 @@
 **/.venv/
 **/__pycache__/
 *.pyc
-hub/data/
+hub/data/*
+# 예외 하나: 팀이 공유하는 학습 스냅샷. ml/README 의 `train.py --db` 가 이걸 가리킨다.
+# 무시 대상인 채로 추적만 되어 있으면 `git add` 에 -f 가 필요하고, 그래서 매번
+# 통째 커밋에 묻어 들어갔다. 예외로 적어 두면 status 에 정상으로 보인다.
+!hub/data/gsense.db
 hub/data-smoke/
 ml/data/
 ml/models/*.pkl

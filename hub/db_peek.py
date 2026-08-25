@@ -105,8 +105,13 @@ def open_ro(path: Path) -> sqlite3.Connection:
         sys.exit(f"DB 가 없다: {path}\n  --db 로 경로를 주거나, 먼저 랩 스테이션에서 데이터를 모아야 한다.")
     try:
         return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
-    except sqlite3.OperationalError as e:
-        sys.exit(f"DB 를 열지 못했다: {e}")
+    except sqlite3.OperationalError:
+        # WAL 모드 DB 를 -wal/-shm 없이 복사해 온 경우 (백업본, 남이 보내 준 파일).
+        # 읽기 전용으로는 -shm 을 못 만들어 열리지 않으니 immutable 로 다시 시도한다.
+        try:
+            return sqlite3.connect(f"file:{path}?immutable=1", uri=True)
+        except sqlite3.OperationalError as e:
+            sys.exit(f"DB 를 열지 못했다: {e}")
 
 
 def ts(t) -> str:
@@ -191,6 +196,15 @@ def health(conn: sqlite3.Connection, d: dict) -> list[tuple[str, str]]:
         if n >= MIN_PER_CLASS and sess <= 2:
             out.append(("경고", f"'{label}' 창 {n:,}개가 세션 {sess}개에서만 나왔다. "
                                 f"그 방·그 사람을 외울 뿐 일반화되지 않는다"))
+
+    local = q("SELECT COUNT(*) FROM sessions WHERE dir LIKE '/%' OR dir LIKE '_:\\%' "
+              "OR dir LIKE '\\\\%'").fetchone()[0]
+    if local:
+        out.append(("경고", f"세션 {local}개의 원본 경로가 녹화한 사람의 컴퓨터 절대경로다. "
+                            f"이 파일은 git 에 올라가므로 남의 홈 경로가 같이 올라간다. "
+                            f"허브로 한 번 열면(gsense.db 를 DB() 로) 상대경로로 바뀐다"))
+    else:
+        out.append(("정상", "세션 원본 경로에 남의 컴퓨터 경로가 없다"))
 
     if d["wal_bytes"]:
         out.append(("참고", f"-wal 파일이 {d['wal_bytes']:,} 바이트다. 허브가 지금 쓰고 있을 수 있어서 "
