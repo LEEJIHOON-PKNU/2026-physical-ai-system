@@ -57,7 +57,8 @@ export async function clearSessionCookie() {
 export async function currentMember(): Promise<Member | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
-  return memberByToken(token);
+  // 데이터베이스를 열 수 없는 환경(쓰기 금지 파일시스템 등)에서도 소개 화면은 떠야 한다.
+  try { return memberByToken(token); } catch { return null; }
 }
 
 export function memberByToken(token: string): Member | null {

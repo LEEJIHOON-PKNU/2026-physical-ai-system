@@ -4,6 +4,10 @@ import { all, Alert, now, Report } from "./db";
 
 /** 서버에서 첫 화면에 필요한 값을 한 번에 만든다. 새로고침해도 상태가 깜빡이지 않는다. */
 export async function loadMe() {
+  try { return await buildMe(); } catch { return null; }
+}
+
+async function buildMe() {
   const m = await currentMember();
   if (!m) return null;
   await sweepDue(m.id);
