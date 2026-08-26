@@ -518,7 +518,7 @@ class Hub:
         rec = {"t": t, "label": label, "source": source, **(extra or {})}
         sid = self.store.session_id
         if sid and self.store.session_dir:
-            with open(self.store.session_dir / "labels.jsonl", "a") as f:
+            with open(self.store.session_dir / "labels.jsonl", "a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             self.db.add_label(sid, t, label, source, extra)
         if source in ("manual", "button"):

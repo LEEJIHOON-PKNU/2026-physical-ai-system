@@ -240,7 +240,12 @@ def sessions():
     if root.exists():
         for d in sorted(root.iterdir(), reverse=True):
             meta_p = d / "meta.json"
-            meta = json.loads(meta_p.read_text()) if meta_p.exists() else {"session_id": d.name}
+            try:
+                meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {"session_id": d.name}
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                # 2026-08-24 이전 세션 일부가 CP949로 저장돼 있음 -- 하나가 깨졌다고
+                # 목록 전체가 500 나면 안 되니 이름만이라도 보여준다.
+                meta = {"session_id": d.name}
             meta["csi_bytes"] = (d / "csi_raw.bin").stat().st_size if (d / "csi_raw.bin").exists() else 0
             meta["labels"] = len(load_jsonl(d / "labels.jsonl"))
             if d.name in db_rows:
@@ -410,7 +415,7 @@ def _train_worker(cmd: list[str]):
         p.wait()
         rep = _report_path()
         if rep.exists():
-            _train["report"] = json.loads(rep.read_text())
+            _train["report"] = json.loads(rep.read_text(encoding="utf-8"))
         _train["log"] += f"\n[exit {p.returncode}]"
         try:
             from .progress import report as progress_report
@@ -438,6 +443,8 @@ def train(req: TrainReq):
     if _train["running"]:
         raise HTTPException(409, "training already running")
     py = C.ML_DIR / ".venv" / "bin" / "python"
+    if not py.exists():
+        py = C.ML_DIR / ".venv" / "Scripts" / "python.exe"  # Windows venv layout
     if not py.exists():
         py = Path("python3")
     hub.db.flush()

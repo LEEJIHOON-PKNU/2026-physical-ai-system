@@ -208,7 +208,7 @@ class Store:
             self.session_id, self.session_dir = sid, d
             self.session_meta = {"session_id": sid, "name": name, "started": time.time(),
                                  "started_iso": time.strftime("%Y-%m-%dT%H:%M:%S"), **(meta or {})}
-            (d / "meta.json").write_text(json.dumps(self.session_meta, ensure_ascii=False, indent=2))
+            (d / "meta.json").write_text(json.dumps(self.session_meta, ensure_ascii=False, indent=2), encoding="utf-8")
             return sid
 
     def stop_session(self) -> Optional[dict]:
@@ -224,7 +224,7 @@ class Store:
             meta = dict(self.session_meta)
             meta["stopped"] = time.time()
             meta["duration_s"] = round(meta["stopped"] - meta["started"], 1)
-            (self.session_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+            (self.session_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
             self.session_id = None; self.session_dir = None
             return meta
 
@@ -346,7 +346,7 @@ def load_jsonl(path: Path) -> list[dict]:
     if not p.exists():
         return []
     out = []
-    with open(p) as f:
+    with open(p, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:

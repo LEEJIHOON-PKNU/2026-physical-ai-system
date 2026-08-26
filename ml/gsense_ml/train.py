@@ -525,7 +525,7 @@ def main(argv=None):
         print(f"[train] edge tree -> {out} ({edge.tree_.node_count} nodes); rebuild the firmware to use it")
     if a.report:
         Path(a.report).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.report).write_text(json.dumps(report, ensure_ascii=False, indent=2))
+        Path(a.report).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
 
