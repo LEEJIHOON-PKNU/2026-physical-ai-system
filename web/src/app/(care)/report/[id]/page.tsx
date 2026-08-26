@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentMember } from "@/server/auth";
-import { one, Report } from "@/server/db";
+import { all, Guardian, one, Report } from "@/server/db";
+import { fullAddress } from "@/server/dispatch";
 import { ReportActions } from "@/components/care/ReportActions";
 import { fmtDate } from "@/lib/care";
 
@@ -20,7 +21,12 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <p className="mt-1 text-[15px] text-slate-600">{fmtDate(r.t)}</p>
       </div>
 
-      <ReportActions text={r.body} />
+      <ReportActions
+        text={r.body}
+        address={fullAddress(m)}
+        health={m.health}
+        guardians={all<Guardian>("SELECT * FROM guardians WHERE member=?", m.id).filter((g) => g.phone).map((g) => ({ name: g.name || "보호자", phone: g.phone }))}
+      />
 
       <section className="rounded-2xl border-2 border-slate-300 bg-white p-5">
         <pre className="whitespace-pre-wrap break-words font-sans text-[18px] leading-[1.9] text-slate-900">{r.body}</pre>

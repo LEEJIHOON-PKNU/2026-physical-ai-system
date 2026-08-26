@@ -11,6 +11,7 @@ export type PushBody = {
   title: string;
   body: string;
   alert?: string;
+  checkin?: string;          // 잠금화면에서 바로 "괜찮아요" 를 누를 수 있게
   status?: string;
   url?: string;
   siren?: boolean;

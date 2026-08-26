@@ -20,10 +20,12 @@ self.addEventListener("push", (event) => {
     badge: "/icons/badge.png",
     icon: "/icons/icon-192.png",
     timestamp: (d.t ? d.t * 1000 : Date.now()),
-    data: { url: d.url || "/", type: d.type, alert: d.alert || null, siren: !!d.siren },
+    data: { url: d.url || "/", type: d.type, alert: d.alert || null, checkin: d.checkin || null, siren: !!d.siren },
     actions: critical
       ? [{ action: "ack", title: "괜찮아요" }, { action: "open", title: "지금 확인" }]
-      : [{ action: "open", title: "열기" }],
+      : d.checkin
+        ? [{ action: "checkin_ok", title: "괜찮아요" }, { action: "open", title: "열기" }]
+        : [{ action: "open", title: "열기" }],
   };
 
   event.waitUntil((async () => {
@@ -37,6 +39,15 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   const data = event.notification.data || {};
   event.notification.close();
+
+  if (event.action === "checkin_ok" && data.checkin) {
+    event.waitUntil(fetch("/api/checkin", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: data.checkin, answer: "괜찮습니다" }),
+    }).catch(() => {}));
+    return;
+  }
 
   if (event.action === "ack" && data.alert) {
     event.waitUntil(fetch(`/api/alerts/${data.alert}/ack`, {

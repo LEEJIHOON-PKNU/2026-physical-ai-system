@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
     state: typeof b.state === "string" ? b.state : undefined,
     nodes_online: typeof b.nodes_online === "number" ? b.nodes_online : undefined,
     fw: typeof b.fw === "string" ? b.fw : undefined,
+    still_s: typeof b.still_s === "number" ? b.still_s : undefined,
     event: b.event && typeof b.event.kind === "string" ? b.event : undefined,
   });
   if (!r.ok) return bad(r.error, 403);

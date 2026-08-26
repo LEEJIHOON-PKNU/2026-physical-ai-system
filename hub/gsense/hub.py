@@ -144,7 +144,7 @@ class Hub:
 
     def _after_step(self, st: RoomState) -> None:
         self.last_state = st
-        self.cloud.push_state(st.state, self._nodes_online())
+        self.cloud.push_state(st.state, self._nodes_online(), float(st.extras.get("still_s", 0) or 0))
         d = st.as_dict()
         self.state_hist.append((st.t, st.state, st.activity, st.motion_index))
         if st.state != self._prev_state:

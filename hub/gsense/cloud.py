@@ -69,8 +69,11 @@ class CloudLink:
     def _send_async(self, payload: dict) -> None:
         threading.Thread(target=self._post, args=(payload,), daemon=True).start()
 
-    def push_state(self, state: str, nodes_online: int = 0) -> None:
-        """매 홉 불러도 된다. 상태가 바뀌면 즉시, 아니면 PERIOD_S 마다 나간다."""
+    def push_state(self, state: str, nodes_online: int = 0, still_s: float = 0.0) -> None:
+        """매 홉 불러도 된다. 상태가 바뀌면 즉시, 아니면 PERIOD_S 마다 나간다.
+
+        still_s 는 움직임 없이 지난 시간이다. 케어 사이트가 이 값으로 "오래 조용함"
+        경보를 만든다. 낙상 모델과 무관하게 규칙만으로 도는 안전망이다."""
         if not self.enabled:
             return
         with self._lock:
@@ -82,7 +85,8 @@ class CloudLink:
                 return
             self._last_try = now
             self._last_state = state
-        self._send_async({"key": self.key, "state": state, "nodes_online": int(nodes_online), "fw": self.fw})
+        self._send_async({"key": self.key, "state": state, "nodes_online": int(nodes_online),
+                          "fw": self.fw, "still_s": round(float(still_s), 1)})
 
     def push_event(self, kind: str, severity: str, message: str, state: str, nodes_online: int = 0) -> None:
         """낙상 같은 사건은 다음 주기를 기다리지 않는다."""

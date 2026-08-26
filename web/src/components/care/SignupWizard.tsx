@@ -22,6 +22,7 @@ export function SignupWizard() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState("");
+  const [invite, setInvite] = useState("");
   const [address, setAddress] = useState<AddressValue>({ zip: "", addr: "", addr_detail: "" });
   const [homeName, setHomeName] = useState("우리 집");
   const [health, setHealth] = useState("");
@@ -37,7 +38,7 @@ export function SignupWizard() {
     try {
       await apiJson("/api/auth/signup", {
         method: "POST",
-        body: JSON.stringify({ name, birth, gender, phone, password, health, home_name: homeName, ...address }),
+        body: JSON.stringify({ name, birth, gender, phone, password, health, home_name: homeName, ...address, invite }),
       });
       if (gPhone.replace(/\D/g, "").length >= 9) {
         await apiJson("/api/guardians", {
@@ -99,7 +100,17 @@ export function SignupWizard() {
           </Field>
           {password2 && password !== password2 && <p className="text-[14px] text-red-600">비밀번호가 서로 다릅니다.</p>}
 
-          <button disabled={!step1ok} onClick={() => setStep(2)} className={NEXT}>다음</button>
+          <div className="rounded-xl bg-slate-100 p-4">
+            <p className="text-[15px] font-semibold">보호자로 오셨나요</p>
+            <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-600">
+              어르신에게 받은 여섯 자리 초대 코드를 넣으면 주소를 넣지 않아도 됩니다.
+            </p>
+            <input value={invite} onChange={(e) => setInvite(e.target.value)} inputMode="numeric" placeholder="초대 코드 (선택)" className={INPUT} />
+          </div>
+
+          <button disabled={!step1ok || busy} onClick={() => (invite.trim() ? void submit() : setStep(2))} className={NEXT}>
+            {invite.trim() ? "보호자로 시작하기" : "다음"}
+          </button>
           <p className="text-center text-[15px] text-slate-600">
             이미 가입하셨다면 <Link href="/login" className="font-bold text-emerald-700">로그인</Link>
           </p>

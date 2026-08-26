@@ -3,11 +3,13 @@
 import { NextRequest } from "next/server";
 import { newHubKey, profileOf } from "@/server/auth";
 import { all, now, run, uid } from "@/server/db";
-import { bad, json, requireMember } from "@/server/http";
+import { bad, json, readOnly, requireView } from "@/server/http";
 
 export async function GET() {
-  const m = await requireMember();
-  if (!m) return bad("로그인이 필요합니다.", 401);
+  const v = await requireView();
+  if (!v) return bad("로그인이 필요합니다.", 401);
+  if (v.role !== "owner") return readOnly();
+  const m = v.target;
   const hubs = all<{ key: string; name: string; last_seen: number; status: string; nodes: number; fw: string }>(
     "SELECT key,name,last_seen,status,nodes,fw FROM hubs WHERE member=? ORDER BY created", m.id);
   const base = process.env.GS_PUBLIC_URL || "";
@@ -15,8 +17,10 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const m = await requireMember();
-  if (!m) return bad("로그인이 필요합니다.", 401);
+  const v = await requireView();
+  if (!v) return bad("로그인이 필요합니다.", 401);
+  if (v.role !== "owner") return readOnly();
+  const m = v.target;
   const b = await req.json().catch(() => ({}));
   if (b.action === "new") {
     const key = newHubKey();

@@ -9,13 +9,14 @@ import { fmtClock } from "@/lib/care";
  * 남은 시간이 0이 되면 서버가 주소가 담긴 신고서를 스스로 만든다.
  */
 export function AlarmOverlay() {
-  const { live, me, ack, report, silence, silenced } = useCare();
+  const { live, me, ack, markFalse, stamp, report, silence, silenced, owner } = useCare();
   const router = useRouter();
   const path = usePathname();
-  const [busy, setBusy] = useState<"" | "ack" | "report">("");
+  const [busy, setBusy] = useState<"" | "ack" | "report" | "false" | "stamp">("");
   const alert = live?.alert ?? null;
   // 신고서를 보고 있는 사람은 이미 알고 있다. 그 화면은 덮지 않는다.
-  const open = live?.status === "fall_risk" && !!alert && !silenced && !path.startsWith("/report");
+  const open = live?.status === "fall_risk" && !!alert && alert.kind === "fall" && alert.stage !== "self"
+    && !silenced && !path.startsWith("/report");
 
   // 탭이 뒤에 있을 때는 브라우저 알림으로도 한 번 더 두드린다.
   useEffect(() => {
@@ -35,6 +36,8 @@ export function AlarmOverlay() {
   const remain = alert.remain_s;
 
   const doAck = async () => { setBusy("ack"); try { await ack(alert.id); } finally { setBusy(""); } };
+  const doFalse = async () => { setBusy("false"); try { await markFalse(alert.id); } finally { setBusy(""); } };
+  const doStamp = async () => { setBusy("stamp"); try { await stamp(alert.id, "확인하러 갑니다"); } finally { setBusy(""); } };
   const doReport = async () => {
     setBusy("report");
     try {
@@ -90,7 +93,25 @@ export function AlarmOverlay() {
                 className="rounded-2xl bg-black/30 py-4 text-xl font-bold disabled:opacity-60">
           {busy === "ack" ? "확인 중…" : "괜찮습니다 (신고 취소)"}
         </button>
+        <div className="grid grid-cols-2 gap-3">
+          {!owner && (
+            <button onClick={doStamp} disabled={busy !== ""}
+                    className="rounded-2xl bg-black/30 py-3.5 text-[16px] font-bold disabled:opacity-60">
+              {busy === "stamp" ? "…" : "제가 확인하러 갑니다"}
+            </button>
+          )}
+          <button onClick={doFalse} disabled={busy !== ""}
+                  className={`rounded-2xl bg-black/20 py-3.5 text-[16px] font-bold disabled:opacity-60 ${owner ? "col-span-2" : ""}`}>
+            {busy === "false" ? "…" : "이건 아니에요 (잘못 울림)"}
+          </button>
+        </div>
       </div>
+
+      {alert.acks.length > 0 && (
+        <p className="max-w-md text-center text-[15px] font-semibold">
+          {alert.acks.map((k) => `${k.name} 님`).join(", ")}이 확인했습니다.
+        </p>
+      )}
 
       <p className="max-w-md text-center text-[14px] leading-relaxed opacity-80">
         카메라나 마이크는 쓰지 않습니다. 전파의 흔들림과 레이더로만 판단한 결과입니다.

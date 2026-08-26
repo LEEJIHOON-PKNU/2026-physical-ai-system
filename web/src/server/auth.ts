@@ -1,7 +1,7 @@
 // 회원 가입 · 로그인 · 세션. 외부 인증 서비스 없이 표준 라이브러리만 쓴다.
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
-import { all, Guardian, Member, now, one, run, Settings, settingsFor, uid } from "./db";
+import { all, Guardian, Invite, Link, Member, now, one, run, Settings, settingsFor, uid } from "./db";
 import type { CareStatus } from "./care";
 
 const COOKIE = "gs_session";
@@ -87,6 +87,86 @@ export function profileOf(m: Member): Profile {
   };
 }
 
+// ------------------------------------------------------------------ 보호자 연결
+// 보호자도 자기 번호로 로그인한다. 초대 코드를 넣으면 links 에 한 줄이 생기고,
+// 그때부터 대상자의 화면을 읽기 전용으로 본다. 자기 허브가 없는 계정이 보호자다.
+
+export type ViewRole = "owner" | "guardian";
+export type ViewContext = { me: Member; target: Member; role: ViewRole; links: Link[] };
+
+export function linksOf(viewer: string): Link[] {
+  return all<Link>("SELECT * FROM links WHERE viewer=? ORDER BY created", viewer);
+}
+
+export function guardiansViewing(target: string): { member: Member; link: Link }[] {
+  const rows = all<Link>("SELECT * FROM links WHERE target=? ORDER BY created", target);
+  const out: { member: Member; link: Link }[] = [];
+  for (const l of rows) {
+    const m = one<Member>("SELECT * FROM members WHERE id=?", l.viewer);
+    if (m) out.push({ member: publicMember(m), link: l });
+  }
+  return out;
+}
+
+/** 지금 이 사람이 볼 화면의 주인. 자기 허브가 없고 연결이 있으면 보호자로 본다. */
+export function viewOf(m: Member): ViewContext {
+  const links = linksOf(m.id);
+  const ownHub = one("SELECT key FROM hubs WHERE member=?", m.id);
+  if (!ownHub && links.length) {
+    const t = one<Member>("SELECT * FROM members WHERE id=?", links[0].target);
+    if (t) return { me: m, target: t, role: "guardian", links };
+  }
+  return { me: m, target: m, role: "owner", links };
+}
+
+/** 여섯 자리 초대 코드. 사람이 불러 주고 받아 적을 수 있어야 한다. */
+export function createInvite(target: string, name = ""): Invite {
+  run("DELETE FROM invites WHERE target=? AND used_by IS NULL AND expires < ?", target, now());
+  let code = "";
+  for (let i = 0; i < 20; i++) {
+    const c = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+    if (!one("SELECT code FROM invites WHERE code=?", c)) { code = c; break; }
+  }
+  if (!code) throw new Error("코드를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+  run("INSERT INTO invites(code,target,name,created,expires) VALUES(?,?,?,?,?)",
+      code, target, name.trim().slice(0, 20), now(), now() + 7 * 86400);
+  return one<Invite>("SELECT * FROM invites WHERE code=?", code)!;
+}
+
+export function invitesOf(target: string): Invite[] {
+  return all<Invite>("SELECT * FROM invites WHERE target=? ORDER BY created DESC LIMIT 10", target);
+}
+
+/** 초대 코드 쓰기. 이미 연결되어 있으면 조용히 성공으로 본다. */
+export function redeemInvite(code: string, viewer: string): { ok: true; target: string } | { ok: false; error: string } {
+  const inv = one<Invite>("SELECT * FROM invites WHERE code=?", (code || "").replace(/[^0-9]/g, ""));
+  if (!inv) return { ok: false, error: "그런 초대 코드가 없습니다." };
+  if (inv.expires < now()) return { ok: false, error: "기한이 지난 초대 코드입니다." };
+  if (inv.target === viewer) return { ok: false, error: "자기 자신은 연결할 수 없습니다." };
+  if (inv.used_by && inv.used_by !== viewer) return { ok: false, error: "이미 사용된 초대 코드입니다." };
+  run("INSERT OR IGNORE INTO links(id,viewer,target,role,created) VALUES(?,?,?,'guardian',?)",
+      uid("l_"), viewer, inv.target, now());
+  run("UPDATE invites SET used_by=?, used_t=? WHERE code=?", viewer, now(), inv.code);
+  return { ok: true, target: inv.target };
+}
+
+export function unlink(viewer: string, target: string) {
+  run("DELETE FROM links WHERE viewer=? AND target=?", viewer, target);
+}
+
+/** 회원과 딸린 모든 것을 지운다. 되돌릴 수 없다. */
+export function deleteMember(id: string) {
+  for (const t of ["guardians", "status_log", "alerts", "reports", "subs", "checkins", "meds", "med_log", "presence"]) {
+    run(`DELETE FROM ${t} WHERE member=?`, id);
+  }
+  run("DELETE FROM hubs WHERE member=?", id);
+  run("DELETE FROM settings WHERE member=?", id);
+  run("DELETE FROM auth_sessions WHERE member=?", id);
+  run("DELETE FROM links WHERE viewer=? OR target=?", id, id);
+  run("DELETE FROM invites WHERE target=? OR used_by=?", id, id);
+  run("DELETE FROM members WHERE id=?", id);
+}
+
 export function newHubKey(): string {
   // 사람이 옮겨 적을 수 있는 길이. 펌웨어 secrets.h 와 허브 설정 화면에 들어간다.
   return "hub_" + crypto.randomBytes(12).toString("base64url");
@@ -96,6 +176,7 @@ export function newHubKey(): string {
 export function createMember(input: {
   phone: string; password: string; name: string; birth?: string; gender?: string;
   zip?: string; addr: string; addr_detail?: string; health?: string; home_name?: string;
+  noHub?: boolean;          // 보호자 계정은 자기 허브를 갖지 않는다
 }): Member {
   const phone = normalizePhone(input.phone);
   if (one("SELECT id FROM members WHERE phone=?", phone)) throw new Error("이미 가입된 휴대폰 번호입니다.");
@@ -106,7 +187,9 @@ export function createMember(input: {
       input.zip ?? "", input.addr.trim(), input.addr_detail ?? "", input.health ?? "",
       input.home_name || "우리 집", now());
   run("INSERT OR IGNORE INTO settings(member) VALUES(?)", id);
-  run("INSERT INTO hubs(key,member,name,created,last_seen,status,since,online) VALUES(?,?,?,?,?,?,?,?)",
-      newHubKey(), id, "우리 집 허브", now(), 0, "unknown", now(), 0);
+  if (!input.noHub) {
+    run("INSERT INTO hubs(key,member,name,created,last_seen,status,since,online) VALUES(?,?,?,?,?,?,?,?)",
+        newHubKey(), id, "우리 집 허브", now(), 0, "unknown", now(), 0);
+  }
   return one<Member>("SELECT * FROM members WHERE id=?", id)!;
 }
