@@ -11,6 +11,7 @@ struct ConnectSheet: View {
     @StateObject private var finder = Discovery()
     @AppStorage("hideConnectSheet") private var hideForever = false
     @AppStorage("serviceBase") private var serviceBase = ""
+    @AppStorage("alwaysShowConnect") private var alwaysShow = true
     @State private var typed = ""
     @State private var showLocal = false
 
@@ -41,7 +42,6 @@ struct ConnectSheet: View {
 
                     if feed.connected {
                         Button {
-                            hideForever = true
                             dismiss()
                         } label: {
                             Text("시작하기")
@@ -140,9 +140,38 @@ struct ConnectSheet: View {
                         }
                     }
 
+                    if feed.connected {
+                        DisclosureGroup {
+                            VStack(spacing: 10) {
+                                TextField("링크 또는 코드", text: $typed)
+                                    .autocorrectionDisabled().textInputAutocapitalization(.never).keyboardType(.URL)
+                                    .font(.system(size: 17, design: .rounded))
+                                    .padding(14)
+                                    .background(GS.card, in: RoundedRectangle(cornerRadius: 14))
+                                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(GS.hair, lineWidth: 1))
+                                HStack(spacing: 10) {
+                                    Button("붙여넣기") { if let s = UIPasteboard.general.string { typed = s } }
+                                    Spacer()
+                                    Button("이 주소로 바꾸기") { apply(typed) }
+                                        .font(.system(size: 17, weight: .bold))
+                                }
+                            }
+                            .padding(.top, 8)
+                        } label: {
+                            Text("주소 바꾸기").font(.system(size: 16, weight: .semibold)).foregroundStyle(GS.sub)
+                        }
+                    }
+
                     Spacer(minLength: 8)
 
+                    Toggle(isOn: $alwaysShow) {
+                        Text("앱 열 때마다 이 화면 보기")
+                            .font(.system(size: 16)).foregroundStyle(GS.sub)
+                    }
+                    .tint(GS.accent)
+
                     Button {
+                        alwaysShow = false
                         hideForever = true
                         dismiss()
                     } label: {
@@ -160,6 +189,7 @@ struct ConnectSheet: View {
                     Button("나중에") { dismiss() }.foregroundStyle(GS.sub)
                 }
             }
+            .onAppear { if typed.isEmpty { typed = feed.source } }
         }
     }
 

@@ -22,6 +22,7 @@ struct GroundingCareApp: App {
 struct RootView: View {
     @EnvironmentObject var feed: Feed
     @AppStorage("hideConnectSheet") private var hideConnect = false
+    @AppStorage("alwaysShowConnect") private var alwaysShow = true
     @State private var showConnect = false
 
     var body: some View {
@@ -33,9 +34,10 @@ struct RootView: View {
         .tint(feed.room.kind == .fall_suspect ? GS.danger : GS.accent)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
         .task {
-            // 처음 열었을 때만. "다시 보지 않기" 를 누르거나 한 번 붙고 나면 안 뜬다.
-            try? await Task.sleep(for: .milliseconds(600))
-            if !hideConnect && !feed.connected { showConnect = true }
+            // 시험하는 동안은 열 때마다 뜬다. 설정에서 끌 수 있고,
+            // 끄면 처음 한 번이나 연결이 없을 때만 뜬다.
+            try? await Task.sleep(for: .milliseconds(500))
+            if alwaysShow || (!hideConnect && !feed.connected) { showConnect = true }
         }
     }
 }
