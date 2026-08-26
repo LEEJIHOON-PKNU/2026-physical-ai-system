@@ -10,15 +10,13 @@ struct ConnectSheet: View {
     @EnvironmentObject var feed: Feed
     @Environment(\.dismiss) private var dismiss
     @StateObject private var finder = Discovery()
-    @AppStorage("hideConnectSheet") private var hideForever = false
-    @AppStorage("alwaysShowConnect") private var alwaysShow = true
     @AppStorage("serviceBase") private var serviceBase = ""
 
-    @State private var step = 0            // 0 아직, 1 찾는 중, 2 연결 중, 3 확인, 9 실패
+    @State private var step = 0            // 0 아직, 1·2·3 진행, 4 다 됨, 9 실패
     @State private var typed = ""
     @State private var showManual = false
 
-    private var done: Bool { step == 3 }
+    private var done: Bool { step >= 4 }
     private var failed: Bool { step == 9 }
 
     var body: some View {
@@ -111,22 +109,6 @@ struct ConnectSheet: View {
                     }
 
                     Spacer(minLength: 4)
-
-                    Toggle(isOn: $alwaysShow) {
-                        Text("앱 열 때마다 이 화면 보기").font(.system(size: 16)).foregroundStyle(GS.sub)
-                    }
-                    .tint(GS.accent)
-
-                    Button {
-                        alwaysShow = false
-                        hideForever = true
-                        dismiss()
-                    } label: {
-                        Text("다시 보지 않기")
-                            .font(.system(size: 17, weight: .semibold)).foregroundStyle(GS.sub)
-                            .frame(maxWidth: .infinity).padding(.vertical, 12)
-                    }
-                    .buttonStyle(.plain)
                 }
                 .padding(22)
             }
@@ -152,14 +134,14 @@ struct ConnectSheet: View {
 
     private var title: String {
         switch step {
-        case 3: return "연결됐어요"
+        case 4: return "연결됐어요"
         case 9: return "연결하지 못했어요"
         default: return "연결하는 중이에요"
         }
     }
     private var subtitle: String {
         switch step {
-        case 3: return "이제 어디에 계셔도 집 안이 어떤지 보입니다."
+        case 4: return "이제 어디에 계셔도 집 안이 어떤지 보입니다."
         case 9: return "인터넷이 켜져 있는지 확인하고 다시 눌러 주세요."
         default: return "잠시만 기다려 주세요.\n따로 하실 것은 없습니다."
         }
@@ -184,6 +166,8 @@ struct ConnectSheet: View {
         }
 
         step = 3
+        try? await Task.sleep(for: .milliseconds(450))   // 마지막 칸도 눈에 남게
+        step = 4
     }
 
     private func apply(_ raw: String) {
