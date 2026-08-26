@@ -216,6 +216,7 @@ class Engine:
         activity, conf, model_name = {"absent": "empty", "present_still": "still", "moving": "walk",
                                       "fall_suspect": "fall"}[state], 0.6, "rules"
         state4 = {"absent": "부재", "present_still": "재실", "moving": "움직임", "fall_suspect": "낙상"}[state]
+        probs_out: dict = {}
         model_ready = self.model is not None and (lf or rf) and (lf or not self.model.needs_csi)
         if model_ready:
             try:
@@ -230,7 +231,8 @@ class Engine:
                         x_in = self.ctx.sequence(self.model.seq_len)
                 if hasattr(self.model.clf, "predict_proba"):
                     labs = self.model.labels
-                    p = self.model.predict_proba(x_in, names_in)
+                    p = self.model.predict_proba(x_in, names_in)  # 2026-08-26: 보정 없이 원본 확률 그대로 (계속 손대다 오히려 헷갈려서 원복)
+                    probs_out = {l: round(float(v), 3) for l, v in zip(labs, p)}
                     activity, conf = self.smoother.update(p, labs)
                     # 2단계 낙상: 모델의 순간 의심(확신 낮아도)은 경보를 직접 울리지
                     # 않고 규칙 엔진의 확인 장치(임펄스 -> 정지 지속)에 접수된다.
@@ -247,12 +249,10 @@ class Engine:
                 else:
                     activity, conf = self.model.predict(x_in, names_in)
                 model_name = self.model.meta.get("name", "model")
-                # smoother.act already required FALL_STREAK_MIN consecutive high-confidence
-                # frames to become "fall" -- that IS the confirmation. conf here is the lagging
-                # EMA value (can undershoot right as act flips), so this is just a sanity floor,
-                # not a second independent gate (2026-08-26: was 0.7, double-gating suppressed
-                # real falls on the retrained radar-window model).
-                if activity == "fall" and conf > 0.2:
+                # smoother.act가 fast-path 문턱(FALL_FAST)을 이미 넘겨서 "fall"이 됐다는 것 자체가
+                # 확정 -- 여기서 conf(EMA, 한 박자 늦게 따라옴)로 다시 거르면 fast-path로 잡은 걸
+                # 도로 막는 이중 게이트가 되므로(2026-08-26: 사용자 요청으로 제거), conf 체크 없이 바로 반영.
+                if activity == "fall":
                     state = "fall_suspect"
                     state4 = "낙상"
             except Exception as e:  # noqa: BLE001
@@ -282,7 +282,7 @@ class Engine:
                                motion_index=round(motion, 4), presence_score=round(presence_score, 3),
                                radar_state=r_state, radar_distance_cm=r_dist, n_links=len(lf), n_radars=len(rf),
                                t=now, model=model_name,
-                               extras={"state4": state4,
+                               extras={"state4": state4, "probs": probs_out,
                                        "jerk": round(jerk, 4), "radar_static_e": r_stat_e, "radar_moving_e": r_mov_e,
                                        "thresholds": {"on": round(self.th.motion_on, 4), "off": round(self.th.motion_off, 4)},
                                        "links": {k: round(float(v[0]), 4) for k, v in lf.items()},

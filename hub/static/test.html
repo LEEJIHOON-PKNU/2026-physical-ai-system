@@ -15,6 +15,7 @@ h1{font-size:18px;margin:4px 0 14px}
 #big{font-size:15vmin;font-weight:800;text-align:center;line-height:1;margin:10px 0;transition:color .2s}
 #big.watch{font-size:7vmin;color:var(--mute);font-weight:700}
 #big.fall{color:var(--crit);animation:flash 1s infinite}
+#big.act{color:var(--accent)}
 @keyframes flash{50%{opacity:.5}}
 #conf{text-align:center;color:var(--ink2);font-size:16px;margin-bottom:8px}
 #state{text-align:center;font-size:14px;color:var(--mute)}
@@ -24,14 +25,14 @@ h1{font-size:18px;margin:4px 0 14px}
 .meta b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .meta span{font-size:11px;color:var(--mute)}
 .live{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.live-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
-.live-row .lbl{width:78px;flex:0 0 auto;color:var(--mute)}
-.live-row .val{width:44px;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-.bar{flex:1 1 auto;height:10px;background:#0a1210;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
-.bar i{display:block;height:100%;background:var(--accent);width:0%;transition:width .3s}
-.bar.mov i{background:var(--warn)}
-.bar.mov.hot i{background:var(--crit)}
 #rawact{text-align:center;font-size:14px;color:var(--ink2);margin-bottom:2px}
+.prow{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px}
+.prow .plbl{width:52px;flex:0 0 auto;color:var(--mute)}
+.prow .pval{width:38px;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.pbar{flex:1 1 auto;height:8px;background:#0a1210;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;background:var(--accent);width:0%;transition:width .3s}
+.prow.top .pval{color:var(--accent2)}
+.prow.fall .pbar i{background:var(--crit)}
 #rawact b{color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -76,9 +77,8 @@ button:disabled{opacity:.4;cursor:default}
   </div>
   <div class="live">
     <div id="rawact">모델 원판단: <b id="rawlab">–</b> (<span id="rawconf">–</span>)</div>
-    <div class="live-row"><span class="lbl">이동에너지</span><div class="bar mov" id="movbar"><i></i></div><span class="val" id="movval">–</span></div>
-    <div class="live-row"><span class="lbl">정지에너지</span><div class="bar" id="statbar"><i></i></div><span class="val" id="statval">–</span></div>
     <div id="rawstate" style="text-align:center;font-size:11px;color:var(--mute)"></div>
+    <div id="probs" style="margin-top:10px"></div>
   </div>
 </div>
 
@@ -140,6 +140,11 @@ async function tick() {
       $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
       $("state").textContent = ST[s.state] || s.state || "";
       if (!wasFall) { fallCount += 1; logRow(s.t, s.confidence || 0, s.state); }
+    } else if (status.recording && s.activity && s.activity !== "empty") {
+      big.textContent = A[s.activity] || s.activity;
+      big.className = "act";
+      $("conf").textContent = s.confidence != null ? `신뢰도 ${Math.round(s.confidence * 100)}%` : "";
+      $("state").textContent = ST[s.state] || s.state || "";
     } else {
       big.textContent = status.recording ? "감시 중" : "대기 중";
       big.className = "watch";
@@ -156,14 +161,14 @@ async function tick() {
     // 항상 보이는 실시간 진단 -- 낙상이 아닐 때도 모델이 뭘 보고 있는지 확인용
     $("rawlab").textContent = A[s.activity] || s.activity || "–";
     $("rawconf").textContent = s.confidence != null ? `${Math.round(s.confidence * 100)}%` : "–";
-    const mov = s.radar_moving_e ?? 0, stat = s.radar_static_e ?? 0;
-    $("movval").textContent = mov.toFixed ? mov.toFixed(0) : mov;
-    $("statval").textContent = stat.toFixed ? stat.toFixed(0) : stat;
-    const movbar = $("movbar");
-    movbar.querySelector("i").style.width = Math.min(100, mov) + "%";
-    movbar.classList.toggle("hot", mov >= 55);
-    $("statbar").querySelector("i").style.width = Math.min(100, stat) + "%";
     $("rawstate").textContent = ST[s.state] || s.state || "";
+
+    const probs = s.probs || {};
+    const entries = Object.entries(probs).sort((a, b) => b[1] - a[1]);
+    $("probs").innerHTML = entries.length ? entries.map(([k, v], i) => {
+      const cls = "prow" + (i === 0 ? " top" : "") + (k === "fall" ? " fall" : "");
+      return `<div class="${cls}"><span class="plbl">${A[k] || k}</span><div class="pbar"><i style="width:${Math.round(v * 100)}%"></i></div><span class="pval">${Math.round(v * 100)}%</span></div>`;
+    }).join("") : "";
   } catch (e) {
     document.body.classList.add("stale");
     $("big").textContent = "연결 끊김";
