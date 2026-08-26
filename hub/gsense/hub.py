@@ -504,10 +504,20 @@ class Hub:
                     dist = ", ".join(f"{k} {v}" for k, v in sorted(row["label_dist"].items()))
                     sig = meta_out.get("signal") or {}
                     good = row["labelled_windows"] >= 60 and len(row["label_dist"]) >= 2 and not sig.get("gaps")
+                    # 라벨이 0 이면 "적다"가 아니라 아예 못 쓰는 세션이다. 그 말을 그대로 한다.
+                    # 2026-08-26 에 이 문구가 뭉뚱그려져 있어서, 6번 연속 헛수집한 것을
+                    # 아무도 알아채지 못했다.
+                    if row["labelled_windows"] == 0:
+                        tail = (" 라벨이 하나도 없어 학습에 쓸 수 없는 세션입니다. 다음에는 카메라를 켜거나,"
+                                " 프로토콜을 고르거나, 라벨 버튼을 누른 뒤에 녹화하세요")
+                    elif not good:
+                        tail = " 라벨이 적거나 한 종류뿐이거나 신호가 끊겼습니다(카메라/프로토콜/보드 확인)"
+                    else:
+                        tail = ""
                     progress_report("수집 세션 종료", "ok" if good else "warn",
                                     f"{sid}: {round(row['duration_s']/60)}분, 창 {row['counts']['windows']}개 중 라벨 {row['labelled_windows']}개, 포즈 {row['counts']['pose_frames']}, 노드 vital {row['counts']['vitals']} · 라벨 분포: {dist or '없음'}"
                                     + f" · 신호 끊김 {sig.get('gaps', 0)}회 {sig.get('gap_s', 0)}초"
-                                    + ("" if good else " 라벨이 적거나 한 종류뿐이거나 신호가 끊겼습니다(카메라/프로토콜/보드 확인)"))
+                                    + tail)
             except Exception:  # noqa: BLE001
                 pass
         self.collector.stop_protocol()

@@ -37,6 +37,22 @@ LEGACY = {"stand": "still", "standing": "still", "sitting": "sit", "walking": "w
           "lying_bed": "lie", "lying_floor": "fall", "running": "run", "absent": "empty", "present": "still"}
 
 
+#: 누른 라벨이 유효한 시간. 이 시간이 지나면 창은 라벨 없이 저장된다.
+#: 낙상은 2~3초짜리 사건이라 4초를 넘겨 붙는 라벨은 낙상이 아니라 그 뒤의 정지다.
+#: 실제로 이것 때문에 버튼을 켜 둔 채 40~80초를 녹화한 638창이 "낙상"으로 학습에
+#: 들어갔고, 모델이 "낙상 = 조용한 신호" 를 배웠다 (docs/FALL.md).
+#: 나머지는 오래 유지되는 게 정상이지만(5분 앉아 있기), 세션을 켜 두고 잊는 것을
+#: 막으려고 상한을 둔다. ml/gsense_ml/train.py 의 FALL_SPAN 과 같은 값이다.
+LABEL_MAX_S = {"fall": 4.0}
+LABEL_MAX_DEFAULT_S = 300.0
+#: 라벨원 없이 이만큼 녹화되면 수집 페이지에 경고를 띄운다.
+NO_LABEL_WARN_S = 20.0
+
+
+def label_span_s(label: str) -> float:
+    return LABEL_MAX_S.get(label, LABEL_MAX_DEFAULT_S)
+
+
 def canon_label(label) -> str | None:
     """Any spelling -> canonical class; "" stays "" (a span closer); unknown -> None."""
     if label is None:
@@ -262,7 +278,11 @@ class Collector:
         # rest of manual sessions; /api/record/start clears the deque)
         m = [(tt, l) for (tt, l) in self.manual if tt <= t1]
         if m:
-            return max(m)[1], "manual"
+            tp, lab = max(m)
+            # 누른 라벨은 영원히 붙어 있지 않는다. 유효 시간이 지나면 라벨 없이
+            # 저장하고, 다른 라벨원(카메라·프로토콜)이 있으면 그쪽으로 넘긴다.
+            if t1 <= tp + label_span_s(lab):
+                return lab, "manual"
         cams = [LABEL_MAP.get(a) for (tt, s, a) in self.cam_labels if t0 <= tt <= t1]
         cams = [c for c in cams if c]
         if cams:
@@ -312,6 +332,13 @@ class Collector:
             warnings.append("레이더 데이터가 없습니다")
         if self.dead_hops and recording:
             warnings.append(f"이 세션에서 무신호 {self.dead_hops * 0.5:.0f}초는 저장하지 않았습니다")
+        # 라벨원이 하나도 없는 채로 녹화되고 있는가. 창만 쌓이고 학습에는 못 쓴다.
+        # 2026-08-26 에 팀원이 이 상태로 6번(창 3천여 개, 라벨 0) 수집했다.
+        if recording and self.windows_written and not self.window_label(now - self.window_s, now)[0]:
+            started = (getattr(self.store, "session_meta", None) or {}).get("started") or now
+            if now - started >= NO_LABEL_WARN_S:
+                warnings.append("라벨이 하나도 붙지 않고 있습니다. 카메라를 켜거나, 프로토콜을 고르거나, "
+                                "아래 라벨 버튼을 누르세요. 지금 이대로는 창만 쌓이고 학습에 쓸 수 없습니다")
         out = {"links_alive": links, "radars_alive": radars, "csi_rate_hz": round(rate, 1),
                "stream_ok": bool(links or radars), "dead_hops": self.dead_hops, "warnings": warnings}
         if self.signal is not None:
