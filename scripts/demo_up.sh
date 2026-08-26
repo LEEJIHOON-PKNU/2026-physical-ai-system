@@ -72,6 +72,16 @@ echo "  로그인           010-0000-1111 / grounding"
 echo "  지금 장면        $SCENE"
 line
 [ -n "$LINK" ] && "$PY" -c "import segno,sys; segno.make('$LINK').terminal(compact=True)" 2>/dev/null
+
+# 아이폰에 그 주소를 박아 다시 넣는다. 앱을 열면 알아서 붙는다.
+if [ -n "$LINK" ] && [ -f "$ROOT/app/ios/local.env" ]; then
+  echo
+  read -r -p "이 주소를 아이폰 앱에 박아 넣을까요? (엔터 = 예, n = 아니오) " ans
+  case "${ans:-y}" in
+    n|N) echo "건너뜁니다. 나중에:  ./scripts/app_link.sh '$LINK'" ;;
+    *)   "$ROOT/scripts/app_link.sh" "$LINK" ;;
+  esac
+fi
 echo
 echo "  장면 바꾸기:  ./scripts/fake_sensors.sh 낙상"
 echo "  이 창을 닫으면 바깥 주소가 사라집니다."

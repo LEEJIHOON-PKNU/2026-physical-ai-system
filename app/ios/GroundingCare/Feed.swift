@@ -34,7 +34,8 @@ final class Feed: ObservableObject {
     }
 
     init() {
-        source = UserDefaults.standard.string(forKey: "feedSource") ?? ""
+        // 처음 켰을 때는 앱에 박아 둔 주소로 시작한다. 사용자가 칠 것이 없다.
+        source = UserDefaults.standard.string(forKey: "feedSource") ?? GS_DEFAULT_LINK
         timer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
             Task { await self?.poll() }
         }
