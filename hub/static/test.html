@@ -23,6 +23,16 @@ h1{font-size:18px;margin:4px 0 14px}
 .meta div{text-align:center;min-width:70px}
 .meta b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .meta span{font-size:11px;color:var(--mute)}
+.live{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.live-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:12px}
+.live-row .lbl{width:78px;flex:0 0 auto;color:var(--mute)}
+.live-row .val{width:44px;flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.bar{flex:1 1 auto;height:10px;background:#0a1210;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--accent);width:0%;transition:width .3s}
+.bar.mov i{background:var(--warn)}
+.bar.mov.hot i{background:var(--crit)}
+#rawact{text-align:center;font-size:14px;color:var(--ink2);margin-bottom:2px}
+#rawact b{color:var(--ink)}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:left}
 th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase}
@@ -63,6 +73,12 @@ button:disabled{opacity:.4;cursor:default}
     <div><b id="motion">–</b><span>모션</span></div>
     <div><b id="radar">–</b><span>레이더</span></div>
     <div><b id="model">–</b><span>모델</span></div>
+  </div>
+  <div class="live">
+    <div id="rawact">모델 원판단: <b id="rawlab">–</b> (<span id="rawconf">–</span>)</div>
+    <div class="live-row"><span class="lbl">이동에너지</span><div class="bar mov" id="movbar"><i></i></div><span class="val" id="movval">–</span></div>
+    <div class="live-row"><span class="lbl">정지에너지</span><div class="bar" id="statbar"><i></i></div><span class="val" id="statval">–</span></div>
+    <div id="rawstate" style="text-align:center;font-size:11px;color:var(--mute)"></div>
   </div>
 </div>
 
@@ -136,6 +152,18 @@ async function tick() {
     $("motion").textContent = (s.motion_index ?? 0).toFixed(2);
     $("radar").textContent = s.n_radars ? (s.radar_distance_cm ? `${(s.radar_distance_cm / 100).toFixed(1)}m` : "감지") : "없음";
     $("model").textContent = s.model || "–";
+
+    // 항상 보이는 실시간 진단 -- 낙상이 아닐 때도 모델이 뭘 보고 있는지 확인용
+    $("rawlab").textContent = A[s.activity] || s.activity || "–";
+    $("rawconf").textContent = s.confidence != null ? `${Math.round(s.confidence * 100)}%` : "–";
+    const mov = s.radar_moving_e ?? 0, stat = s.radar_static_e ?? 0;
+    $("movval").textContent = mov.toFixed ? mov.toFixed(0) : mov;
+    $("statval").textContent = stat.toFixed ? stat.toFixed(0) : stat;
+    const movbar = $("movbar");
+    movbar.querySelector("i").style.width = Math.min(100, mov) + "%";
+    movbar.classList.toggle("hot", mov >= 55);
+    $("statbar").querySelector("i").style.width = Math.min(100, stat) + "%";
+    $("rawstate").textContent = ST[s.state] || s.state || "";
   } catch (e) {
     document.body.classList.add("stale");
     $("big").textContent = "연결 끊김";

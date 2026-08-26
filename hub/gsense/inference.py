@@ -247,7 +247,12 @@ class Engine:
                 else:
                     activity, conf = self.model.predict(x_in, names_in)
                 model_name = self.model.meta.get("name", "model")
-                if activity == "fall" and conf > 0.7:
+                # smoother.act already required FALL_STREAK_MIN consecutive high-confidence
+                # frames to become "fall" -- that IS the confirmation. conf here is the lagging
+                # EMA value (can undershoot right as act flips), so this is just a sanity floor,
+                # not a second independent gate (2026-08-26: was 0.7, double-gating suppressed
+                # real falls on the retrained radar-window model).
+                if activity == "fall" and conf > 0.2:
                     state = "fall_suspect"
                     state4 = "낙상"
             except Exception as e:  # noqa: BLE001
