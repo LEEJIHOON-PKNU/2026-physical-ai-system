@@ -1,0 +1,6 @@
+# 빌드 산출물과 SPM 내려받기. 저장소에 올리지 않는다.
+build/
+build-sim/
+DerivedData/
+*.xcuserdatap*/
+local.env
