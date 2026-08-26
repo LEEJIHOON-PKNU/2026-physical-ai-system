@@ -15,11 +15,12 @@
 		652020F8ECBE95F1F3E6F998 /* ProvisioningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E25107FB7C43ED070EEA43F /* ProvisioningView.swift */; };
 		75C12DB4CC17B44321CA1EC2 /* GroundingCareWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7933A7DC37E6A5A5B153912B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F978C8F05AEE9BAEBC76D44F /* HomeView.swift */; };
-		86E9E703A2E7895791D360FE /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2439D7D733B995C6F15E126 /* HistoryView.swift */; };
 		87C38B2E0C4EA84BE92E25A0 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2675707E5C86E9DBE9DA1063 /* DeviceView.swift */; };
 		ADD3F015587A3B3B09F9B586 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F21F39476ED787B38417E0 /* Models.swift */; };
 		C12FF41F7E00CFA563C9EAE7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485269921BA1A8ED7DE00D88 /* SettingsView.swift */; };
+		C244462FF00D7F20A908EB5F /* DayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA171D2451AC86B93654BD5F /* DayView.swift */; };
 		C5FC1AEFBB1281CB0EAF5DD3 /* Discovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A75231628510D2686E83E8 /* Discovery.swift */; };
+		C64F04CAF7064AD74D3E60E4 /* Words.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD9A465769B7FBA5F77806F6 /* Words.swift */; };
 		E753B9272B0C95CD24B5E63F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F21F39476ED787B38417E0 /* Models.swift */; };
 		EF8D72C9886CCC4DB3E1D11A /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */; };
 		FFB554A13BF1BB53A3085810 /* HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADACF70FEA64DBA69AC55CE /* HubClient.swift */; };
@@ -62,10 +63,11 @@
 		7ADACF70FEA64DBA69AC55CE /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
 		8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GroundingCareWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7D1559F6EE4C01A5B59812E /* GroundingCare.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GroundingCare.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B2439D7D733B995C6F15E126 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroundingCareApp.swift; sourceTree = "<group>"; };
 		C658080033E8D98B48955663 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
+		CA171D2451AC86B93654BD5F /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
+		CD9A465769B7FBA5F77806F6 /* Words.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Words.swift; sourceTree = "<group>"; };
 		F978C8F05AEE9BAEBC76D44F /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -84,11 +86,11 @@
 		1DBC6DB7D3B35DE6B552E812 /* GroundingCare */ = {
 			isa = PBXGroup;
 			children = (
+				CA171D2451AC86B93654BD5F /* DayView.swift */,
 				2799658CE5D62E7A9960DD45 /* Design.swift */,
 				2675707E5C86E9DBE9DA1063 /* DeviceView.swift */,
 				72A75231628510D2686E83E8 /* Discovery.swift */,
 				BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */,
-				B2439D7D733B995C6F15E126 /* HistoryView.swift */,
 				F978C8F05AEE9BAEBC76D44F /* HomeView.swift */,
 				7ADACF70FEA64DBA69AC55CE /* HubClient.swift */,
 				C658080033E8D98B48955663 /* Info.plist */,
@@ -96,6 +98,7 @@
 				4D2E5A43A7CA34CE554774D5 /* Notifier.swift */,
 				1E25107FB7C43ED070EEA43F /* ProvisioningView.swift */,
 				485269921BA1A8ED7DE00D88 /* SettingsView.swift */,
+				CD9A465769B7FBA5F77806F6 /* Words.swift */,
 				B5CEA55819079A171E913B8A /* Shared */,
 			);
 			path = GroundingCare;
@@ -222,11 +225,11 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C244462FF00D7F20A908EB5F /* DayView.swift in Sources */,
 				292A1CF407F03C44DFEC6CB6 /* Design.swift in Sources */,
 				87C38B2E0C4EA84BE92E25A0 /* DeviceView.swift in Sources */,
 				C5FC1AEFBB1281CB0EAF5DD3 /* Discovery.swift in Sources */,
 				2BA3106713659FF7EC143DB5 /* GroundingCareApp.swift in Sources */,
-				86E9E703A2E7895791D360FE /* HistoryView.swift in Sources */,
 				7933A7DC37E6A5A5B153912B /* HomeView.swift in Sources */,
 				FFB554A13BF1BB53A3085810 /* HubClient.swift in Sources */,
 				EF8D72C9886CCC4DB3E1D11A /* LiveActivityManager.swift in Sources */,
@@ -234,6 +237,7 @@
 				316AA56ED0033E70A0566A35 /* Notifier.swift in Sources */,
 				652020F8ECBE95F1F3E6F998 /* ProvisioningView.swift in Sources */,
 				C12FF41F7E00CFA563C9EAE7 /* SettingsView.swift in Sources */,
+				C64F04CAF7064AD74D3E60E4 /* Words.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

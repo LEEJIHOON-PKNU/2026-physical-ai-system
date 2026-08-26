@@ -20,20 +20,15 @@ struct SettingsView: View {
                 Section {
                     HStack {
                         LiveDot(on: hub.connected)
-                        Text(hub.connected ? "허브에 붙어 있습니다" : "허브에 닿지 않습니다")
+                        Text(hub.connected ? "센서와 연결되어 있어요" : "센서와 연결되지 않았어요")
                             .font(.system(size: 16, weight: .semibold))
                         Spacer()
                     }
-                    TextField("http://groundingsense.local", text: $url)
-                        .autocorrectionDisabled().textInputAutocapitalization(.never).keyboardType(.URL)
-                    Button("이 주소로 연결") { hub.baseURL = normalize(url) }
-                        .disabled(url.trimmingCharacters(in: .whitespaces).isEmpty)
-
-                    Button {
+                                        Button {
                         Task { await finder.scan() }
                     } label: {
                         HStack {
-                            Label(finder.scanning ? "찾는 중…" : "이 Wi-Fi 에서 허브 찾기",
+                            Label(finder.scanning ? "찾는 중이에요…" : "우리 집 센서 찾기",
                                   systemImage: "dot.radiowaves.left.and.right")
                             Spacer()
                             if finder.scanning { ProgressView(value: finder.progress).frame(width: 60) }
@@ -60,27 +55,27 @@ struct SettingsView: View {
                         }
                     }
                     if !finder.scanning && finder.found.isEmpty && finder.progress > 0 {
-                        Text("이 Wi-Fi 에서 허브를 찾지 못했습니다. 노트북이 같은 Wi-Fi 에 있는지 확인해 주세요.")
+                        Text("센서를 찾지 못했어요. 집 안의 같은 인터넷에 연결되어 있는지 확인해 주세요.")
                             .font(.caption).foregroundStyle(GS.sub)
                     }
                     if let e = hub.lastError { Text(e).font(.caption).foregroundStyle(GS.sub) }
                 } header: {
-                    Text("허브 주소")
+                    Text("우리 집 센서")
                 } footer: {
-                    Text("데이터를 모을 때와 같은 곳입니다. 노트북에서 랩 스테이션을 띄웠다면 http://<노트북 IP>:8000 입니다.")
+                    Text("센서는 집 안의 인터넷에 연결되어 있습니다. 같은 인터넷에 있으면 버튼 한 번으로 찾습니다.")
                 }
 
                 Section("잠금화면") {
-                    Toggle("실시간 상태 표시 (Live Activity)", isOn: $liveActivity)
+                    Toggle("잠금화면에 상태 띄우기", isOn: $liveActivity)
                         .onChange(of: liveActivity) { _, on in
                             on ? LiveActivityManager.shared.start() : LiveActivityManager.shared.stop()
                         }
                 }
 
                 Section {
-                    Toggle("관리자 기능 보기", isOn: $showAdmin.animation())
+                    Toggle("설치·점검 화면 보기", isOn: $showAdmin.animation())
                 } footer: {
-                    Text("허브 Wi-Fi 넣기와 데이터 수집처럼 팀이 쓰는 것들입니다.")
+                    Text("센서를 처음 설치하거나 점검할 때만 켜세요. 평소에는 꺼 두면 됩니다.")
                 }
 
                 if showAdmin {
@@ -88,11 +83,21 @@ struct SettingsView: View {
                         NavigationLink { ProvisioningView() } label: {
                             Label("새 허브 연결 (Wi-Fi 넣기)", systemImage: "plus.circle.fill")
                         }
-                    } header: { Text("관리자 · 허브 처음 켤 때") } footer: {
+                    } header: { Text("설치 · 센서 처음 켤 때") } footer: {
                         Text("블루투스로 허브를 찾아 Wi-Fi 목록을 보여 주고, 비밀번호만 넣으면 됩니다.")
                     }
 
-                    Section("관리자 · Wi-Fi 바꾸기") {
+                    Section("설치 · 센서 화면") {
+                        NavigationLink { DeviceView() } label: {
+                            Label("센서 자세히 보기", systemImage: "antenna.radiowaves.left.and.right")
+                        }
+                        TextField("http://192.168.0.5:8000", text: $url)
+                            .autocorrectionDisabled().textInputAutocapitalization(.never).keyboardType(.URL)
+                        Button("이 주소로 연결") { hub.baseURL = normalize(url) }
+                            .disabled(url.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+
+                    Section("설치 · Wi-Fi 바꾸기") {
                         if !wifiList.isEmpty {
                             Picker("주변 Wi-Fi", selection: $newSsid) {
                                 Text("직접 입력").tag("")
@@ -117,7 +122,7 @@ struct SettingsView: View {
                         if !wifiMsg.isEmpty { Text(wifiMsg).font(.caption).foregroundStyle(GS.sub) }
                     }
 
-                    Section("관리자 · 데이터 수집") {
+                    Section("설치 · 데이터 수집") {
                         TextField("세션 이름", text: $sessionName)
                         HStack {
                             Button("녹화 시작") { Task { await hub.startRecording(name: sessionName) } }

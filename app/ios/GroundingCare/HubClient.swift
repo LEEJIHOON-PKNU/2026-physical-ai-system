@@ -152,6 +152,12 @@ final class HubClient: ObservableObject {
         if let t: [TimelineBucket] = try? await get("/api/timeline?minutes=\(minutes)&step_s=300") { timeline = t }
     }
 
+    /// 화면의 "괜찮습니다". 열려 있는 경보를 한 번에 닫는다.
+    func ackAll() async {
+        for e in events where !e.ack { await ack(e) }
+        await refreshEvents()
+    }
+
     func ack(_ event: HubEvent) async {
         struct R: Decodable { var ok: Bool }
         _ = try? await post("/api/events/\(event.id)/ack?note=iphone") as R

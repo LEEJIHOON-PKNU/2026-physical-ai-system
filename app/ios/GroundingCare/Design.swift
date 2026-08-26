@@ -183,3 +183,36 @@ func secondsKo(_ s: Int) -> String {
     if s < 3600 { return "\(s / 60)분" }
     return "\(s / 3600)시간 \((s % 3600) / 60)분"
 }
+
+
+/// 값이 아직 없을 때 자리를 지키는 한 줄.
+struct Placeholder: View {
+    let text: String
+    var body: some View {
+        Text(text).font(.system(size: 15)).foregroundStyle(GS.sub)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// 사건 한 줄. 설치 화면에서 쓴다.
+struct EventRow: View {
+    let e: HubEvent
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Circle().fill(color).frame(width: 8, height: 8).padding(.top, 6)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(e.message).font(.system(size: 15)).foregroundStyle(GS.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(hhmm(e.t)).font(.caption).foregroundStyle(GS.sub)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+    private var color: Color {
+        switch e.severity {
+        case "critical": return GS.danger
+        case "warning": return .orange
+        default: return GS.sub.opacity(0.6)
+        }
+    }
+}

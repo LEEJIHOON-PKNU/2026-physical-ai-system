@@ -1,200 +1,176 @@
 import SwiftUI
 
-/// 홈. 지금 방에서 무슨 일이 있는지 하나로 보여 준다.
-/// 데이터는 수집할 때와 같은 길로 온다. 노드 → 랩 스테이션 → 이 앱.
+/// 홈. 이 화면 하나만 봐도 되게 만든다.
+/// 숫자와 그래프는 두지 않는다. 큰 글씨 한 줄과 큰 버튼 두 개가 전부다.
 struct HomeView: View {
     @EnvironmentObject var hub: HubClient
+    @State private var showCall = false
+
+    private var s: RoomState { hub.state }
+    private var alarm: Bool { s.state == .fall_suspect }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 14) {
-                    if !hub.connected { Disconnected(base: hub.baseURL) }
+                VStack(spacing: 20) {
+                    BigCard(s: s, connected: hub.connected)
 
-                    StateHero(s: hub.state, connected: hub.connected)
+                    if alarm {
+                        CallButton(big: true)
+                        OkButton()
+                    } else {
+                        CallButton(big: false)
+                    }
 
-                    Panel("움직임", trailing: LiveDot(on: hub.connected)) {
-                        Sparkline(values: hub.history.map(\.1), tint: GS.tint(hub.state.state))
-                            .frame(height: 76)
-                        HStack {
-                            Text("지금 \(String(format: "%.3f", hub.state.motion_index))")
-                                .font(.system(size: 13, weight: .semibold, design: .rounded))
-                                .foregroundStyle(GS.sub)
-                            Spacer()
-                            Text(hub.history.last.map { hhmmss($0.0) } ?? "—")
-                                .font(.system(size: 13, design: .rounded)).foregroundStyle(GS.sub)
+                    if !hub.connected { Trouble(base: hub.baseURL) }
+
+                    NavigationLink { DayView() } label: {
+                        RowLink(icon: "clock", title: "오늘 하루 보기",
+                                sub: "언제 나가시고 언제 들어오셨는지")
+                    }
+
+                    if let latest = hub.events.first {
+                        Panel("최근 소식") {
+                            Text(Words.event(latest.kind, fallback: latest.message))
+                                .font(.system(size: 19)).foregroundStyle(GS.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(hhmm(latest.t)).font(.system(size: 15)).foregroundStyle(GS.sub)
                         }
                     }
 
-                    Panel("재실") {
-                        Meter(value: hub.state.presence_score, tint: GS.tint(hub.state.state))
-                        HStack(spacing: 10) {
-                            Stat(label: "재실도", value: String(format: "%.0f", hub.state.presence_score * 100), unit: "%")
-                            Stat(label: "레이더 거리",
-                                 value: hub.state.radar_distance_cm > 0 ? "\(hub.state.radar_distance_cm)" : "—",
-                                 unit: hub.state.radar_distance_cm > 0 ? "cm" : nil)
-                        }
-                    }
-
-                    if let v = hub.state.vitals, v.bpm > 0 {
-                        Panel("호흡") {
-                            HStack(spacing: 10) {
-                                Stat(label: "분당 호흡", value: String(format: "%.0f", v.bpm), unit: "회", tint: GS.still)
-                                Stat(label: "믿을 만함", value: String(format: "%.0f", v.conf * 100), unit: "%")
-                                Stat(label: "잰 노드", value: "\(v.node)", unit: "번")
-                            }
-                            Text("가만히 있을 때만 잽니다. 움직이면 값이 사라집니다.")
-                                .font(.caption).foregroundStyle(GS.sub)
-                        }
-                    }
-
-                    Panel("센서") {
-                        HStack(spacing: 10) {
-                            Stat(label: "노드", value: "\(hub.state.nodes_online ?? hub.nodes.count)", unit: "대")
-                            Stat(label: "링크", value: "\(hub.state.n_links)", unit: "개")
-                            Stat(label: "레이더", value: "\(hub.state.n_radars)", unit: "대")
-                        }
-                        HStack {
-                            Text("판단 근거").font(.caption).foregroundStyle(GS.sub)
-                            Spacer()
-                            Text(basis).font(.caption.weight(.semibold)).foregroundStyle(GS.ink)
-                        }
-                    }
-
-                    if !hub.events.isEmpty {
-                        Panel("최근 사건") {
-                            ForEach(hub.events.prefix(3)) { e in EventRow(e: e) }
-                        }
-                    }
-
-                    Text("카메라도 마이크도 쓰지 않습니다. Wi-Fi 신호의 흔들림과 레이더만 봅니다.")
-                        .font(.caption).foregroundStyle(GS.sub)
-                        .multilineTextAlignment(.center).padding(.top, 2)
+                    Text("카메라도 마이크도 쓰지 않습니다.\n사람을 찍지 않고 공간의 변화만 봅니다.")
+                        .font(.system(size: 15))
+                        .foregroundStyle(GS.sub)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, 4)
                 }
-                .padding(16)
+                .padding(18)
             }
-            .background(GS.bg)
-            .navigationTitle("GroundingSense")
+            .background(alarm ? GS.danger.opacity(0.06) : GS.bg)
+            .navigationTitle("우리 집")
             .navigationBarTitleDisplayMode(.inline)
-            .refreshable { await hub.pollState(); await hub.pollNodes() }
+            .refreshable { await hub.pollState() }
         }
-    }
-
-    private var basis: String {
-        let n = hub.state.n_links, r = hub.state.n_radars
-        if n == 0 && r == 0 { return "값이 없습니다" }
-        if n == 0 { return "레이더 \(r)대만" }
-        if r == 0 { return "Wi-Fi 링크 \(n)개만" }
-        return "링크 \(n)개 + 레이더 \(r)대"
     }
 }
 
-// MARK: - 큰 상태 카드
+// MARK: - 큰 카드
 
-private struct StateHero: View {
+private struct BigCard: View {
     let s: RoomState
     let connected: Bool
 
+    private var tint: Color { connected ? GS.tint(s.state) : GS.away }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text(ACTIVITY_KO[s.activity] ?? s.activity)
-                    .font(.system(size: 13, weight: .bold))
-                    .padding(.horizontal, 11).padding(.vertical, 5)
-                    .background(.white.opacity(0.22), in: Capsule())
-                Spacer()
-                HStack(spacing: 6) {
-                    Circle().fill(.white.opacity(connected ? 0.95 : 0.4)).frame(width: 7, height: 7)
-                    Text(connected ? "연결됨" : "끊김").font(.system(size: 13, weight: .semibold))
-                }
-                .opacity(0.9)
+        VStack(spacing: 18) {
+            ZStack {
+                Circle().fill(.white.opacity(0.18)).frame(width: 132, height: 132)
+                Image(systemName: connected ? Words.symbol(s.state) : "wifi.slash")
+                    .font(.system(size: 62, weight: .semibold))
             }
+            .padding(.top, 6)
 
-            HStack(alignment: .center, spacing: 18) {
-                Image(systemName: s.state.symbol)
-                    .font(.system(size: 44, weight: .semibold))
-                    .frame(width: 58)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(s.state.label)
-                        .font(.system(size: 36, weight: .black))
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(GS.hint(s.state))
-                        .font(.system(size: 15))
-                        .opacity(0.95)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
+            Text(connected ? Words.headline(s.state) : "연결이 끊겼어요")
+                .font(.system(size: 42, weight: .black))
+                .lineLimit(1).minimumScaleFactor(0.55)
 
-            HStack(spacing: 10) {
-                HeroCell(label: "마지막 값", value: hhmm(s.t))
-                HeroCell(label: "가만히 있은 시간", value: s.still_s.map { secondsKo($0) } ?? "—")
-                HeroCell(label: "확신", value: "\(Int(s.confidence * 100))%")
-            }
+            Text(connected ? Words.detail(s.state) : "같은 인터넷에 있는지 확인해 주세요.")
+                .font(.system(size: 20))
+                .multilineTextAlignment(.center)
+                .opacity(0.95)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 8)
+
+            Text(Words.freshness(s.t, connected: connected))
+                .font(.system(size: 16, weight: .semibold))
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(.white.opacity(0.20), in: Capsule())
+                .padding(.bottom, 6)
         }
+        .frame(maxWidth: .infinity)
         .foregroundStyle(.white)
-        .padding(20)
+        .padding(.vertical, 26).padding(.horizontal, 20)
         .background(
-            LinearGradient(colors: [GS.tint(s.state), GS.tint(s.state).opacity(0.82)],
+            LinearGradient(colors: [tint, tint.opacity(0.84)],
                            startPoint: .topLeading, endPoint: .bottomTrailing)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-        .shadow(color: GS.tint(s.state).opacity(0.28), radius: 16, y: 6)
-        .animation(.easeInOut(duration: 0.35), value: s.state)
-    }
-
-    private struct HeroCell: View {
-        let label: String, value: String
-        var body: some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.system(size: 11)).opacity(0.85)
-                Text(value).font(.system(size: 16, weight: .bold, design: .rounded))
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-        }
+        .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .shadow(color: tint.opacity(0.30), radius: 18, y: 8)
+        .animation(.easeInOut(duration: 0.4), value: s.state)
+        .animation(.easeInOut(duration: 0.4), value: connected)
     }
 }
 
-// MARK: - 조각
+// MARK: - 큰 버튼들
 
-struct EventRow: View {
-    let e: HubEvent
+private struct CallButton: View {
+    let big: Bool
     var body: some View {
-        HStack(alignment: .top, spacing: 11) {
-            Circle().fill(color).frame(width: 8, height: 8).padding(.top, 6)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(e.message).font(.system(size: 15)).foregroundStyle(GS.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(hhmm(e.t)).font(.caption).foregroundStyle(GS.sub)
+        Link(destination: URL(string: "tel://119")!) {
+            HStack(spacing: 12) {
+                Image(systemName: "phone.fill").font(.system(size: big ? 30 : 24, weight: .bold))
+                Text(big ? "119 전화 걸기" : "119 전화 걸기")
+                    .font(.system(size: big ? 30 : 24, weight: .black))
             }
-            Spacer(minLength: 0)
-        }
-    }
-    private var color: Color {
-        switch e.severity {
-        case "critical": return GS.danger
-        case "warning": return .orange
-        default: return GS.sub.opacity(0.6)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, big ? 26 : 20)
+            .background(GS.danger, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .foregroundStyle(.white)
         }
     }
 }
 
-private struct Disconnected: View {
+private struct OkButton: View {
+    @EnvironmentObject var hub: HubClient
+    @State private var done = false
+
+    var body: some View {
+        Button {
+            done = true
+            Task { await hub.ackAll() }
+        } label: {
+            Text(done ? "확인했습니다" : "괜찮습니다")
+                .font(.system(size: 26, weight: .black))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 22)
+                .background(GS.card, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(GS.hair, lineWidth: 1))
+                .foregroundStyle(GS.ink)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct RowLink: View {
+    let icon: String, title: String, sub: String
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon).font(.system(size: 24)).foregroundStyle(GS.accent).frame(width: 32)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 20, weight: .bold)).foregroundStyle(GS.ink)
+                Text(sub).font(.system(size: 15)).foregroundStyle(GS.sub)
+            }
+            Spacer()
+            Image(systemName: "chevron.right").foregroundStyle(GS.sub.opacity(0.6))
+        }
+        .padding(18)
+        .background(GS.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(GS.hair, lineWidth: 1))
+    }
+}
+
+private struct Trouble: View {
     let base: String
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "wifi.exclamationmark").font(.title3).foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("허브에 닿지 않습니다").font(.system(size: 15, weight: .bold)).foregroundStyle(GS.ink)
-                Text("같은 Wi-Fi 인지 확인하고, 설정에서 주소를 맞춰 주세요. 지금 \(base)")
-                    .font(.caption).foregroundStyle(GS.sub).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("센서와 연결되지 않았어요").font(.system(size: 18, weight: .bold)).foregroundStyle(GS.ink)
+            Text("아래 설정에서 '우리 집 센서 찾기'를 한 번 눌러 주세요.")
+                .font(.system(size: 16)).foregroundStyle(GS.sub)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
-        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(18)
+        .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }

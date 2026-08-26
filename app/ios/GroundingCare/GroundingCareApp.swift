@@ -20,10 +20,9 @@ struct RootView: View {
     @EnvironmentObject var hub: HubClient
 
     var body: some View {
+        // 탭은 둘뿐이다. 볼 것과 맞출 것.
         TabView {
-            HomeView().tabItem { Label("홈", systemImage: "house.fill") }
-            HistoryView().tabItem { Label("기록", systemImage: "chart.bar.xaxis") }
-            DeviceView().tabItem { Label("장비", systemImage: "antenna.radiowaves.left.and.right") }
+            HomeView().tabItem { Label("우리 집", systemImage: "house.fill") }
             SettingsView().tabItem { Label("설정", systemImage: "gearshape") }
         }
         .tint(hub.state.state == .fall_suspect ? GS.danger : GS.accent)
