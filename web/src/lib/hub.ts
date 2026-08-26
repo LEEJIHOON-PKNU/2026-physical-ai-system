@@ -68,6 +68,14 @@ export type TimelineBucket = {
 
 export function hubBase(): string {
   if (typeof window === "undefined") return process.env.NEXT_PUBLIC_HUB_URL ?? "http://127.0.0.1:8000";
+  // ?hub=<주소> 로 열면 그 값을 기억한다. 발표에 남의 노트북을 쓸 때 주소 하나만
+  // 열면 되도록 두는 길이다(scripts/present_up.sh 가 이 형태로 주소를 찍는다).
+  const q = new URLSearchParams(window.location.search).get("hub");
+  if (q) {
+    const url = (/^https?:\/\//.test(q) ? q : `http://${q}`).replace(/\/+$/, "");
+    window.localStorage.setItem("gs.hub", url);
+    return url;
+  }
   const saved = window.localStorage.getItem("gs.hub");
   if (saved) return saved;
   if (process.env.NEXT_PUBLIC_HUB_URL) return process.env.NEXT_PUBLIC_HUB_URL;

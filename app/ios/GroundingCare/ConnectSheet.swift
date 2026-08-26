@@ -1,42 +1,45 @@
 import SwiftUI
+import UIKit
 
-/// 앱을 처음 열었을 때 뜨는 연결 화면.
+/// 연결 화면. 앱을 처음 열면 뜬다.
 ///
-/// 주소를 치라고 하면 거기서 끝난다. 열자마자 알아서 찾고, 찾은 것을 크게 보여 주고,
-/// 한 번 누르면 연결된다. 연결이 되면 다음부터는 뜨지 않는다.
+/// 기본은 **연결 링크 하나**다. 이걸 넣으면 집 밖에 있어도, 다른 통신망이어도 보인다.
+/// 같은 집 안에 있을 때만 쓰는 두 번째 길(센서 직접 찾기)은 아래에 접어 둔다.
 struct ConnectSheet: View {
-    @EnvironmentObject var hub: HubClient
+    @EnvironmentObject var feed: Feed
     @Environment(\.dismiss) private var dismiss
     @StateObject private var finder = Discovery()
     @AppStorage("hideConnectSheet") private var hideForever = false
+    @AppStorage("serviceBase") private var serviceBase = ""
+    @State private var typed = ""
+    @State private var showLocal = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 22) {
                     ZStack {
-                        Circle().fill(GS.accent.opacity(0.10)).frame(width: 116, height: 116)
-                        Image(systemName: hub.connected ? "checkmark" : "dot.radiowaves.left.and.right")
-                            .font(.system(size: 50, weight: .semibold))
-                            .foregroundStyle(hub.connected ? GS.live : GS.accent)
+                        Circle().fill((feed.connected ? GS.live : GS.accent).opacity(0.10))
+                            .frame(width: 116, height: 116)
+                        Image(systemName: feed.connected ? "checkmark" : "link")
+                            .font(.system(size: 48, weight: .semibold))
+                            .foregroundStyle(feed.connected ? GS.live : GS.accent)
                     }
-                    .padding(.top, 10)
+                    .padding(.top, 8)
 
                     VStack(spacing: 10) {
-                        Text(hub.connected ? "연결됐어요" : "우리 집 센서를 찾을게요")
-                            .font(.system(size: 30, weight: .black))
-                            .foregroundStyle(GS.ink)
+                        Text(feed.connected ? "연결됐어요" : "연결 링크를 넣어 주세요")
+                            .font(.system(size: 30, weight: .black)).foregroundStyle(GS.ink)
                             .multilineTextAlignment(.center)
-                        Text(hub.connected
-                             ? "이제 집 안이 어떤지 바로 보실 수 있어요."
-                             : "집 안 인터넷에 연결된 센서를 찾습니다.\n권한을 물어보면 '허용'을 눌러 주세요.")
-                            .font(.system(size: 18))
-                            .foregroundStyle(GS.sub)
+                        Text(feed.connected
+                             ? "이제 어디에 계셔도 집 안이 어떤지 보입니다."
+                             : "받으신 링크나 코드를 아래에 넣으면 끝입니다.\n한 번만 하면 됩니다.")
+                            .font(.system(size: 18)).foregroundStyle(GS.sub)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    if hub.connected {
+                    if feed.connected {
                         Button {
                             hideForever = true
                             dismiss()
@@ -49,55 +52,92 @@ struct ConnectSheet: View {
                         }
                         .buttonStyle(.plain)
                     } else {
-                        Button {
-                            Task { await finder.scan() }
-                        } label: {
+                        VStack(spacing: 12) {
+                            TextField("링크 또는 코드", text: $typed)
+                                .autocorrectionDisabled().textInputAutocapitalization(.never).keyboardType(.URL)
+                                .font(.system(size: 19, design: .rounded))
+                                .multilineTextAlignment(.center)
+                                .padding(18)
+                                .background(GS.card, in: RoundedRectangle(cornerRadius: 18))
+                                .overlay(RoundedRectangle(cornerRadius: 18).stroke(GS.hair, lineWidth: 1))
+
                             HStack(spacing: 10) {
-                                if finder.scanning { ProgressView().tint(.white) }
-                                Text(finder.scanning ? "찾는 중이에요…" : "센서 찾기")
-                                    .font(.system(size: 24, weight: .black))
+                                Button {
+                                    if let s = UIPasteboard.general.string { typed = s }
+                                } label: {
+                                    Text("붙여넣기").font(.system(size: 18, weight: .bold))
+                                        .frame(maxWidth: .infinity).padding(.vertical, 16)
+                                        .background(GS.card, in: RoundedRectangle(cornerRadius: 18))
+                                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(GS.hair, lineWidth: 1))
+                                        .foregroundStyle(GS.ink)
+                                }
+                                Button {
+                                    apply(typed)
+                                } label: {
+                                    Text("연결하기").font(.system(size: 18, weight: .black))
+                                        .frame(maxWidth: .infinity).padding(.vertical, 16)
+                                        .background(GS.accent, in: RoundedRectangle(cornerRadius: 18))
+                                        .foregroundStyle(.white)
+                                }
+                                .disabled(typed.trimmingCharacters(in: .whitespaces).isEmpty)
                             }
-                            .frame(maxWidth: .infinity).padding(.vertical, 20)
-                            .background(GS.accent, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                            .foregroundStyle(.white)
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        .disabled(finder.scanning)
                     }
 
-                    if !finder.found.isEmpty {
-                        VStack(spacing: 10) {
-                            ForEach(finder.found) { f in
+                    if !feed.connected {
+                        DisclosureGroup(isExpanded: $showLocal.animation()) {
+                            VStack(spacing: 12) {
+                                Text("지금 집 안에 계시다면, 링크 없이 바로 찾을 수도 있어요.")
+                                    .font(.system(size: 15)).foregroundStyle(GS.sub)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
                                 Button {
-                                    hub.baseURL = f.url
+                                    Task { await finder.scan() }
                                 } label: {
-                                    HStack(spacing: 12) {
-                                        Image(systemName: "sensor.fill")
-                                            .font(.system(size: 22)).foregroundStyle(GS.accent).frame(width: 30)
-                                        VStack(alignment: .leading, spacing: 3) {
-                                            Text("우리 집 센서")
-                                                .font(.system(size: 19, weight: .bold)).foregroundStyle(GS.ink)
-                                            Text(f.label).font(.system(size: 15)).foregroundStyle(GS.sub)
-                                        }
-                                        Spacer()
-                                        Image(systemName: hub.baseURL == f.url ? "checkmark.circle.fill" : "chevron.right")
-                                            .foregroundStyle(hub.baseURL == f.url ? GS.live : GS.sub.opacity(0.5))
+                                    HStack(spacing: 8) {
+                                        if finder.scanning { ProgressView() }
+                                        Text(finder.scanning ? "찾는 중이에요…" : "집 안에서 센서 찾기")
+                                            .font(.system(size: 18, weight: .bold))
                                     }
-                                    .padding(16)
-                                    .background(GS.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                        .stroke(hub.baseURL == f.url ? GS.live : GS.hair, lineWidth: 1.5))
+                                    .frame(maxWidth: .infinity).padding(.vertical, 15)
+                                    .background(GS.card, in: RoundedRectangle(cornerRadius: 18))
+                                    .overlay(RoundedRectangle(cornerRadius: 18).stroke(GS.hair, lineWidth: 1))
+                                    .foregroundStyle(GS.ink)
                                 }
                                 .buttonStyle(.plain)
-                            }
-                        }
-                    }
+                                .disabled(finder.scanning)
 
-                    if !finder.scanning && finder.found.isEmpty && finder.progress > 0 && !hub.connected {
-                        Text("센서를 찾지 못했어요.\n집 안의 같은 인터넷(Wi-Fi)에 연결되어 있는지 확인하고 다시 눌러 주세요.")
-                            .font(.system(size: 16)).foregroundStyle(GS.sub)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
+                                ForEach(finder.found) { f in
+                                    Button { apply(f.url) } label: {
+                                        HStack(spacing: 12) {
+                                            Image(systemName: "sensor.fill").foregroundStyle(GS.accent)
+                                            VStack(alignment: .leading, spacing: 2) {
+                                                Text("우리 집 센서").font(.system(size: 17, weight: .bold))
+                                                    .foregroundStyle(GS.ink)
+                                                Text(f.label).font(.system(size: 14)).foregroundStyle(GS.sub)
+                                            }
+                                            Spacer()
+                                            Image(systemName: "chevron.right").foregroundStyle(GS.sub.opacity(0.5))
+                                        }
+                                        .padding(15)
+                                        .background(GS.card, in: RoundedRectangle(cornerRadius: 18))
+                                        .overlay(RoundedRectangle(cornerRadius: 18).stroke(GS.hair, lineWidth: 1))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+
+                                if !finder.note.isEmpty {
+                                    Text(finder.note).font(.system(size: 14)).foregroundStyle(GS.sub)
+                                        .multilineTextAlignment(.center)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .padding(.top, 10)
+                        } label: {
+                            Text("집 안에 계신가요?")
+                                .font(.system(size: 17, weight: .semibold)).foregroundStyle(GS.sub)
+                        }
                     }
 
                     Spacer(minLength: 8)
@@ -107,8 +147,7 @@ struct ConnectSheet: View {
                         dismiss()
                     } label: {
                         Text("다시 보지 않기")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(GS.sub)
+                            .font(.system(size: 17, weight: .semibold)).foregroundStyle(GS.sub)
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
                     }
                     .buttonStyle(.plain)
@@ -122,10 +161,14 @@ struct ConnectSheet: View {
                 }
             }
         }
-        .task {
-            // 열자마자 알아서 찾는다. 누르라고 시키지 않는다.
-            if !hub.connected { await finder.scan() }
-        }
-        .interactiveDismissDisabled(false)
+    }
+
+    private func apply(_ raw: String) {
+        let v = Feed.normalize(raw, serviceBase: serviceBase.isEmpty ? nil : serviceBase)
+        guard !v.isEmpty else { return }
+        // 서비스 링크를 넣었다면 그 서버 주소를 기억한다. 다음엔 코드만 넣어도 된다.
+        if let r = v.range(of: "/api/room") { serviceBase = String(v[v.startIndex..<r.lowerBound]) }
+        feed.source = v
+        Task { await feed.poll() }
     }
 }

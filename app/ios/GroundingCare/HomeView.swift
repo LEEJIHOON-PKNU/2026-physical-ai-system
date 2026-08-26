@@ -3,17 +3,16 @@ import SwiftUI
 /// 홈. 이 화면 하나만 봐도 되게 만든다.
 /// 숫자와 그래프는 두지 않는다. 큰 글씨 한 줄과 큰 버튼 두 개가 전부다.
 struct HomeView: View {
-    @EnvironmentObject var hub: HubClient
-    @State private var showCall = false
+    @EnvironmentObject var feed: Feed
 
-    private var s: RoomState { hub.state }
-    private var alarm: Bool { s.state == .fall_suspect }
+    private var r: Feed.Room { feed.room }
+    private var alarm: Bool { r.kind == .fall_suspect }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    BigCard(s: s, connected: hub.connected)
+                    BigCard(r: r, connected: feed.connected)
 
                     if alarm {
                         CallButton(big: true)
@@ -22,16 +21,16 @@ struct HomeView: View {
                         CallButton(big: false)
                     }
 
-                    if !hub.connected { Trouble(base: hub.baseURL) }
+                    if !feed.connected { Trouble(empty: feed.source.isEmpty) }
 
                     NavigationLink { DayView() } label: {
                         RowLink(icon: "clock", title: "오늘 하루 보기",
                                 sub: "언제 나가시고 언제 들어오셨는지")
                     }
 
-                    if let latest = hub.events.first {
+                    if let latest = r.events.first {
                         Panel("최근 소식") {
-                            Text(Words.event(latest.kind, fallback: latest.message))
+                            Text(Words.event(latest.kind, fallback: latest.text))
                                 .font(.system(size: 19)).foregroundStyle(GS.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(hhmm(latest.t)).font(.system(size: 15)).foregroundStyle(GS.sub)
@@ -47,9 +46,9 @@ struct HomeView: View {
                 .padding(18)
             }
             .background(alarm ? GS.danger.opacity(0.06) : GS.bg)
-            .navigationTitle("우리 집")
+            .navigationTitle(r.home)
             .navigationBarTitleDisplayMode(.inline)
-            .refreshable { await hub.pollState() }
+            .refreshable { await feed.poll() }
         }
     }
 }
@@ -57,32 +56,32 @@ struct HomeView: View {
 // MARK: - 큰 카드
 
 private struct BigCard: View {
-    let s: RoomState
+    let r: Feed.Room
     let connected: Bool
 
-    private var tint: Color { connected ? GS.tint(s.state) : GS.away }
+    private var tint: Color { connected ? GS.tint(r.kind) : GS.away }
 
     var body: some View {
         VStack(spacing: 18) {
             ZStack {
                 Circle().fill(.white.opacity(0.18)).frame(width: 132, height: 132)
-                Image(systemName: connected ? Words.symbol(s.state) : "wifi.slash")
+                Image(systemName: connected ? Words.symbol(r.kind) : "wifi.slash")
                     .font(.system(size: 62, weight: .semibold))
             }
             .padding(.top, 6)
 
-            Text(connected ? Words.headline(s.state) : "연결이 끊겼어요")
+            Text(connected ? Words.headline(r.kind) : "아직 연결되지 않았어요")
                 .font(.system(size: 42, weight: .black))
                 .lineLimit(1).minimumScaleFactor(0.55)
 
-            Text(connected ? Words.detail(s.state) : "같은 인터넷에 있는지 확인해 주세요.")
+            Text(connected ? Words.detail(r.kind) : "설정에서 연결 링크를 한 번만 넣어 주세요.")
                 .font(.system(size: 20))
                 .multilineTextAlignment(.center)
                 .opacity(0.95)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
 
-            Text(Words.freshness(s.t, connected: connected))
+            Text(Words.freshness(r.updated, connected: connected))
                 .font(.system(size: 16, weight: .semibold))
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .background(.white.opacity(0.20), in: Capsule())
@@ -97,7 +96,7 @@ private struct BigCard: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         .shadow(color: tint.opacity(0.30), radius: 18, y: 8)
-        .animation(.easeInOut(duration: 0.4), value: s.state)
+        .animation(.easeInOut(duration: 0.4), value: r.kind)
         .animation(.easeInOut(duration: 0.4), value: connected)
     }
 }
@@ -122,13 +121,11 @@ private struct CallButton: View {
 }
 
 private struct OkButton: View {
-    @EnvironmentObject var hub: HubClient
     @State private var done = false
 
     var body: some View {
         Button {
             done = true
-            Task { await hub.ackAll() }
         } label: {
             Text(done ? "확인했습니다" : "괜찮습니다")
                 .font(.system(size: 26, weight: .black))
@@ -161,11 +158,14 @@ struct RowLink: View {
 }
 
 private struct Trouble: View {
-    let base: String
+    let empty: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("센서와 연결되지 않았어요").font(.system(size: 18, weight: .bold)).foregroundStyle(GS.ink)
-            Text("아래 설정에서 '우리 집 센서 찾기'를 한 번 눌러 주세요.")
+            Text(empty ? "아직 연결하지 않았어요" : "지금은 값이 오지 않아요")
+                .font(.system(size: 18, weight: .bold)).foregroundStyle(GS.ink)
+            Text(empty
+                 ? "설정에서 연결 링크를 한 번만 넣으면, 밖에 계셔도 계속 보입니다."
+                 : "인터넷이 잠시 끊겼을 수 있어요. 곧 다시 붙습니다.")
                 .font(.system(size: 16)).foregroundStyle(GS.sub)
                 .fixedSize(horizontal: false, vertical: true)
         }

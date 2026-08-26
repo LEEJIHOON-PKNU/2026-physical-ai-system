@@ -24,6 +24,7 @@
 		E753B9272B0C95CD24B5E63F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23F21F39476ED787B38417E0 /* Models.swift */; };
 		EF8D72C9886CCC4DB3E1D11A /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E77BCD398DAAF69039AC70 /* LiveActivityManager.swift */; };
 		F2C04D4E1D98ADA79DED705A /* ConnectSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB622E01EC2C425B6C25B4A /* ConnectSheet.swift */; };
+		FDE273C1312159E713E66562 /* Feed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74B9248AC760BC969C93A0AF /* Feed.swift */; };
 		FFB554A13BF1BB53A3085810 /* HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ADACF70FEA64DBA69AC55CE /* HubClient.swift */; };
 /* End PBXBuildFile section */
 
@@ -61,6 +62,7 @@
 		485269921BA1A8ED7DE00D88 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		4D2E5A43A7CA34CE554774D5 /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		72A75231628510D2686E83E8 /* Discovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Discovery.swift; sourceTree = "<group>"; };
+		74B9248AC760BC969C93A0AF /* Feed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feed.swift; sourceTree = "<group>"; };
 		7ADACF70FEA64DBA69AC55CE /* HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HubClient.swift; sourceTree = "<group>"; };
 		8EC8DE709F27C0AC111549F0 /* GroundingCareWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GroundingCareWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A7D1559F6EE4C01A5B59812E /* GroundingCare.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GroundingCare.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,6 +95,7 @@
 				2799658CE5D62E7A9960DD45 /* Design.swift */,
 				2675707E5C86E9DBE9DA1063 /* DeviceView.swift */,
 				72A75231628510D2686E83E8 /* Discovery.swift */,
+				74B9248AC760BC969C93A0AF /* Feed.swift */,
 				BAD659D3B84E5BFED91F27CD /* GroundingCareApp.swift */,
 				F978C8F05AEE9BAEBC76D44F /* HomeView.swift */,
 				7ADACF70FEA64DBA69AC55CE /* HubClient.swift */,
@@ -233,6 +236,7 @@
 				292A1CF407F03C44DFEC6CB6 /* Design.swift in Sources */,
 				87C38B2E0C4EA84BE92E25A0 /* DeviceView.swift in Sources */,
 				C5FC1AEFBB1281CB0EAF5DD3 /* Discovery.swift in Sources */,
+				FDE273C1312159E713E66562 /* Feed.swift in Sources */,
 				2BA3106713659FF7EC143DB5 /* GroundingCareApp.swift in Sources */,
 				7933A7DC37E6A5A5B153912B /* HomeView.swift in Sources */,
 				FFB554A13BF1BB53A3085810 /* HubClient.swift in Sources */,

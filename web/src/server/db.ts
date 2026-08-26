@@ -14,6 +14,7 @@ export type Member = {
   id: string; phone: string; name: string; birth: string; gender: string;
   zip: string; addr: string; addr_detail: string; health: string; home_name: string; created: number;
   home_lat: number; home_lon: number; home_radius_m: number;
+  view_key: string;
 };
 export type Guardian = { id: string; member: string; name: string; relation: string; phone: string; notify: number };
 export type Sub = { id: string; member: string; endpoint: string; p256dh: string; auth: string; ua: string; created: number; fails: number };
@@ -130,6 +131,7 @@ const ADDED: [string, string, string][] = [
   ["members", "home_lat", "REAL DEFAULT 0"],
   ["members", "home_lon", "REAL DEFAULT 0"],
   ["members", "home_radius_m", "INTEGER DEFAULT 150"],
+  ["members", "view_key", "TEXT DEFAULT ''"],   // 앱이 로그인 없이 상태만 읽는 열쇠
   ["settings", "guard_mode", "TEXT DEFAULT 'auto'"],
   ["settings", "guard_report_s", "INTEGER DEFAULT 30"],
   ["settings", "cross_check", "INTEGER DEFAULT 1"],

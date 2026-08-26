@@ -1,0 +1,1196 @@
+/* 심사용 덱 전용 슬라이드 스타일. 셸(헤더·푸터·노트)은 deck.module.css 를 그대로 쓴다. */
+
+/* 흰 종이 한 장. deckMain 보다 DOM 앞이고 z-index 가 낮아 내용 아래에만 깔린다.
+   셸(deck.module.css)이 data-slide 번호로 걸어 둔 옛 그라데이션을 덮는 역할도 겸한다. */
+.paper {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #ffffff;
+  pointer-events: none;
+}
+
+.reveal[data-open="false"] { opacity: 0; visibility: hidden; }
+.reveal[data-open="true"] { opacity: 1; visibility: visible; }
+
+.slideTitle {
+  margin: 0;
+  color: #173970;
+  font-size: clamp(46px, 4.3vw, 74px);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+.slideTitle em { color: #4897db; font-style: normal; }
+
+/* ----------------------------------------------------------------- 0. 팀 */
+
+.team {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  /* 표지와 같은 높이에서 시작한다. */
+  justify-content: flex-start;
+  padding-top: calc(27vh - clamp(88px, 10vh, 112px));
+  padding-bottom: clamp(96px, 13vh, 150px);
+}
+
+.teamLogo { margin-bottom: clamp(22px, 3vh, 34px); }
+
+.teamLogo img {
+  width: auto;
+  height: clamp(56px, 6.2vh, 78px);
+}
+
+.teamProgram {
+  margin: 0 0 clamp(18px, 2.4vh, 28px);
+  color: #173970;
+  font-size: clamp(20px, 1.75vw, 29px);
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -0.025em;
+}
+
+.teamProgram span { color: rgba(23, 57, 112, .5); font-weight: 500; }
+
+.teamName {
+  margin: 0;
+  color: #173970;
+  font-size: clamp(58px, 6.6vw, 112px);
+  font-weight: 800;
+  line-height: .98;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+}
+
+/* 팀원은 화면 맨 아래에 붙인다. */
+.teamFoot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-top: clamp(20px, 2.6vh, 28px);
+  border-top: 1px solid rgba(23, 57, 112, .16);
+}
+
+.teamMembers {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  gap: clamp(24px, 3.2vw, 60px);
+  list-style: none;
+}
+
+.teamMembers li {
+  color: #4897db;
+  font-size: clamp(21px, 2.1vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.teamMajor {
+  margin: clamp(10px, 1.4vh, 16px) 0 0;
+  color: rgba(23, 57, 112, .55);
+  font-size: clamp(17px, 1.4vw, 23px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------- 1. 표지 */
+
+.cover {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  /* 가운데보다 조금 위에서 시작한다. slide 의 위쪽 여백만큼 빼 준다. */
+  justify-content: flex-start;
+  padding-top: calc(27vh - clamp(88px, 10vh, 112px));
+}
+
+.coverCopy { position: relative; z-index: 1; }
+
+.topicBadge {
+  display: inline-block;
+  margin-bottom: clamp(20px, 3vh, 34px);
+  padding: 8px 16px;
+  border: 1px solid rgba(72, 151, 219, .45);
+  border-radius: 999px;
+  color: #4897db;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: .01em;
+}
+
+.coverTitle {
+  margin: 0;
+  color: #173970;
+  font-size: clamp(44px, 5.6vw, 92px);
+  white-space: nowrap;
+  font-weight: 800;
+  line-height: .96;
+  letter-spacing: -0.045em;
+}
+
+.coverPresenter {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  /* 아래에 붙이지 않고 제목 바로 아래로 올린다. */
+  margin: clamp(46px, 6.4vh, 84px) 0 0;
+  padding-top: clamp(18px, 2.4vh, 26px);
+  border-top: 1px solid rgba(23, 57, 112, .16);
+  gap: clamp(12px, 1.4vw, 22px);
+}
+
+.coverPresenter span {
+  color: rgba(23, 57, 112, .4);
+  font-size: clamp(15px, 1.25vw, 20px);
+  font-weight: 600;
+}
+
+.coverPresenter small {
+  color: rgba(23, 57, 112, .6);
+  font-size: clamp(18px, 1.5vw, 25px);
+  font-weight: 500;
+}
+
+.coverPresenter b {
+  color: rgba(23, 57, 112, .78);
+  font-size: clamp(24px, 2.05vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.coverDefine {
+  margin: clamp(20px, 2.8vh, 32px) 0 0;
+  color: #4897db;
+  font-size: clamp(26px, 2.5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+
+
+
+
+
+/* --------------------------------------------------------------- 2. 사고 */
+
+.incident {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  /* 제목을 위로 올리고 아래로 쌓는다. */
+  justify-content: flex-start;
+  padding-top: calc(16vh - clamp(88px, 10vh, 112px));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 자리는 처음부터 고정한다. 단계가 넘어갈 때 화면이 밀리면 안 된다. */
+.incidentStage {
+  display: grid;
+  height: 100%;
+  /* 남는 아래 공간까지 두 칸이 같이 내려온다. 아래 끝은 서로 맞는다. */
+  align-items: stretch;
+  max-height: clamp(300px, 41vh, 400px);
+  gap: clamp(20px, 2.4vw, 44px);
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.featured {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2vw, 30px) clamp(24px, 2.4vw, 36px);
+  border: 1px solid rgba(23, 57, 112, .14);
+  border-left: 6px solid transparent;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 24px 56px rgba(16, 32, 62, .13);
+}
+
+.featured header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: rgba(23, 57, 112, .55);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.featured header span:first-child {
+  padding: 3px 10px;
+  border-radius: 3px;
+  background: rgba(216, 84, 63, .1);
+  color: #d8543f;
+}
+
+.featured h3 {
+  margin: clamp(12px, 1.6vh, 18px) 0 0;
+  color: #16202e;
+  font-size: clamp(20px, 1.8vw, 31px);
+  font-weight: 750;
+  line-height: 1.32;
+  letter-spacing: -0.035em;
+}
+
+.featuredSummary {
+  margin: clamp(10px, 1.4vh, 16px) 0 clamp(14px, 1.8vh, 20px);
+  color: rgba(23, 57, 112, .72);
+  font-size: clamp(14px, 1.1vw, 17px);
+  line-height: 1.62;
+}
+
+.featured dl {
+  display: grid;
+  margin: auto 0 0;
+  padding-top: clamp(12px, 1.6vh, 18px);
+  border-top: 1px solid rgba(23, 57, 112, .1);
+  gap: clamp(10px, 1.4vh, 16px) clamp(16px, 1.8vw, 30px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.featured dl div { display: flex; flex-direction: column; gap: 3px; }
+.featured dt { color: rgba(23, 57, 112, .48); font-size: 12.5px; }
+.featured dd { margin: 0; color: #173970; font-size: clamp(15px, 1.25vw, 20px); font-weight: 700; }
+
+/* 끊기지 않고 위로 올라가는 기사 흐름. 출처는 대표 사례에만 남긴다. */
+.streamWrap { display: flex; min-width: 0; min-height: 0; height: 100%; flex-direction: column; overflow: hidden; }
+
+.streamLabel {
+  margin: 0 0 12px;
+  color: #d8543f;
+  font-size: clamp(16px, 1.3vw, 21px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stream {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent, #000 10%, #000 88%, transparent);
+}
+
+.streamTrack {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  animation: streamUp 54s linear infinite;
+}
+
+.streamCard {
+  margin: 0;
+  transform-origin: 50% 50%;
+  will-change: opacity, transform;
+  padding: 15px 18px 12px;
+  border: 1px solid rgba(23, 57, 112, .13);
+  border-left: 3px solid rgba(216, 84, 63, .8);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 6px 16px rgba(16, 32, 62, .07);
+}
+
+.streamCard p {
+  margin: 0;
+  color: #24303f;
+  font-size: clamp(15px, 1.25vw, 19px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.032em;
+}
+
+.streamCard small {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.5;
+  color: rgba(23, 57, 112, .58);
+  font-size: clamp(13px, 1.06vw, 16px);
+}
+
+.streamCard small b {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 9px;
+  vertical-align: 1px;
+  border-radius: 3px;
+  background: rgba(216, 84, 63, .1);
+  color: #d8543f;
+  font-weight: 700;
+}
+
+.streamCard footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  color: rgba(23, 57, 112, .45);
+  font-size: 13.5px;
+}
+
+@keyframes streamUp {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streamTrack { animation: none; }
+}
+
+/* --------------------------------------------------------------- 3. 한계 */
+
+/* 기사 층과 카드 층이 같은 자리에 겹친다. 전환할 때 서로 자리를 뺏지 않는다. */
+.incidentSwap { position: relative; flex: 1; margin-top: clamp(40px, 5.6vh, 76px); min-height: 0; }
+
+.swapLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(20px) scale(.985);
+  transition: opacity 460ms ease, transform 520ms cubic-bezier(.22, .8, .28, 1);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.swapLayer[data-on="true"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.altBlock { display: flex; flex-direction: column; }
+
+.altLead {
+  margin: clamp(26px, 3.6vh, 40px) 0 0;
+  color: #173970;
+  font-size: clamp(21px, 1.8vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.altCards {
+  display: grid;
+  margin-top: clamp(26px, 3.6vh, 44px);
+  gap: clamp(14px, 1.5vw, 26px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.altCard {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(22px, 2.2vw, 32px) clamp(22px, 2.2vw, 32px) clamp(20px, 2vw, 28px);
+  border: 1px solid rgba(23, 57, 112, .16);
+  border-radius: 16px;
+  background: #fff;
+}
+
+.altCard[data-warn="true"] {
+  border-color: rgba(216, 84, 63, .38);
+  background: rgba(216, 84, 63, .05);
+}
+
+.altCard header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: clamp(14px, 1.8vh, 20px);
+  border-bottom: 1px solid rgba(23, 57, 112, .12);
+}
+
+.altCard header span { color: rgba(23, 57, 112, .62); font-size: clamp(16px, 1.32vw, 21px); font-weight: 700; }
+.altCard header b sup {
+  margin-left: 2px;
+  color: #4897db;
+  font-size: .72em;
+  font-weight: 700;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.altFoot sup { margin-right: 4px; color: #4897db; font-weight: 700; }
+
+.altCard header b {
+  color: rgba(23, 57, 112, .45);
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.altCard strong {
+  margin: clamp(18px, 2.4vh, 28px) 0 0;
+  color: #173970;
+  font-size: clamp(28px, 2.6vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.altCard[data-warn="true"] strong { color: #d8543f; }
+
+.altCard p {
+  margin: clamp(10px, 1.4vh, 14px) 0 0;
+  color: rgba(23, 57, 112, .55);
+  font-size: clamp(16px, 1.3vw, 21px);
+  line-height: 1.45;
+}
+
+.altCard[data-warn="true"] p { color: rgba(216, 84, 63, .82); font-weight: 600; }
+
+.altPunch {
+  margin: clamp(22px, 3vh, 34px) 0 0;
+  color: #173970;
+  font-size: clamp(21px, 1.85vw, 31px);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.altFoot { margin: clamp(12px, 1.6vh, 18px) 0 0; color: rgba(23, 57, 112, .42); font-size: 15px; }
+
+@media (max-width: 900px) {
+  .incident, .altHead, .altRow, .altRowUs { grid-template-columns: 1fr; }
+  .coverField { display: none; }
+}
+
+/* ------------------------------------------------- 표지 센싱 애니메이션 */
+
+.sensing {
+  position: relative;
+  width: 100%;
+  padding: clamp(14px, 1.6vw, 24px);
+  border: 1px solid rgba(23, 57, 112, .12);
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fbfdff, #eef6fc);
+  box-shadow: 0 26px 60px rgba(23, 57, 112, .09);
+}
+
+.sensingSvg { display: block; width: 100%; height: auto; }
+
+.sensingRoom { fill: rgba(255, 255, 255, .7); stroke: rgba(23, 57, 112, .16); stroke-width: 2; }
+.sensingLink { stroke: #4897db; stroke-linecap: round; }
+.sensingRipple { fill: none; stroke: #4897db; stroke-width: 2; }
+.sensingBody { fill: #173970; }
+.sensingNode { fill: #ffffff; stroke: #173970; stroke-width: 2.2; }
+.sensingNodeMark { stroke: #4897db; stroke-width: 2.4; stroke-linecap: round; }
+
+.sensingStatus {
+  position: absolute;
+  right: clamp(24px, 2.4vw, 36px);
+  bottom: clamp(24px, 2.4vw, 36px);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 17px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .94);
+  font-size: clamp(15px, 1.2vw, 19px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color 260ms ease;
+}
+
+.sensingDot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.tone_move { color: #d8543f; }
+.tone_still { color: #4897db; }
+.tone_empty { color: rgba(23, 57, 112, .4); }
+
+/* ------------------------------------------------------- 셸 위치 조정 */
+
+.counterBottom {
+  top: auto;
+  right: 46px;
+  bottom: 30px;
+  font-size: 15px;
+}
+
+/* 번호가 오른쪽 아래로 내려왔으니 이동 버튼은 그 왼쪽으로 비켜준다. */
+.footerShift { right: 116px; }
+
+/* --------------------------------------------------------------- 4. 해결 */
+
+.solve {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: calc(16vh - clamp(88px, 10vh, 112px));
+}
+
+
+
+.outcomes {
+  display: grid;
+  perspective: 1100px;
+  margin-top: clamp(26px, 3.4vh, 44px);
+  gap: clamp(12px, 1.3vw, 22px);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(15px, 1.5vw, 22px) clamp(16px, 1.6vw, 24px);
+  border: 1px solid rgba(72, 151, 219, .3);
+  border-radius: 14px;
+  background: rgba(72, 151, 219, .06);
+}
+
+.outcome strong {
+  color: #173970;
+  font-size: clamp(19px, 1.7vw, 28px);
+  font-weight: 780;
+  letter-spacing: -0.035em;
+}
+
+.outcome span {
+  color: rgba(23, 57, 112, .6);
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.45;
+}
+
+.priceRow {
+  display: grid;
+  margin-top: clamp(16px, 2.2vh, 28px);
+  align-items: center;
+  gap: clamp(26px, 3.2vw, 60px);
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  padding-top: clamp(14px, 1.8vh, 20px);
+  border-top: 1px solid rgba(23, 57, 112, .14);
+}
+
+.priceMain { display: flex; gap: clamp(20px, 2.6vw, 48px); }
+
+.priceArea { padding-left: clamp(20px, 2.6vw, 48px); border-left: 1px solid rgba(23, 57, 112, .16); }
+.priceArea strong { color: #173970; }
+.priceMain div { display: flex; flex-direction: column; gap: 4px; }
+.priceMain strong {
+  color: #4897db;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(26px, 2.6vw, 44px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.priceMain > div > span { color: rgba(23, 57, 112, .55); font-size: clamp(13px, 1.05vw, 16px); }
+
+.priceNote {
+  display: flex;
+  margin: 0;
+  flex-direction: column;
+  gap: 5px;
+  color: rgba(23, 57, 112, .45);
+  font-size: clamp(13px, 1.05vw, 16px);
+}
+
+.priceNote b { margin-right: 5px; color: #4897db; font-weight: 700; }
+
+.priceMain sup {
+  margin-left: 2px;
+  color: #4897db;
+  font-size: .5em;
+  font-weight: 700;
+  vertical-align: super;
+  line-height: 0;
+}
+
+/* --------------------------------------------------------------- 5. 구조 */
+
+.arch {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: calc(16vh - clamp(88px, 10vh, 112px));
+}
+
+.archHead { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+.archHead p { margin: 0 0 6px; color: rgba(23, 57, 112, .6); font-size: 18px; }
+
+.archRow {
+  display: grid;
+  margin-top: clamp(30px, 4.4vh, 54px);
+  align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* 각 칸은 [연결선][카드] 두 층이다. 첫 칸은 연결선이 없다. */
+.archCell { display: grid; grid-template-columns: clamp(58px, 6vw, 104px) minmax(0, 1fr); align-items: center; }
+.archCell:first-child { grid-template-columns: minmax(0, 1fr); }
+
+.wire {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  text-align: center;
+}
+
+.wire span { color: #4897db; font: 650 12px/1.2 ui-monospace, "SF Mono", monospace; letter-spacing: -0.01em; }
+.wire small { color: rgba(23, 57, 112, .42); font-size: 11px; line-height: 1.3; }
+
+.wire i {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(72, 151, 219, .25), #4897db);
+}
+
+.wire i::after {
+  position: absolute;
+  top: 50%;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid #4897db;
+  border-right: 2px solid #4897db;
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.tier {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: clamp(20px, 1.9vw, 28px);
+  border: 1px solid rgba(23, 57, 112, .14);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 18px 44px rgba(23, 57, 112, .09);
+}
+
+.tier header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tier header small { color: rgba(23, 57, 112, .45); font-size: 13px; }
+
+.tierTag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tierTag[data-tier="엣지"] { background: rgba(23, 57, 112, .1); color: #173970; }
+.tierTag[data-tier="로컬"] { background: rgba(23, 57, 112, .06); color: rgba(23, 57, 112, .6); }
+.tierTag[data-tier="클라우드"] { background: rgba(72, 151, 219, .13); color: #4897db; }
+
+.tier h3 {
+  margin: clamp(12px, 1.6vh, 16px) 0 0;
+  color: #173970;
+  font-size: clamp(20px, 1.7vw, 28px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.tier ul {
+  margin: clamp(14px, 1.8vh, 18px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier li {
+  position: relative;
+  padding: 0 0 0 15px;
+  color: rgba(23, 57, 112, .74);
+  font-size: clamp(14px, 1.12vw, 17px);
+  line-height: 1.5;
+}
+
+.tier li + li { margin-top: 9px; }
+
+.tier li::before {
+  position: absolute;
+  top: .62em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(72, 151, 219, .6);
+  content: "";
+}
+
+.tier p {
+  margin: auto 0 0;
+  padding-top: clamp(14px, 1.8vh, 18px);
+  border-top: 1px solid rgba(23, 57, 112, .1);
+  color: #173970;
+  font-size: clamp(14px, 1.12vw, 17px);
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.tier p:first-of-type { margin-top: clamp(16px, 2vh, 22px); }
+
+/* --------------------------------------------------------------- 5. 학습 */
+
+.data {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-items: start;
+  padding-top: calc(16vh - clamp(88px, 10vh, 112px));
+  gap: clamp(30px, 3.4vw, 62px);
+  grid-template-columns: minmax(0, 34%) minmax(0, 66%);
+}
+
+.dataCopy { display: flex; flex-direction: column; }
+
+.dataLead {
+  margin: clamp(20px, 2.8vh, 30px) 0 0;
+  color: rgba(23, 57, 112, .66);
+  font-size: clamp(17px, 1.45vw, 24px);
+  line-height: 1.6;
+}
+
+.dataBoundary {
+  display: flex;
+  margin-top: clamp(22px, 3vh, 34px);
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dataBoundary div {
+  display: grid;
+  align-items: baseline;
+  gap: 16px;
+  grid-template-columns: minmax(0, 88px) minmax(0, 1fr);
+  padding-top: 11px;
+  border-top: 1px solid rgba(23, 57, 112, .14);
+}
+
+.dataBoundary span { color: rgba(23, 57, 112, .5); font-size: 14px; font-weight: 600; }
+.dataBoundary strong { color: #173970; font-size: clamp(15px, 1.25vw, 20px); font-weight: 700; }
+
+.dataRules { margin: clamp(20px, 2.8vh, 30px) 0 0; padding: 0; list-style: none; }
+
+.dataRules li {
+  position: relative;
+  padding-left: 15px;
+  color: rgba(23, 57, 112, .58);
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.55;
+}
+
+.dataRules li::before {
+  position: absolute;
+  top: .62em;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(72, 151, 219, .5);
+  content: "";
+}
+
+.dataEvidence { display: flex; flex-direction: column; gap: clamp(18px, 2.6vh, 30px); min-width: 0; }
+
+.dataMedia {
+  display: grid;
+  gap: clamp(12px, 1.3vw, 20px);
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+}
+
+.dataPose,
+.dataCollect {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(23, 57, 112, .14);
+  border-radius: 12px;
+  background: #0b1220;
+}
+
+.dataPose video { display: block; width: 100%; height: auto; }
+.dataCollect { aspect-ratio: 4 / 3; }
+.dataCollect img { object-fit: cover; object-position: top left; }
+
+.dataPose figcaption,
+.dataCollect figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 16px 12px 8px;
+  background: linear-gradient(transparent, rgba(6, 12, 24, .78));
+  color: rgba(255, 255, 255, .82);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dataStats { display: flex; flex-direction: column; gap: clamp(12px, 1.6vh, 18px); }
+
+.dataBarsCaption { margin: clamp(4px, .8vh, 8px) 0 0; color: rgba(23, 57, 112, .48); font-size: 13px; }
+
+.dataNumbers { display: grid; gap: clamp(10px, 1.2vw, 20px); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.dataNumbers div { padding-top: 10px; border-top: 2px solid rgba(72, 151, 219, .45); }
+.dataNumbers strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  color: #173970;
+  font-size: clamp(22px, 2.2vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.dataNumbers > div > span { color: rgba(23, 57, 112, .5); font-size: 13.5px; }
+
+/* 클래스가 고르게 모였다는 게 한눈에 보이는 게 목적이다. */
+.dataBars {
+  display: grid;
+  height: clamp(96px, 13vh, 140px);
+  align-items: end;
+  gap: clamp(8px, 1vw, 16px);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.dataBars div { display: flex; height: 100%; flex-direction: column; justify-content: flex-end; text-align: center; }
+.dataBars i { display: block; transform-origin: 50% 100%; border-radius: 3px 3px 0 0; background: linear-gradient(#4897db, rgba(72, 151, 219, .55)); }
+.dataBars b { margin-top: 7px; color: #173970; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dataBars span { margin-top: 2px; color: rgba(23, 57, 112, .5); font-size: 12.5px; }
+
+/* 0장을 뺀 모든 장 오른쪽 위에 학교 로고 */
+.headerLogo {
+  display: inline-flex;
+  align-items: center;
+  opacity: .9;
+  transition: opacity 320ms ease, transform 320ms ease;
+}
+
+.headerLogo[data-hidden="true"] { opacity: 0; transform: translateY(-8px); }
+.headerLogo img { width: auto; height: clamp(22px, 2.4vh, 30px); }
+
+/* 대표 기사 왼쪽 띠는 위에서 아래로 그어진다. */
+.featured::before {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -6px;
+  width: 6px;
+  border-radius: 6px 0 0 6px;
+  background: #d8543f;
+  content: "";
+  transform-origin: 50% 0;
+  animation: barDraw 720ms cubic-bezier(.2, .75, .3, 1) 260ms both;
+}
+
+@keyframes barDraw {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured::before { animation: none; }
+}
+
+/* 평면 모식도 */
+.priceStats { display: flex; flex-direction: column; gap: clamp(12px, 1.6vh, 18px); min-width: 0; }
+
+.planFigure { display: flex; margin: 0; flex-direction: column; gap: 8px; }
+.plan { display: block; width: 100%; height: auto; }
+.planFigure figcaption { color: rgba(23, 57, 112, .48); font-size: 13.5px; line-height: 1.5; }
+
+.planReach { fill: rgba(72, 151, 219, .13); }
+.planOuter { fill: none; stroke: #173970; stroke-width: 3; }
+.planRoom { fill: none; stroke: rgba(23, 57, 112, .3); stroke-width: 1.4; }
+.planLabel {
+  fill: rgba(23, 57, 112, .6);
+  font-size: 17px;
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.planLink { stroke: #4897db; stroke-linecap: round; }
+.planPerson { fill: #173970; }
+.planRipple { fill: none; stroke: #4897db; stroke-width: 2; }
+.planNode { fill: #d8543f; }
+.planNodeHalo { fill: rgba(216, 84, 63, .2); }
+.planDim line { stroke: rgba(23, 57, 112, .32); stroke-width: 1.2; }
+.planDim text { fill: rgba(23, 57, 112, .5); font-size: 14px; text-anchor: middle; }
+
+.planWrap { position: relative; }
+
+.planStatus {
+  position: absolute;
+  right: 12px;
+  bottom: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .95);
+  color: #4897db;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  transition: color 240ms ease;
+}
+
+.planStatus[data-moving="true"] { color: #d8543f; }
+.planStatus i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+/* 숫자 폭을 고르게 잡아 두면 자릿수가 늘어도 뒤 글자가 안 밀린다. */
+.count,
+.countCh {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: inherit;
+}
+
+.countCh { display: inline-block; width: .6em; text-align: center; }
+
+/* 3페이지: 커버리지 먼저, 가격은 다음 박자 */
+.coverRow {
+  display: grid;
+  margin-top: clamp(20px, 2.6vh, 34px);
+  align-items: center;
+  gap: clamp(22px, 2.6vw, 46px);
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 28%);
+  padding-top: clamp(16px, 2vh, 22px);
+  border-top: 1px solid rgba(23, 57, 112, .14);
+}
+
+.coverText { display: flex; flex-direction: column; min-width: 0; }
+
+.coverLead {
+  margin: 0;
+  color: #173970;
+  font-size: clamp(19px, 1.6vw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.coverStat { display: flex; align-items: baseline; margin-top: clamp(14px, 2vh, 22px); gap: clamp(14px, 1.6vw, 26px); }
+
+.coverStat strong {
+  color: #4897db;
+  font-size: clamp(34px, 3.2vw, 56px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.coverStat span { color: rgba(23, 57, 112, .6); font-size: clamp(15px, 1.25vw, 20px); }
+.coverStat sup { margin-left: 2px; color: #4897db; font-size: .62em; font-weight: 700; vertical-align: super; line-height: 0; }
+
+.coverFoot2 { margin: clamp(12px, 1.6vh, 18px) 0 0; color: rgba(23, 57, 112, .45); font-size: clamp(13px, 1.05vw, 16px); }
+.coverFoot2 b { margin-right: 5px; color: #4897db; font-weight: 700; }
+
+.priceVs {
+  margin: 0;
+  color: rgba(23, 57, 112, .62);
+  font-size: clamp(15px, 1.28vw, 20px);
+  line-height: 1.6;
+}
+
+.priceVs b { color: #d8543f; font-weight: 700; }
+
+/* 2페이지 첫 박자: 지금 어떻게 지키고 있나 */
+.statusNow { display: flex; height: 100%; flex-direction: column; justify-content: flex-start; }
+
+.statusCards { display: grid; gap: clamp(14px, 1.6vw, 28px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.statusCards article {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(20px, 2vw, 30px);
+  border: 1px solid rgba(23, 57, 112, .14);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(23, 57, 112, .07);
+}
+
+.statusCards article[data-warn] { border-color: rgba(216, 84, 63, .32); background: rgba(216, 84, 63, .04); }
+
+.statusQ {
+  color: rgba(23, 57, 112, .55);
+  font-size: clamp(19px, 1.6vw, 26px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.statusCards strong {
+  margin-top: clamp(10px, 1.4vh, 16px);
+  color: #173970;
+  font-size: clamp(30px, 2.9vw, 50px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  transform-origin: 0 50%;
+}
+
+.statusCards article[data-warn] strong { color: #d8543f; }
+
+.statusCards p {
+  margin: clamp(12px, 1.6vh, 18px) 0 clamp(18px, 2.4vh, 26px);
+  color: rgba(23, 57, 112, .62);
+  font-size: clamp(17px, 1.42vw, 23px);
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+.statusCards cite {
+  margin-top: auto;
+  padding-top: clamp(10px, 1.4vh, 14px);
+  border-top: 1px solid rgba(23, 57, 112, .1);
+  color: rgba(23, 57, 112, .42);
+  font-size: clamp(14px, 1.15vw, 18px);
+  font-style: normal;
+}
+
+.statusNote {
+  margin: clamp(24px, 3.2vh, 40px) 0 0;
+  color: #173970;
+  font-size: clamp(18px, 1.5vw, 25px);
+  font-weight: 650;
+  line-height: 1.55;
+  letter-spacing: -0.025em;
+}
+
+.statusNote b { color: #d8543f; font-weight: 750; }
+
+/* 같은 집을 덮는 데 드는 값 비교 */
+.vs { display: flex; flex-direction: column; gap: clamp(9px, 1.2vh, 14px); min-width: 0; }
+
+.vsRow {
+  display: grid;
+  align-items: center;
+  gap: clamp(10px, 1.2vw, 20px);
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
+}
+
+.vsName { color: rgba(23, 57, 112, .6); font-size: clamp(14px, 1.15vw, 18px); font-weight: 650; }
+
+.vsRow i {
+  display: block;
+  height: clamp(14px, 1.8vh, 22px);
+  border-radius: 4px;
+  background: rgba(23, 57, 112, .18);
+}
+
+.vsRow[data-us="true"] i { background: #4897db; }
+.vsRow[data-us="true"] .vsName { color: #4897db; }
+
+.vsRow b {
+  color: rgba(23, 57, 112, .62);
+  font-size: clamp(15px, 1.25vw, 20px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vsRow[data-us="true"] b { color: #173970; }
+.vsRow small { color: rgba(23, 57, 112, .45); font-size: clamp(13px, 1.05vw, 16px); white-space: nowrap; }
+.vsRow[data-us="true"] small { color: #4897db; font-weight: 650; }
+
+.vsNote { margin: 4px 0 0; color: rgba(23, 57, 112, .42); font-size: clamp(12px, 1vw, 15px); }
+.vsNote sup { margin-left: 2px; color: #4897db; font-weight: 700; }
+
+/* 3페이지: 커버리지와 가격이 같은 자리에서 교대한다 */
+.solveSwap { position: relative; flex: 1; margin-top: clamp(18px, 2.4vh, 30px); min-height: 0; }
+.solveSwap .coverRow,
+.solveSwap .priceRow { margin-top: 0; height: 100%; }
+
+/* 4페이지: 서비스가 도는 순서 */
+.flowRow {
+  display: grid;
+  margin-top: clamp(30px, 4.2vh, 56px);
+  align-items: stretch;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.flowCell { display: grid; grid-template-columns: minmax(0, 1fr) clamp(46px, 5vw, 88px); align-items: center; }
+.flowCell:last-child { grid-template-columns: minmax(0, 1fr); }
+
+.flowStep {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: clamp(20px, 2vw, 30px);
+  border: 1px solid rgba(23, 57, 112, .14);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(23, 57, 112, .08);
+}
+
+.flowNo {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(72, 151, 219, .14);
+  color: #4897db;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.flowStep strong {
+  margin-top: clamp(12px, 1.6vh, 18px);
+  color: #173970;
+  font-size: clamp(21px, 1.9vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.flowWho { margin-top: 5px; color: #4897db; font-size: clamp(14px, 1.15vw, 18px); font-weight: 650; }
+
+.flowStep p {
+  margin: clamp(12px, 1.6vh, 18px) 0 0;
+  color: rgba(23, 57, 112, .6);
+  font-size: clamp(14px, 1.12vw, 17px);
+  line-height: 1.55;
+}
+
+.flowWire { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; }
+.flowWire span { color: #4897db; font: 650 12px/1.2 ui-monospace, "SF Mono", monospace; }
+
+.flowWire i {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(72, 151, 219, .25), #4897db);
+}
+
+.flowWire i::after {
+  position: absolute;
+  top: 50%;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid #4897db;
+  border-right: 2px solid #4897db;
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+}
+
+/* 글자로 채우는 칸은 숫자보다 한 단 작게 잡아야 두 줄이 들어간다. */
+.statusWord { font-size: clamp(23px, 2.1vw, 35px) !important; line-height: 1.28; }

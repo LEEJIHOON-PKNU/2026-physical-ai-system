@@ -2,6 +2,7 @@ import SwiftUI
 
 /// 설정. 위쪽은 붙이는 것, 아래 관리자 묶음은 팀이 쓰는 것.
 struct SettingsView: View {
+    @EnvironmentObject var feed: Feed
     @EnvironmentObject var hub: HubClient
 
     @State private var url = ""
@@ -12,7 +13,6 @@ struct SettingsView: View {
     @State private var wifiList: [String] = []
     @State private var wifiMsg = ""
     @State private var liveActivity = false
-    @StateObject private var finder = Discovery()
     @AppStorage("hideConnectSheet") private var hideConnect = false
     @State private var showConnect = false
 
@@ -21,50 +21,19 @@ struct SettingsView: View {
             Form {
                 Section {
                     HStack {
-                        LiveDot(on: hub.connected)
-                        Text(hub.connected ? "센서와 연결되어 있어요" : "센서와 연결되지 않았어요")
+                        LiveDot(on: feed.connected)
+                        Text(feed.connected ? "연결되어 있어요" : "연결되지 않았어요")
                             .font(.system(size: 16, weight: .semibold))
                         Spacer()
                     }
-                                        Button {
-                        Task { await finder.scan() }
-                    } label: {
-                        HStack {
-                            Label(finder.scanning ? "찾는 중이에요…" : "우리 집 센서 찾기",
-                                  systemImage: "dot.radiowaves.left.and.right")
-                            Spacer()
-                            if finder.scanning { ProgressView(value: finder.progress).frame(width: 60) }
-                        }
+                    if !feed.source.isEmpty {
+                        Text(feed.isService ? "집 밖에서도 보입니다" : "같은 인터넷에 있을 때만 보입니다")
+                            .font(.caption).foregroundStyle(feed.isService ? GS.live : .orange)
                     }
-                    .disabled(finder.scanning)
-
-                    ForEach(finder.found) { f in
-                        Button {
-                            url = f.url
-                            hub.baseURL = f.url
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(f.url.replacingOccurrences(of: "http://", with: ""))
-                                        .foregroundStyle(GS.ink)
-                                    Text(f.label).font(.caption).foregroundStyle(GS.sub)
-                                }
-                                Spacer()
-                                if hub.baseURL == f.url {
-                                    Image(systemName: "checkmark.circle.fill").foregroundStyle(GS.live)
-                                }
-                            }
-                        }
-                    }
-                    if !finder.scanning && finder.found.isEmpty && finder.progress > 0 {
-                        Text("센서를 찾지 못했어요. 집 안의 같은 인터넷에 연결되어 있는지 확인해 주세요.")
-                            .font(.caption).foregroundStyle(GS.sub)
-                    }
-                    if let e = hub.lastError { Text(e).font(.caption).foregroundStyle(GS.sub) }
-                } header: {
-                    Text("우리 집 센서")
+                                    } header: {
+                    Text("연결")
                 } footer: {
-                    Text("센서는 집 안의 인터넷에 연결되어 있습니다. 같은 인터넷에 있으면 버튼 한 번으로 찾습니다.")
+                    Text("연결 링크를 넣으면 집 밖에 계셔도 보입니다. 집 안에서 센서를 직접 찾은 경우에는 같은 인터넷에 있을 때만 보입니다.")
                 }
 
                 Section {

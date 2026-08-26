@@ -26,6 +26,16 @@ enum Notifier {
         #endif
     }
 
+    /// 화면 어디서 왔든 같은 경보. 앱이 열려 있거나 백그라운드일 때 울린다.
+    static func fallAlertSimple() {
+        let c = UNMutableNotificationContent()
+        c.title = "확인이 필요합니다"
+        c.body = "갑자기 움직임이 멎었어요. 한번 연락해 보세요."
+        c.sound = .defaultCritical
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "gs-fall-\(Int(Date().timeIntervalSince1970))", content: c, trigger: nil))
+    }
+
     static func fallAlert(_ s: RoomState) {
         let content = UNMutableNotificationContent()
         content.title = "낙상 의심 감지"
