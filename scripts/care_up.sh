@@ -45,7 +45,9 @@ LAN_URL="http://${LAN_IP:-127.0.0.1}:$PORT"
 PUBLIC=""
 if command -v cloudflared >/dev/null 2>&1; then
   say "바깥에서 열 수 있는 주소를 받는 중…"
-  cloudflared tunnel --url "http://127.0.0.1:$PORT" --no-autoupdate >"$LOGDIR/tunnel.log" 2>&1 &
+  # 핫스팟은 QUIC(UDP)을 막는 곳이 많다. 실제로 아이폰 핫스팟에서 quic 이 계속 끊겼다.
+  # http2 는 TCP 라 그런 망에서도 붙는다.
+  cloudflared tunnel --url "http://127.0.0.1:$PORT" --protocol http2 --no-autoupdate >"$LOGDIR/tunnel.log" 2>&1 &
   TUN_PID=$!
   for _ in $(seq 1 40); do
     PUBLIC=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$LOGDIR/tunnel.log" 2>/dev/null | head -1)

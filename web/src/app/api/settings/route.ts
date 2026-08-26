@@ -3,8 +3,9 @@ import { profileOf } from "@/server/auth";
 import { run, settingsFor } from "@/server/db";
 import { bad, json, readOnly, requireView } from "@/server/http";
 
-const NUM = ["auto_report_s", "notify_site", "notify_push", "siren", "guard_report_s"];
-const STR = ["quiet_from", "quiet_to", "ntfy"];
+const NUM = ["auto_report_s", "notify_site", "notify_push", "siren", "guard_report_s",
+             "ladder_s", "inactive_h", "checkin_wait_min", "sensitivity", "cross_check", "big_text"];
+const STR = ["quiet_from", "quiet_to", "ntfy", "checkin_at", "morning_at"];
 const GUARD_MODES = ["auto", "on", "off"];
 
 export async function PUT(req: NextRequest) {
