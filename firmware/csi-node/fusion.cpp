@@ -58,6 +58,43 @@ fusion::Summary g_sum = {}; uint32_t g_sum_day = 0; float g_sum_bpm_acc = 0;
 char g_model_name[40] = MODEL_NAME;
 
 uint32_t epoch_now() { time_t t = time(nullptr); return t > 1700000000 ? (uint32_t)t : 0; }
+
+// ---------------------------------------------------------------- 낙상 판정
+// hub/gsense/fall.py 와 같은 정의. 절대 문턱 대신 이 방의 분포에 대한 상대값을
+// 쓰고, 온디바이스 트리에 거부권을 준다. 왜 그렇게 바꿨는지는 fall.py 의 머리말에
+// 적혀 있다 (요약: 빈 방의 움직임 지수가 0.216 인데 문턱이 0.06 이었다).
+constexpr float REL_MOVING = 1.00f;      // 이 방 평소보다 확실히 크게 움직임
+constexpr float REL_STILL  = 0.35f;      // 이 방의 조용한 수준
+constexpr float JERK_OUTLIER_K = 1.5f;   // 충격으로 인정할 저크의 튐 정도
+constexpr float SPREAD_MIN = 1e-3f;
+constexpr int   BASELINE_MIN = 20;       // 분포를 믿기 시작하는 표본 수
+constexpr int   STILL_Q = 75;            // 정지 판정 분위수 (max 가 아니라)
+constexpr float PRESENT_FRAC = 0.5f;     // 정지 구간에서 레이더가 사람을 본 비율
+constexpr uint32_t FALL_LATCH_MS = 60000;
+
+float g_rel_hist[HIST]; bool g_pres_hist[HIST];   // g_hist 와 같은 인덱스를 쓴다
+// 내려앉던 순간에 트리가 뭐라 했는지. 앉기/눕기였으면 낙상으로 보지 않는다.
+uint32_t g_latched_ms = 0;
+// 내려앉는 창(충격 ~ +3초)에서 트리가 뭐라고 했는지 센다. 트리 하나가 순간
+// 튀는 것으로 낙상을 켜지 않기 위해, "대부분의 홉에서 낙상" 을 요구한다.
+uint8_t g_descent_hops = 0, g_descent_fall_hops = 0, g_descent_seat_hops = 0;
+// 트리 판정 3홉 디바운스. 한 홉짜리 오답을 충격으로 접수하지 않는다.
+uint8_t g_tree_ring[3] = {255, 255, 255}; uint8_t g_tree_ring_i = 0;
+
+// 정렬 없이 분위수: 값 하나를 정하고 그보다 작은 표본을 센다 (표본 120개, 2 Hz).
+float pct(const float* v, int n, int q) {
+  if (n <= 0) return 0;
+  float lo = v[0], hi = v[0];
+  for (int i = 1; i < n; i++) { if (v[i] < lo) lo = v[i]; if (v[i] > hi) hi = v[i]; }
+  int want = (n * q) / 100;
+  for (int it = 0; it < 24 && hi - lo > 1e-4f; it++) {
+    float mid = 0.5f * (lo + hi); int c = 0;
+    for (int i = 0; i < n; i++) if (v[i] <= mid) c++;
+    if (c > want) hi = mid; else lo = mid;
+  }
+  return 0.5f * (lo + hi);
+}
+
 int local_hour() { time_t t = time(nullptr); if (t < 1700000000) return -1; struct tm tmv; localtime_r(&t, &tmv); return tmv.tm_hour; }
 
 void push_event(uint8_t kind, uint8_t sev, uint8_t node, uint32_t now, uint16_t value = 0) {
@@ -214,25 +251,87 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
   // ---- rules (mirror of inference.py)
   bool radar_present = (r_state == 1 || r_state == 2 || r_state == 3) && (r_stat >= g_th.radar_presence_energy || r_mov >= 30);
   uint8_t prev = g_st.state;
-  bool csi_moving = motion >= g_th.motion_on || (prev == ST_MOVING && motion >= g_th.motion_off);
-  bool present = radar_present || csi_moving;
-  if (jerk >= g_th.impulse_jerk && csi_moving) g_last_impulse_ms = now;
-  g_hist[g_hist_idx] = {now, motion, jerk, present}; g_hist_idx = (g_hist_idx + 1) % HIST; if (g_hist_n < HIST) g_hist_n++;
+  bool csi_moving = false, present = false;      // 아래 방 분포로 정해진다
+  // ---- 이 방의 분포 (절대 문턱을 대신한다)
+  float mh[HIST], jh[HIST]; int nh = 0;
+  for (int i = 0; i < g_hist_n; i++) { mh[nh] = g_hist[i].motion; jh[nh] = g_hist[i].jerk; nh++; }
+  bool scale_ready = nh >= BASELINE_MIN;
+  float rel = 0.5f;                                  // 표본이 모자라면 중립
+  bool jerk_outlier = false;
+  if (scale_ready) {
+    float mlo = pct(mh, nh, 20), mhi = pct(mh, nh, 80);
+    rel = (motion - mlo) / fmaxf(mhi - mlo, SPREAD_MIN);
+    float jlo = pct(jh, nh, 20), jhi = pct(jh, nh, 80);
+    jerk_outlier = jerk >= jhi + JERK_OUTLIER_K * fmaxf(jhi - jlo, SPREAD_MIN);
+  }
+  // 방의 분포가 잡히기 전(10초)에는 옛 절대 문턱으로 버틴다. 재실·움직임 표시가
+  // 멈춰 있으면 안 되기 때문이다. 낙상 판정만 그동안 쉰다 (scale_ready 조건).
+  if (scale_ready) csi_moving = rel >= REL_MOVING || (prev == ST_MOVING && rel > REL_STILL);
+  else             csi_moving = motion >= g_th.motion_on || (prev == ST_MOVING && motion >= g_th.motion_off);
+  present = radar_present || csi_moving;
+
+  // ① 충격. 트리가 낙상으로 넘어가는 순간도 충격으로 접수하지만 **올라가는 순간
+  // 한 번만**이다. 홉마다 다시 접수하면 앉아 있는 동안 시계가 계속 되감긴다.
+  // g_st.activity 는 **직전 홉**의 트리 판정이다 (트리는 st 를 입력으로 쓰므로
+  // 이 아래에서 돈다). 홉이 0.5 초, 내려앉는 구간이 3 초라 한 홉 지연은 감수한다.
+  g_tree_ring[g_tree_ring_i] = g_st.activity; g_tree_ring_i = (g_tree_ring_i + 1) % 3;
+  int ring_fall = 0, ring_n = 0;
+  for (int i = 0; i < 3; i++) if (g_tree_ring[i] != 255) { ring_n++; if (g_tree_ring[i] == edge::CLS_FALL) ring_fall++; }
+  bool tree_fall = ring_n > 0 && ring_fall * 2 >= ring_n;      // 3홉 중 과반
+  static bool s_prev_tree_fall = false;
+  bool rising = tree_fall && !s_prev_tree_fall;
+  s_prev_tree_fall = tree_fall;
+  if (radar_present && (jerk_outlier || rising)) {
+    g_last_impulse_ms = now;
+    g_descent_hops = g_descent_fall_hops = g_descent_seat_hops = 0;   // 새 충격이면 새로 센다
+  }
+  // 내려앉는 창에서 트리가 무엇이라고 했는지 센다
+  if (g_last_impulse_ms && now - g_last_impulse_ms <= (uint32_t)(g_th.fall_window_s * 1000)) {
+    if (g_descent_hops < 250) g_descent_hops++;
+    if (g_st.activity == edge::CLS_FALL) g_descent_fall_hops++;
+    if (g_st.activity == edge::CLS_SIT || g_st.activity == edge::CLS_LIE) g_descent_seat_hops++;
+  }
+
+  g_hist[g_hist_idx] = {now, motion, jerk, present};
+  g_rel_hist[g_hist_idx] = rel; g_pres_hist[g_hist_idx] = radar_present;
+  g_hist_idx = (g_hist_idx + 1) % HIST; if (g_hist_n < HIST) g_hist_n++;
 
   uint8_t st = ST_ABSENT;
   if (present) st = (csi_moving || r_mov >= 40) ? ST_MOVING : ST_STILL;
-  if (g_last_impulse_ms && now - g_last_impulse_ms <= (uint32_t)((g_th.fall_window_s + g_th.fall_still_s) * 1000)) {
+
+  if (g_latched_ms) {
+    // ---- 이미 걸린 낙상: 푸는 조건만 본다. 시계는 절대 되감기지 않는다.
+    bool release = (rel >= REL_MOVING)                                  // 일어나 움직인다
+                || (g_st.activity == edge::CLS_SIT)                     // 앉아 있다로 정정
+                || (now - g_latched_ms >= FALL_LATCH_MS);               // 유지 상한
+    if (release) { g_latched_ms = 0; g_last_impulse_ms = 0; }
+    else st = ST_FALL;
+  } else if (g_last_impulse_ms) {
+    uint32_t span = (uint32_t)((g_th.fall_window_s + g_th.fall_still_s) * 1000);
     uint32_t since = now - g_last_impulse_ms;
-    if (since >= (uint32_t)((g_th.fall_window_s + g_th.fall_still_s) * 1000) - 600) {
-      float mx = 0; bool any = false;
+    if (since > span + FALL_LATCH_MS) {
+      g_last_impulse_ms = 0;                                            // 오래된 충격은 만료
+    } else if (since >= span && scale_ready) {
+      // ②③④ 직전 fall_still_s 초를 통째로 본다. 홉 하나가 튀어도 무너지지 않게
+      // max 가 아니라 분위수로, 레이더 존재도 비율로 본다.
+      float rw[HIST]; int nw = 0, npres = 0;
+      uint32_t t0 = now - (uint32_t)(g_th.fall_still_s * 1000);
       for (int i = 0; i < g_hist_n; i++) {
-        const Hop& h = g_hist[i];
-        if (h.ms > g_last_impulse_ms + (uint32_t)(g_th.fall_window_s * 1000) && h.ms <= now) { any = true; if (h.motion > mx) mx = h.motion; }
+        if (g_hist[i].ms > t0 && g_hist[i].ms <= now) { rw[nw++] = g_rel_hist[i]; if (g_pres_hist[i]) npres++; }
       }
-      if (any && mx < g_th.motion_off && radar_present) st = ST_FALL;
+      bool enough = nw >= (int)(g_th.fall_still_s * 1000 / FEAT_MS * 0.6f);
+      bool seen = nw > 0 && (float)npres / nw >= PRESENT_FRAC;
+      bool quiet = nw > 0 && pct(rw, nw, STILL_Q) <= REL_STILL;
+      // ⑤ 거부권. 온디바이스 트리는 7클래스 정확도가 0.45 라, 순간 판정 하나로
+      // 경보를 켜게 두면 걷다가 멈추는 것도 낙상이 된다. 그래서 **내려앉는 창의
+      // 과반**이 낙상이어야 하고, 앉기·눕기가 낙상보다 많으면 거부한다.
+      // 이 조건을 붙였을 때 기록된 세션 165개 중 오경보 1건, 낙상 12/16 이었다
+      // (조건 없이는 오경보 34건). 측정은 ml/models/FALLCHECK.md.
+      bool majority_fall = g_descent_hops > 0 && g_descent_fall_hops * 2 >= g_descent_hops;
+      bool vetoed = !majority_fall || g_descent_seat_hops > g_descent_fall_hops;
+      if (enough && seen && quiet && !vetoed) { st = ST_FALL; g_latched_ms = now; }
     }
   }
-  if (prev == ST_FALL && st != ST_MOVING && now - g_last_impulse_ms < 60000) st = ST_FALL;   // latch until motion or 60 s
 
   if (st != prev) {
     if (st == ST_FALL) { push_event(EV_FALL, 2, 0, now); g_st.alert = true; g_fall_ms = now; g_fall_breath_checked = false; g_sum.falls++; }
@@ -277,7 +376,9 @@ void step(uint32_t now, uint8_t my_id, const gp_radar_t* my_radar, bool my_radar
   float feats[edge::N_FEATURES] = { motion, jerk, cad, per, (float)r_state, r_mov, r_stat, r_cm / 100.0f, bconf, fminf(60.0f, still_s / 60.0f) };
   float aconf = 0; uint8_t act = edge::predict(feats, &aconf);
   if (st == ST_ABSENT) { act = edge::CLS_EMPTY; aconf = 0.9f; }
-  else if (st == ST_FALL) { act = edge::CLS_FALL; aconf = 0.8f; }
+  // ST_FALL 이라고 해서 트리의 답을 낙상으로 덮어쓰지 않는다. 덮어쓰면 트리가
+  // "앉기"라고 말해도 그 의견이 사라져, 다음 홉의 거부권·해제 판단에 쓸 수 없다.
+  else if (st == ST_FALL && act != edge::CLS_SIT) { act = edge::CLS_FALL; aconf = 0.8f; }
   // "moving" per the room state machine but the model called it empty/still (contradiction) -> default to walk.
   // Leave run/sit/lie/fall alone -- those are legitimate motion-type predictions the model may already have made.
   else if (st == ST_MOVING && (act == edge::CLS_EMPTY || act == edge::CLS_STILL)) { act = edge::CLS_WALK; aconf = fmaxf(aconf, 0.5f); }

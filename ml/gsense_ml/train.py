@@ -145,6 +145,12 @@ class AugmentedClassifier(BaseEstimator, ClassifierMixin):
 LEGACY_LABELS = {"stand": "still", "standing": "still"}
 TRIM_LEAD = 1.0          # seconds after a press left unlabelled
 FALL_SPAN = 4.0          # seconds a 'fall' press stays "fall"; later windows unlabelled
+# 한 번의 낙상 버튼이 이보다 오래 이어진 녹화는 통째로 뺀다. 사람은 80초 동안
+# 넘어져 있지 않다 -- 버튼을 눌러 놓고 켜 둔 것이고, 넘어진 시점이 언제인지
+# 신호와 맞출 방법이 없다. 그런 구간의 움직임 지수 중앙값은 빈 방과 같았고
+# (0.218 vs 0.216), 그래서 모델이 "낙상 = 조용한 신호" 를 배웠다.
+# 근거와 대상 목록은 `python -m gsense_ml.audit` 가 뽑아 준다.
+FALL_PRESS_MAX_S = 20.0
 FALL_MIN_JERK = None     # legacy filter; in real data every class exceeds 0.25 so it only removed dead windows
 
 
@@ -208,6 +214,19 @@ def load_db(path: str, sessions: list[str] | None, trim_lead: float = TRIM_LEAD,
             print(f"[train] dropped {int(weak.sum())} low-motion 'fall' windows (jerk < {fall_min_jerk} -- "
                   f"pre/post-fall stillness caught by the sticky label, not the fall itself)")
             y = y.copy(); y[weak] = ""
+    # 낙상 버튼을 켜 둔 채 오래 녹화한 세션의 fall 라벨을 뺀다 (다른 클래스는 그대로).
+    dropped_sessions = []
+    for sid in {str(g) for g in groups}:
+        m = groups == sid
+        if not (y[m] == "fall").any():
+            continue
+        if float(t[m].max() - t[m].min()) > FALL_PRESS_MAX_S:
+            y[m & (y == "fall")] = ""
+            dropped_sessions.append(sid)
+    if dropped_sessions:
+        print(f"[train] dropped 'fall' labels from {len(dropped_sessions)} long-press sessions "
+              f"(>{FALL_PRESS_MAX_S:.0f}s on one press; see gsense_ml.audit): {', '.join(sorted(dropped_sessions)[:4])}"
+              + (" ..." if len(dropped_sessions) > 4 else ""))
     people = np.array([subj.get(g) or g for g in groups])   # person for honest CV; falls back to session id
     return X, y, names, groups, people, t
 

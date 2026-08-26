@@ -21,6 +21,7 @@ EMA_A = 0.5              # 순간 확률과 이력의 혼합비
 MARGIN = 0.08            # 히스테리시스: 도전자가 이만큼 이겨야 전환
 FALL_FAST = 0.6          # 낙상 fast-path 기본 문턱 (순간 확률)
 FALL_FAST_GUARDED = 0.75 # 앉기·눕기 동작 중의 낙상 문턱 (닮은꼴 구간)
+FALL_OVER_SEAT = 0.15    # 낙상이 앉기+눕기 합을 이만큼 앞서야 fast-path 를 탄다
 
 # (지금 상태, 후보) -> 확률 배수.  1.0 은 생략, 값이 작을수록 비개연적 전환.
 PRIOR = {
@@ -60,7 +61,14 @@ class ActivitySmoother:
         if prev is None or labels[k] == prev or self.p_ema[k] >= self.p_ema[labels.index(prev)] + MARGIN:
             self.act = labels[k]
         if "fall" in labels:
+            # 전에는 **직전 라벨**이 sit/lie 일 때만 문턱을 올렸다. 그런데 위험한
+            # 구간은 앉아 있는 동안이 아니라 **앉는 순간**이고, 그때 직전 라벨은
+            # 아직 walk/still 이라 보호가 걸리지 않았다. 그래서 절대 문턱 대신
+            # 앉기·눕기를 얼마나 앞서는지로 건다. 앉기가 따라붙는 한 낙상으로
+            # 건너뛰지 않는다.
+            f = q[labels.index("fall")]
+            seat = sum(q[labels.index(l)] for l in ("sit", "lie") if l in labels)
             thr = FALL_FAST_GUARDED if prev in ("sit", "lie") else FALL_FAST
-            if q[labels.index("fall")] >= thr:
+            if f >= thr and f >= seat + FALL_OVER_SEAT:
                 self.act = "fall"
         return self.act, float(self.p_ema[labels.index(self.act)])

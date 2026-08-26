@@ -40,7 +40,11 @@ jobs:
           python -m venv hub/.venv && hub/.venv/bin/pip install -q -e hub pytest
           python -m venv ml/.venv && ml/.venv/bin/pip install -q -e ml pytest
       - name: unit tests
-        run: hub/.venv/bin/python -m pytest -q hub/tests/test_pipeline.py hub/tests/test_protocol.py && ml/.venv/bin/python -m pytest -q ml/tests
+        run: hub/.venv/bin/python -m pytest -q hub/tests/test_pipeline.py hub/tests/test_protocol.py hub/tests/test_fall.py hub/tests/test_smoother.py && ml/.venv/bin/python -m pytest -q ml/tests
+      - name: 낙상 오경보 점검 (기록된 세션 재생)
+        run: cd ml && .venv/bin/python -m gsense_ml.fallcheck
+      - name: 수집 데이터 점검
+        run: cd ml && .venv/bin/python -m gsense_ml.audit
       - name: e2e smoke (simulator + pose + db + train)
         run: cd hub && .venv/bin/python tests/smoke_e2e.py
   web:

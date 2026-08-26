@@ -20,6 +20,7 @@ import numpy as np
 
 from . import features as F
 from .context import ContextBuffer, augment_names, sequence_names
+from .fall import REL_MOVING, REL_STILL, FallRule
 from .smoother import ActivitySmoother
 from .store import Store
 
@@ -112,6 +113,7 @@ class Engine:
         self.ctx = ContextBuffer()                    # temporal-context features for the lab model
         self._names_a: tuple[list[str], list[str]] = ([], [])   # cache: raw names -> augmented / sequence names
         self.smoother = ActivitySmoother()            # EMA + 히스테리시스 + 전이 개연성 + 낙상 fast-path
+        self.fall = FallRule()                        # 낙상 판정 (fall.py 한 곳에만 있다)
         self._quiet: deque = deque(maxlen=240)        # radar-absent motion samples for auto-calibration
         self.last_x: Optional[np.ndarray] = None
         self.last_names: list[str] = []
@@ -194,28 +196,13 @@ class Engine:
             if self.baseline is None and len(self._quiet) >= 60:      # ~30 s of radar-quiet
                 self._auto_calibrate()
         prev = self.state.state
-        csi_moving = motion >= self.th.motion_on or (prev in ("moving",) and motion >= self.th.motion_off)
-        present = radar_present or csi_moving
 
-        if jerk >= self.th.impulse_jerk and csi_moving:
-            self.last_impulse_t = now
-        self.history.append((now, motion, jerk, present))
-
-        state = "absent"
-        if present:
-            state = "moving" if (csi_moving or r_mov_e >= 40) else "present_still"
-        # fall heuristic: impulse, then still for fall_still_s while still present (radar static)
-        if self.last_impulse_t and now - self.last_impulse_t <= self.th.fall_window_s + self.th.fall_still_s:
-            since = now - self.last_impulse_t
-            recent = [m for (t, m, j, p) in self.history if t > self.last_impulse_t + self.th.fall_window_s]
-            if since >= self.th.fall_window_s + self.th.fall_still_s and recent and max(recent) < self.th.motion_off and radar_present:
-                state = "fall_suspect"
-        if prev == "fall_suspect" and state != "moving" and now - self.last_impulse_t < 60:
-            state = "fall_suspect"        # latch until motion resumes or 60 s
-
-        activity, conf, model_name = {"absent": "empty", "present_still": "still", "moving": "walk",
-                                      "fall_suspect": "fall"}[state], 0.6, "rules"
-        state4 = {"absent": "부재", "present_still": "재실", "moving": "움직임", "fall_suspect": "낙상"}[state]
+        # ---- 모델 먼저. 낙상 판정이 모델의 앉기·눕기 의견을 알아야 하기 때문이다.
+        # 전에는 순서가 반대여서 규칙이 먼저 "낙상"을 확정했고, 모델은 그 위로
+        # 올려 줄 수만 있었지 내려 줄 수는 없었다. 앉기가 낙상으로 새던 길이다.
+        activity, conf, model_name = "", 0.6, "rules"
+        model_p: Optional[dict] = None
+        state4_model: Optional[str] = None
         model_ready = self.model is not None and (lf or rf) and (lf or not self.model.needs_csi)
         if model_ready:
             try:
@@ -232,26 +219,48 @@ class Engine:
                     labs = self.model.labels
                     p = self.model.predict_proba(x_in, names_in)
                     activity, conf = self.smoother.update(p, labs)
-                    # 2단계 낙상: 모델의 순간 의심(확신 낮아도)은 경보를 직접 울리지
-                    # 않고 규칙 엔진의 확인 장치(임펄스 -> 정지 지속)에 접수된다.
-                    # 이후 정말 쓰러져 있으면 fall_suspect 로 확정되고, 일어나서
-                    # 걸으면 자동 해제된다 -- 문턱을 낮추지 않고 재현율을 올리는 길
-                    if "fall" in labs and float(p[labs.index("fall")]) >= 0.5:
-                        self.last_impulse_t = now
+                    model_p = {l: float(v) for l, v in zip(labs, self.smoother.p_ema)}
                     if self.model.merge4:
                         agg: dict[str, float] = {}
                         for j, l in enumerate(labs):
                             m4 = self.model.merge4.get(l, l)
                             agg[m4] = agg.get(m4, 0.0) + float(self.smoother.p_ema[j])
-                        state4 = max(agg, key=agg.get)
+                        state4_model = max(agg, key=agg.get)
                 else:
                     activity, conf = self.model.predict(x_in, names_in)
                 model_name = self.model.meta.get("name", "model")
-                if activity == "fall" and conf > 0.7:
-                    state = "fall_suspect"
-                    state4 = "낙상"
             except Exception as e:  # noqa: BLE001
-                model_name = f"rules (model error: {e})"
+                activity, model_name = "", f"rules (model error: {e})"
+
+        # ---- 낙상 판정 (fall.py). 방마다 다른 절대 문턱 대신 이 방의 분포를 쓴다.
+        verdict = self.fall.update(now, motion, jerk, radar_present, model_p)
+        rel = verdict.rel_motion
+        self.last_impulse_t = self.fall.impulse_t
+
+        # 방의 분포가 잡히기 전(10초)에는 재실·움직임 표시가 멈춰 있으면 안 되므로
+        # 옛 절대 문턱으로 버틴다. 낙상 판정은 그동안 쉰다 -- 기준이 없는 상태에서
+        # 낙상을 부르는 쪽이 10초 늦는 것보다 훨씬 나쁘다 (fall.py 가 알아서 막는다).
+        if self.fall.scale.ready:
+            csi_moving = rel >= REL_MOVING or (prev == "moving" and rel > REL_STILL)
+        else:
+            csi_moving = motion >= self.th.motion_on or (prev == "moving" and motion >= self.th.motion_off)
+        present = radar_present or csi_moving
+        self.history.append((now, motion, jerk, present))
+
+        state = "absent"
+        if present:
+            state = "moving" if (csi_moving or r_mov_e >= 40) else "present_still"
+        if verdict.fall:
+            state = "fall_suspect"
+
+        state4 = {"absent": "부재", "present_still": "재실", "moving": "움직임", "fall_suspect": "낙상"}[state]
+        if state4_model is not None and state != "fall_suspect":
+            state4 = state4_model if state4_model != "낙상" else "재실"   # 경보는 fall.py 만 올린다
+        if not activity:
+            activity = {"absent": "empty", "present_still": "still", "moving": "walk",
+                        "fall_suspect": "fall"}[state]
+        if state == "fall_suspect":
+            activity = "fall"
 
         # v0.5: node vital reports (respiration / cadence), only meaningful while still
         vit = {"bpm": 0.0, "conf": 0.0, "node": 0}; cadence = 0.0; periodicity = 0.0; still_s = 0
@@ -272,13 +281,16 @@ class Engine:
         # "still" is its own trained class now (not guessed from stillness duration into sit/lie --
         # sit/lie are the brief transition motions the model should classify directly).
         self.last_x, self.last_names = x, names
-        presence_score = min(1.0, 0.5 * float(radar_present) + min(0.5, motion / max(self.th.motion_on, 1e-6) * 0.5))
+        presence_score = min(1.0, 0.5 * float(radar_present) + min(0.5, max(0.0, rel) / REL_MOVING * 0.5))
         self.state = RoomState(state=state, activity=activity, confidence=round(conf, 3),
                                motion_index=round(motion, 4), presence_score=round(presence_score, 3),
                                radar_state=r_state, radar_distance_cm=r_dist, n_links=len(lf), n_radars=len(rf),
                                t=now, model=model_name,
                                extras={"state4": state4,
                                        "jerk": round(jerk, 4), "radar_static_e": r_stat_e, "radar_moving_e": r_mov_e,
+                                       # 낙상 판정이 왜 그렇게 나왔는지. 화면에 그대로 띄워
+                                       # 오경보를 눈으로 좇을 수 있게 한다.
+                                       "fall_reason": verdict.reason, "rel_motion": round(rel, 3),
                                        "thresholds": {"on": round(self.th.motion_on, 4), "off": round(self.th.motion_off, 4)},
                                        "links": {k: round(float(v[0]), 4) for k, v in lf.items()},
                                        "vitals": {"bpm": round(vit["bpm"], 1), "conf": round(vit["conf"], 2), "node": vit["node"]},

@@ -15,6 +15,7 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 | **허브를 Wi-Fi에 연결 (팀원 기본, 설치 없음)** | **[pknu-leejihoon.github.io/groundingsense-setup](https://pknu-leejihoon.github.io/groundingsense-setup/)** | 노트북 크롬으로 링크만 열면 됨 (블루투스) · 설명 [app/web/README.md](app/web/README.md) |
 | 하드웨어 조립 | [docs/HARDWARE_GUIDE.md](docs/HARDWARE_GUIDE.md) | 인두 없이 점퍼선 5가닥, 케이스에 넣고 끝 (노드당 10분) |
 | 데이터 수집 (폰 카메라 자동 라벨) | [docs/COLLECT.md](docs/COLLECT.md) | `hub/start_lab.sh` → 폰 QR → 프로토콜 |
+| **낙상 판정 (앉기 오경보 수정)** | **[docs/FALL.md](docs/FALL.md)** | 왜 앉아 있는데 낙상이 떴는지, 무엇을 고쳤는지, 아직 남은 것. 점검은 `gsense_ml.fallcheck` · `gsense_ml.audit` |
 | 모델 설계 · 후보 비교 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) · [ml/models/MODELS.md](ml/models/MODELS.md) | 데이터 → 규칙 → 결정 트리 → 서버 모델 동물원 8종(트리·SVM·MLP·PyTorch) 같은 기준으로 벤치마크 |
 | 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
 | 서버(랩 스테이션) | [hub/README.md](hub/README.md) | 비콘·요약 패킷·API·DB |
