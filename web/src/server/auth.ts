@@ -1,6 +1,6 @@
 // 회원 가입 · 로그인 · 세션. 외부 인증 서비스 없이 표준 라이브러리만 쓴다.
 import crypto from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { all, Guardian, Invite, Link, Member, now, one, run, Settings, settingsFor, uid } from "./db";
 import type { CareStatus } from "./care";
 
@@ -39,10 +39,20 @@ export function createSession(memberId: string, ua = ""): string {
   return token;
 }
 
+/**
+ * 세션 쿠키. secure 를 켜면 https 로만 나가는데, 같은 Wi-Fi 의 노트북을
+ * http://<IP>:3000 으로 여는 시연에서는 그러면 로그인이 아예 안 걸린다.
+ * NODE_ENV 가 아니라 실제로 들어온 요청이 https 였는지로 정한다.
+ */
 export async function setSessionCookie(token: string) {
+  let https = false;
+  try {
+    const h = await headers();
+    https = (h.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
+  } catch { /* 헤더를 못 읽는 자리 */ }
   (await cookies()).set(COOKIE, token, {
     httpOnly: true, sameSite: "lax", path: "/",
-    secure: process.env.NODE_ENV === "production",
+    secure: https,
     maxAge: SESSION_DAYS * 86400,
   });
 }
