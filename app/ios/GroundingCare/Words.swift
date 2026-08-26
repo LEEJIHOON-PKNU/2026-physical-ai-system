@@ -17,9 +17,9 @@ enum Words {
     static func detail(_ s: RoomStateKind) -> String {
         switch s {
         case .moving: return "방 안에서 움직이고 계세요."
-        case .present_still: return "집에 계시고 지금은 쉬고 계세요."
+        case .present_still: return "집에 계시고\n지금은 쉬고 계세요."
         case .absent: return "집 안에 아무도 없는 것 같아요."
-        case .fall_suspect: return "갑자기 움직임이 멎었어요. 한번 연락해 보세요."
+        case .fall_suspect: return "갑자기 움직임이 멎었어요.\n한번 연락해 보세요."
         }
     }
 
@@ -47,13 +47,17 @@ enum Words {
         n > 0 ? "센서 \(n)개가 지켜보고 있어요" : "센서가 연결되지 않았어요"
     }
 
-    /// 사건 한 줄을 쉬운 말로 바꾼다.
+    /// 사건 한 줄을 쉬운 말로. 짧게 끊어야 목록이 읽힌다.
     static func event(_ kind: String, fallback: String) -> String {
         switch kind {
-        case "fall_suspect", "fall": return "쓰러지셨을 수 있는 순간이 있었어요"
+        case "fall_suspect", "fall": return "쓰러지셨을 수 있어요"
         case "presence", "present": return "집에 들어오셨어요"
         case "absent", "empty": return "집을 비우셨어요"
         case "inactive", "still": return "한참 움직임이 없었어요"
+        case "checkin": return "안부 확인에 답이 없어요"
+        case "intrusion": return "빈집에서 움직임이 있었어요"
+        case "mismatch": return "확인이 필요해요"
+        case "offline": return "센서가 조용해요"
         default: return fallback
         }
     }

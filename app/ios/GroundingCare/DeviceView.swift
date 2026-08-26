@@ -8,14 +8,14 @@ struct DeviceView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    Panel("허브", trailing: LiveDot(on: hub.connected)) {
+                    Panel("센서 묶음", trailing: LiveDot(on: hub.connected)) {
                         HStack(spacing: 10) {
-                            Stat(label: "주소", value: short(hub.baseURL))
-                            Stat(label: "모델", value: hub.state.model)
+                            Stat(label: "지금", value: hub.connected ? "잘 돌고 있어요" : "멈춰 있어요",
+                                 tint: hub.connected ? GS.live : GS.away)
+                            Stat(label: "판단 방식", value: judge)
                         }
-                        if let h = hub.state.hub {
-                            Text("허브 노드 \(h.node_id)번 · \(h.ip)").font(.caption).foregroundStyle(GS.sub)
-                        }
+                        Text("센서 \(hub.nodes.count)개가 서로 신호를 주고받으며 방 안을 봅니다.")
+                            .font(.caption).foregroundStyle(GS.sub)
                     }
 
                     if hub.nodes.isEmpty {
@@ -32,40 +32,60 @@ struct DeviceView: View {
         }
     }
 
-    private func short(_ s: String) -> String {
-        s.replacingOccurrences(of: "http://", with: "").replacingOccurrences(of: "https://", with: "")
+    /// 모델 이름은 사람이 알 필요가 없다. 무엇으로 판단하는지만 말한다.
+    private var judge: String {
+        let m = hub.state.model.lowercased()
+        if m.isEmpty || m == "-" { return "준비 중" }
+        return m.contains("rule") ? "기본 규칙" : "학습한 모델"
     }
 }
 
 private struct NodeCard: View {
     let n: NodeInfo
 
+    private func signal(_ rssi: Int) -> String {
+        if rssi == 0 { return "—" }
+        if rssi > -60 { return "좋음" }
+        if rssi > -75 { return "보통" }
+        return "약함"
+    }
+    private func signalTint(_ rssi: Int) -> Color {
+        if rssi == 0 { return GS.sub }
+        if rssi > -60 { return GS.live }
+        if rssi > -75 { return GS.ink }
+        return .orange
+    }
+    private func power(_ mv: Int) -> String {
+        if mv == 0 { return "콘센트" }
+        if mv > 3900 { return "충분" }
+        if mv > 3600 { return "보통" }
+        return "곧 갈아야 해요"
+    }
+    private func distance(_ r: Radar) -> Int { r.mov_cm > 0 ? r.mov_cm : r.stat_cm }
+
     var body: some View {
         Panel("노드 \(n.node_id)", trailing: HStack(spacing: 6) {
             Circle().fill(n.online ? GS.live : GS.sub.opacity(0.4)).frame(width: 7, height: 7)
             Text(n.online ? "살아 있음" : "조용함").font(.caption.weight(.semibold)).foregroundStyle(GS.sub)
         }) {
-            if !n.name.isEmpty {
+            // node-1 같은 기계 이름은 굳이 보여 주지 않는다.
+            if !n.name.isEmpty && !n.name.lowercased().hasPrefix("node") {
                 Text(n.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(GS.ink)
             }
             if let st = n.stats {
-                let rssi = st.wifi_rssi ?? 0
-                let hz = st.probe_hz ?? 0
-                let mv = st.bat_mv ?? 0
+                // dBm·Hz·V 는 쓰는 사람이 알 일이 아니다. 좋다·보통·약하다로만 말한다.
                 HStack(spacing: 10) {
-                    Stat(label: "신호 세기", value: rssi != 0 ? "\(rssi)" : "—", unit: rssi != 0 ? "dBm" : nil)
-                    Stat(label: "보낸 창", value: hz > 0 ? "\(hz)" : "—", unit: hz > 0 ? "Hz" : nil)
-                    Stat(label: "전압", value: mv > 0 ? String(format: "%.2f", Double(mv) / 1000) : "—",
-                         unit: mv > 0 ? "V" : nil)
+                    Stat(label: "신호", value: signal(st.wifi_rssi ?? 0), tint: signalTint(st.wifi_rssi ?? 0))
+                    Stat(label: "전원", value: power(st.bat_mv ?? 0))
                 }
             }
             if let r = n.radar {
                 VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 10) {
-                        Stat(label: "움직임 거리", value: r.mov_cm > 0 ? "\(r.mov_cm)" : "—", unit: r.mov_cm > 0 ? "cm" : nil)
-                        Stat(label: "정지 거리", value: r.stat_cm > 0 ? "\(r.stat_cm)" : "—", unit: r.stat_cm > 0 ? "cm" : nil)
-                    }
-                    Text("레이더 게이트").font(.caption).foregroundStyle(GS.sub)
+                    Stat(label: "사람까지 거리",
+                         value: distance(r) > 0 ? String(format: "%.1f", Double(distance(r)) / 100) : "—",
+                         unit: distance(r) > 0 ? "m" : nil,
+                         tint: distance(r) > 0 ? GS.still : GS.sub)
+                    Text("가까울수록 왼쪽이 밝아집니다").font(.caption).foregroundStyle(GS.sub)
                     Gates(moving: r.gates_m, still: r.gates_s)
                 }
             }

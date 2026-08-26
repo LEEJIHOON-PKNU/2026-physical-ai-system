@@ -28,17 +28,24 @@ struct DayView: View {
                         Text("특별한 일이 없었어요. 좋은 소식입니다.")
                             .font(.system(size: 18)).foregroundStyle(GS.sub)
                     }
-                    ForEach(feed.room.events.prefix(20)) { e in
+                    ForEach(grouped.prefix(12)) { g in
                         HStack(alignment: .top, spacing: 12) {
-                            Text(hhmm(e.t))
+                            Text(hhmm(g.t))
                                 .font(.system(size: 16, weight: .bold, design: .rounded))
                                 .foregroundStyle(GS.sub).frame(width: 54, alignment: .leading)
-                            Text(Words.event(e.kind, fallback: e.text))
+                            Text(g.text)
                                 .font(.system(size: 18)).foregroundStyle(GS.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
+                            if g.count > 1 {
+                                Text("\(g.count)번")
+                                    .font(.system(size: 14, weight: .bold))
+                                    .foregroundStyle(GS.sub)
+                                    .padding(.horizontal, 9).padding(.vertical, 4)
+                                    .background(GS.bg, in: Capsule())
+                            }
                         }
-                        .padding(.vertical, 4)
+                        .padding(.vertical, 5)
                     }
                 }
             }
@@ -48,6 +55,23 @@ struct DayView: View {
         .navigationTitle("오늘 하루")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await feed.poll() }
+    }
+
+    struct Group: Identifiable { var id: String; var t: Double; var text: String; var count: Int }
+
+    /// 같은 일이 잇달아 나오면 한 줄로 묶는다. 그러지 않으면 같은 문장이 열 줄씩 쌓인다.
+    private var grouped: [Group] {
+        var out: [Group] = []
+        for e in feed.room.events {
+            let text = Words.event(e.kind, fallback: e.text)
+            if var last = out.last, last.text == text {
+                last.count += 1
+                out[out.count - 1] = last
+            } else {
+                out.append(Group(id: e.id, t: e.t, text: text, count: 1))
+            }
+        }
+        return out
     }
 
     /// 띠를 읽어 한 문장으로 만든다. 숫자를 세는 대신 사람이 말하듯.
@@ -68,6 +92,12 @@ struct DayView: View {
 
 private struct Strip: View {
     let day: [Feed.Room.Slice]
+
+    private var spanText: String {
+        guard let first = day.first?.t, let last = day.last?.t, last > first else { return "" }
+        let h = Int((last - first) / 3600)
+        return h >= 1 ? "\(h)시간 전" : "조금 전"
+    }
     var body: some View {
         VStack(spacing: 8) {
             GeometryReader { geo in
@@ -80,10 +110,11 @@ private struct Strip: View {
             }
             .frame(height: 34)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            // 절대 시각을 양끝에 박으면 화면 시계와 어긋나 보인다. 상대로 말한다.
             HStack {
-                Text(day.first.map { hhmm($0.t) } ?? "").font(.system(size: 14)).foregroundStyle(GS.sub)
+                Text(spanText).font(.system(size: 14)).foregroundStyle(GS.sub)
                 Spacer()
-                Text(day.last.map { hhmm($0.t) } ?? "").font(.system(size: 14)).foregroundStyle(GS.sub)
+                Text("지금").font(.system(size: 14, weight: .semibold)).foregroundStyle(GS.sub)
             }
         }
     }

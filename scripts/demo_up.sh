@@ -63,6 +63,7 @@ KEY=$(curl -s -b "$JAR" --max-time 15 "$PUBLIC/api/hub" | "$PY" -c "import json,
   -d "{\"url\":\"$PUBLIC/api/ingest\",\"key\":\"$KEY\"}" >/dev/null
 
 # 5. 알려 주기
+printf '%s' "$LINK" > "$LOG/link.txt"     # app_shots.sh 가 읽는다
 line
 echo "  앱에 넣을 링크"
 echo "  $LINK"

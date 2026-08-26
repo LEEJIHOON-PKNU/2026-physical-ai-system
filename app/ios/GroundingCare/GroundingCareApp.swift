@@ -14,7 +14,7 @@ struct GroundingCareApp: App {
                 .environmentObject(feed)
                 .environmentObject(hub)
                 .tint(GS.accent)
-                .task { Notifier.requestPermission() }
+                .task { if !Dev.noPrompt { Notifier.requestPermission() } }
         }
     }
 }
@@ -23,12 +23,13 @@ struct RootView: View {
     @EnvironmentObject var feed: Feed
     @AppStorage("hideConnectSheet") private var hideConnect = false
     @State private var showConnect = false
+    @State private var tab = Dev.tab
 
     var body: some View {
         // 탭은 둘뿐이다. 볼 것과 맞출 것.
-        TabView {
-            HomeView().tabItem { Label("우리 집", systemImage: "house.fill") }
-            SettingsView().tabItem { Label("설정", systemImage: "gearshape") }
+        TabView(selection: $tab) {
+            HomeView().tabItem { Label("우리 집", systemImage: "house.fill") }.tag(0)
+            SettingsView().tabItem { Label("설정", systemImage: "gearshape") }.tag(1)
         }
         .tint(feed.room.kind == .fall_suspect ? GS.danger : GS.accent)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
@@ -36,6 +37,7 @@ struct RootView: View {
             // 시험하는 동안은 열 때마다 뜬다. 설정에서 끌 수 있고,
             // 끄면 처음 한 번이나 연결이 없을 때만 뜬다.
             try? await Task.sleep(for: .milliseconds(500))
+            if Dev.skipConnect { return }
             if GS_ALWAYS_SHOW_CONNECT || (!hideConnect && !feed.connected) { showConnect = true }
         }
     }

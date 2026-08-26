@@ -1,0 +1,37 @@
+{
+  "/Users/ijihun/grounding/app/ios/build-sim/SourcePackages/checkouts/esp-idf-provisioning-ios/ESPProvision/Utility/ESPErrors.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPErrors.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPErrors.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPErrors.dia",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPErrors.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPErrors.swiftdeps"
+  },
+  "/Users/ijihun/grounding/app/ios/build-sim/SourcePackages/checkouts/esp-idf-provisioning-ios/ESPProvision/Utility/ESPExtensions.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPExtensions.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPExtensions.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPExtensions.dia",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPExtensions.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPExtensions.swiftdeps"
+  },
+  "/Users/ijihun/grounding/app/ios/build-sim/SourcePackages/checkouts/esp-idf-provisioning-ios/ESPProvision/Utility/ESPLogging.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPLogging.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPLogging.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPLogging.dia",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPLogging.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPLogging.swiftdeps"
+  },
+  "/Users/ijihun/grounding/app/ios/build-sim/SourcePackages/checkouts/esp-idf-provisioning-ios/ESPProvision/Utility/ESPUtility.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPUtility.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPUtility.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPUtility.dia",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPUtility.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/ESPUtility.swiftdeps"
+  },
+  "/Users/ijihun/grounding/app/ios/build-sim/SourcePackages/checkouts/esp-idf-provisioning-ios/ESPProvision/Utility/HexUtils.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/HexUtils.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/HexUtils.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/HexUtils.dia",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/HexUtils.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/ESPProvision.build/Debug-iphonesimulator/ESPProvision.build/Objects-normal/arm64/HexUtils.swiftdeps"
+  }
+}

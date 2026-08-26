@@ -6,13 +6,15 @@ struct SettingsView: View {
     @EnvironmentObject var hub: HubClient
 
     @State private var url = ""
-    @State private var showAdmin = false
+    @State private var showAdmin = Dev.showAdmin
+    @State private var openDevice = false
+    @State private var openLive = false
     @State private var sessionName = "iphone"
     @State private var newSsid = ""
     @State private var newPass = ""
     @State private var wifiList: [String] = []
     @State private var wifiMsg = ""
-    @State private var liveActivity = false
+    @State private var liveActivity = LiveActivityManager.shared.running
     @AppStorage("hideConnectSheet") private var hideConnect = false
     @State private var showConnect = false
 
@@ -46,11 +48,19 @@ struct SettingsView: View {
                     Text("처음 열 때 나오던 화면입니다. 센서를 바꿨거나 인터넷이 달라졌을 때 다시 여세요.")
                 }
 
-                Section("잠금화면") {
+                Section {
                     Toggle("잠금화면에 상태 띄우기", isOn: $liveActivity)
                         .onChange(of: liveActivity) { _, on in
-                            on ? LiveActivityManager.shared.start() : LiveActivityManager.shared.stop()
+                            if on { LiveActivityManager.shared.apply(kind: feed.room.kind.rawValue, home: feed.room.home) }
+                            else { LiveActivityManager.shared.stop() }
                         }
+                    NavigationLink(isActive: $openLive) { LivePreviewView() } label: {
+                        Label("잠금화면에 어떻게 보이는지", systemImage: "lock.iphone")
+                    }
+                } header: {
+                    Text("잠금화면")
+                } footer: {
+                    Text("폰을 켜지 않아도 잠금화면에서 바로 보입니다.")
                 }
 
                 Section {
@@ -69,7 +79,7 @@ struct SettingsView: View {
                     }
 
                     Section("설치 · 센서 화면") {
-                        NavigationLink { DeviceView() } label: {
+                        NavigationLink(isActive: $openDevice) { DeviceView() } label: {
                             Label("센서 자세히 보기", systemImage: "antenna.radiowaves.left.and.right")
                         }
                         TextField("http://192.168.0.5:8000", text: $url)
@@ -130,6 +140,10 @@ struct SettingsView: View {
             .navigationTitle("설정")
             .sheet(isPresented: $showConnect) { ConnectSheet() }
             .onAppear { url = hub.baseURL }
+            .task {
+                if Dev.screen == "device" { showAdmin = true; openDevice = true }
+                if Dev.screen == "live" { openLive = true }
+            }
         }
     }
 

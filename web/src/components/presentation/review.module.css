@@ -234,7 +234,7 @@
   justify-content: space-between;
   gap: 16px;
   color: rgba(23, 57, 112, .55);
-  font-size: 13.5px;
+  font-size: clamp(15px, 1.22vw, 19px);
   font-weight: 650;
 }
 
@@ -248,7 +248,7 @@
 .featured h3 {
   margin: clamp(12px, 1.6vh, 18px) 0 0;
   color: #16202e;
-  font-size: clamp(20px, 1.8vw, 31px);
+  font-size: clamp(23px, 2.1vw, 36px);
   font-weight: 750;
   line-height: 1.32;
   letter-spacing: -0.035em;
@@ -257,8 +257,8 @@
 .featuredSummary {
   margin: clamp(10px, 1.4vh, 16px) 0 clamp(14px, 1.8vh, 20px);
   color: rgba(23, 57, 112, .72);
-  font-size: clamp(14px, 1.1vw, 17px);
-  line-height: 1.62;
+  font-size: clamp(16px, 1.32vw, 21px);
+  line-height: 1.6;
 }
 
 .featured dl {
@@ -271,16 +271,16 @@
 }
 
 .featured dl div { display: flex; flex-direction: column; gap: 3px; }
-.featured dt { color: rgba(23, 57, 112, .48); font-size: 12.5px; }
-.featured dd { margin: 0; color: #173970; font-size: clamp(15px, 1.25vw, 20px); font-weight: 700; }
+.featured dt { color: rgba(23, 57, 112, .48); font-size: clamp(14px, 1.15vw, 18px); }
+.featured dd { margin: 0; color: #173970; font-size: clamp(17px, 1.45vw, 24px); font-weight: 700; }
 
 /* 끊기지 않고 위로 올라가는 기사 흐름. 출처는 대표 사례에만 남긴다. */
 .streamWrap { display: flex; min-width: 0; min-height: 0; height: 100%; flex-direction: column; overflow: hidden; }
 
 .streamLabel {
-  margin: 0 0 12px;
+  margin: 0 0 13px;
   color: #d8543f;
-  font-size: clamp(16px, 1.3vw, 21px);
+  font-size: clamp(18px, 1.45vw, 24px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -319,7 +319,7 @@
 .streamCard p {
   margin: 0;
   color: #24303f;
-  font-size: clamp(15px, 1.25vw, 19px);
+  font-size: clamp(17px, 1.42vw, 22px);
   font-weight: 700;
   line-height: 1.4;
   letter-spacing: -0.032em;
@@ -327,10 +327,10 @@
 
 .streamCard small {
   display: block;
-  margin-top: 8px;
+  margin-top: 9px;
   line-height: 1.5;
-  color: rgba(23, 57, 112, .58);
-  font-size: clamp(13px, 1.06vw, 16px);
+  color: rgba(23, 57, 112, .6);
+  font-size: clamp(15px, 1.22vw, 19px);
 }
 
 .streamCard small b {
@@ -347,9 +347,9 @@
 .streamCard footer {
   display: flex;
   justify-content: space-between;
-  margin-top: 7px;
+  margin-top: 8px;
   color: rgba(23, 57, 112, .45);
-  font-size: 13.5px;
+  font-size: 15px;
 }
 
 @keyframes streamUp {
@@ -371,7 +371,7 @@
   inset: 0;
   opacity: 0;
   transform: translateY(20px) scale(.985);
-  transition: opacity 460ms ease, transform 520ms cubic-bezier(.22, .8, .28, 1);
+  transition: opacity 240ms ease, transform 260ms cubic-bezier(.22, .8, .28, 1);
   pointer-events: none;
   visibility: hidden;
 }
@@ -462,7 +462,7 @@
 .altCard[data-warn="true"] p { color: rgba(216, 84, 63, .82); font-weight: 600; }
 
 .altPunch {
-  margin: clamp(22px, 3vh, 34px) 0 0;
+  margin: clamp(40px, 5.4vh, 72px) 0 0;
   color: #173970;
   font-size: clamp(21px, 1.85vw, 31px);
   font-weight: 750;
@@ -555,24 +555,28 @@
 
 .outcome {
   display: flex;
+  min-height: clamp(150px, 20vh, 200px);
   flex-direction: column;
-  gap: 8px;
-  padding: clamp(15px, 1.5vw, 22px) clamp(16px, 1.6vw, 24px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.4vh, 16px);
+  padding: clamp(22px, 2.2vw, 34px) clamp(14px, 1.4vw, 22px);
   border: 1px solid rgba(72, 151, 219, .3);
-  border-radius: 14px;
+  border-radius: 18px;
   background: rgba(72, 151, 219, .06);
+  text-align: center;
 }
 
 .outcome strong {
   color: #173970;
-  font-size: clamp(19px, 1.7vw, 28px);
-  font-weight: 780;
+  font-size: clamp(24px, 2.2vw, 38px);
+  font-weight: 800;
   letter-spacing: -0.035em;
 }
 
 .outcome span {
-  color: rgba(23, 57, 112, .6);
-  font-size: clamp(13px, 1.05vw, 16px);
+  color: rgba(23, 57, 112, .62);
+  font-size: clamp(15px, 1.28vw, 20px);
   line-height: 1.45;
 }
 
@@ -1066,12 +1070,12 @@
 }
 
 .statusNote {
-  margin: clamp(24px, 3.2vh, 40px) 0 0;
+  margin: clamp(26px, 3.4vh, 42px) 0 0;
   color: #173970;
-  font-size: clamp(18px, 1.5vw, 25px);
-  font-weight: 650;
-  line-height: 1.55;
-  letter-spacing: -0.025em;
+  font-size: clamp(25px, 2.15vw, 36px);
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.03em;
 }
 
 .statusNote b { color: #d8543f; font-weight: 750; }
@@ -1113,10 +1117,25 @@
 .vsNote { margin: 4px 0 0; color: rgba(23, 57, 112, .42); font-size: clamp(12px, 1vw, 15px); }
 .vsNote sup { margin-left: 2px; color: #4897db; font-weight: 700; }
 
-/* 3페이지: 커버리지와 가격이 같은 자리에서 교대한다 */
-.solveSwap { position: relative; flex: 1; margin-top: clamp(18px, 2.4vh, 30px); min-height: 0; }
-.solveSwap .coverRow,
-.solveSwap .priceRow { margin-top: 0; height: 100%; }
+/* 새 내용이 가운데로 들어오고 앞의 것은 위로 밀리며 작아진다. */
+.solveStack {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(14px, 2vh, 26px);
+  min-height: 0;
+}
+
+.solveBlock {
+  transform-origin: 50% 50%;
+  transition: opacity 520ms ease, transform 560ms cubic-bezier(.22, .8, .28, 1);
+}
+
+.solveBlock[data-state="past"] { opacity: .38; transform: scale(.78); }
+
+.solveBlock .coverRow,
+.solveBlock .priceRow { margin-top: 0; padding-top: 0; border-top: 0; }
 
 /* 4페이지: 서비스가 도는 순서 */
 .flowRow {
@@ -1170,7 +1189,7 @@
   line-height: 1.55;
 }
 
-.flowWire { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; }
+.flowWire { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 6px; transform-origin: 0 50%; }
 .flowWire span { color: #4897db; font: 650 12px/1.2 ui-monospace, "SF Mono", monospace; }
 
 .flowWire i {

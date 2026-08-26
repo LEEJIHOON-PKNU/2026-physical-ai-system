@@ -4,6 +4,7 @@ import SwiftUI
 /// 숫자와 그래프는 두지 않는다. 큰 글씨 한 줄과 큰 버튼 두 개가 전부다.
 struct HomeView: View {
     @EnvironmentObject var feed: Feed
+    @State private var openDay = false
 
     private var r: Feed.Room { feed.room }
     private var alarm: Bool { r.kind == .fall_suspect }
@@ -23,7 +24,7 @@ struct HomeView: View {
 
                     if !feed.connected { Trouble(empty: feed.source.isEmpty) }
 
-                    NavigationLink { DayView() } label: {
+                    NavigationLink(isActive: $openDay) { DayView() } label: {
                         RowLink(icon: "clock", title: "오늘 하루 보기",
                                 sub: "언제 나가시고 언제 들어오셨는지")
                     }
@@ -49,6 +50,7 @@ struct HomeView: View {
             .navigationTitle(r.home)
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await feed.poll() }
+            .task { if Dev.screen == "day" { openDay = true } }
         }
     }
 }

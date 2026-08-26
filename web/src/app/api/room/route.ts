@@ -20,6 +20,22 @@ export async function GET(req: NextRequest) {
   await tick(m.id);
   const s = statusOf(m.id);
 
+  // 가족이 보고 싶은 건 경보만이 아니다. 나가시고 들어오신 것도 소식이다.
+  const line = statusTimeline(m.id, 24);
+  const comings = line
+    .map((p, i) => ({ p, prev: i > 0 ? line[i - 1].status : null }))
+    .filter(({ p, prev }) => prev !== null && p.status !== prev && (p.status === "away" || p.status === "active"))
+    .map(({ p }) => ({
+      id: `s_${Math.round(p.t)}`, t: p.t,
+      kind: p.status === "away" ? "went_out" : "came_home",
+      severity: "info", status: "resolved",
+      message: p.status === "away" ? "집을 비우셨어요" : "집에 들어오셨어요",
+    }));
+
+  const alerts = all<Alert>(
+    "SELECT id,t,kind,severity,status,message FROM alerts WHERE member=? AND status<>'false' ORDER BY t DESC LIMIT 20", m.id
+  ).map((a) => ({ id: a.id, t: a.t, kind: a.kind, severity: a.severity, status: a.status, message: a.message }));
+
   return json({
     home: m.home_name || "우리 집",
     status: s.status,                 // active | away | fall_risk | unknown
@@ -27,10 +43,8 @@ export async function GET(req: NextRequest) {
     updated: s.updated,
     online: s.online,
     nodes: s.hubs.reduce((n, h) => Math.max(n, h.nodes), 0),
-    events: all<Alert>(
-      "SELECT id,t,kind,severity,status,message FROM alerts WHERE member=? ORDER BY t DESC LIMIT 20", m.id
-    ).map((a) => ({ id: a.id, t: a.t, kind: a.kind, severity: a.severity, status: a.status, message: a.message })),
-    timeline: statusTimeline(m.id, 24),
+    events: [...alerts, ...comings].sort((a, b) => b.t - a.t).slice(0, 20),
+    timeline: line,
     t: now(),
   });
 }

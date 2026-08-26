@@ -11,8 +11,16 @@ import styles from "./review.module.css";
 
 const SLIDE_COUNT = 6;
 // 장마다 클릭 몇 번에 끝나는지. 2장은 대표 기사 -> 나머지 기사 두 단계다.
-const STEPS = [1, 1, 4, 2, 4, 2];
+const STEPS = [1, 1, 4, 3, 1, 2];
 const slideNames = ["팀", "표지", "사고", "해결", "구조", "학습"];
+
+/* 화면에 찍히는 쪽수. 2장 안에서 현황은 02, 기사부터 대안까지는 한 흐름이라 03 으로 묶는다. */
+const TOTAL_PAGES = 6;
+function pageNo(slide: number, step: number) {
+  if (slide <= 1) return slide;
+  if (slide === 2) return step === 0 ? 2 : 3;
+  return slide + 1;
+}
 
 // 실제로 기사를 확인하고 내용을 요약한 것만 싣는다. 제목만 보고 지어내지 않는다.
 const headlines = [
@@ -217,12 +225,12 @@ function IncidentSlide({ step }: { step: number }) {
     // 다른 장과 달리 옆에서 밀려 들어온 뒤 숫자만 한 번 더 커진다.
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-status]"));
     const slide = animate(cards, {
-      opacity: [0, 1], x: [-44, 0], duration: 680,
-      delay: stagger(130, { start: 160 }), ease: "out(5)",
+      opacity: [0, 1], x: [-44, 0], duration: 900,
+      delay: stagger(230, { start: 220 }), ease: "out(5)",
     });
     const pop = animate(Array.from(root.querySelectorAll<HTMLElement>("[data-status] strong")), {
-      scale: [.72, 1], duration: 560,
-      delay: stagger(130, { start: 300 }), ease: "out(6)",
+      scale: [.72, 1], duration: 720,
+      delay: stagger(230, { start: 420 }), ease: "out(6)",
     });
     return () => { slide.revert(); pop.revert(); };
   }, [step]);
@@ -233,7 +241,7 @@ function IncidentSlide({ step }: { step: number }) {
     if (!shown || !root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const run = animate(Array.from(root.querySelectorAll<HTMLElement>("[data-alt-card]")), {
       opacity: [0, 1], y: [34, 0], scale: [.94, 1],
-      duration: 620, delay: stagger(110, { start: 240 }), ease: "out(5)",
+      duration: 820, delay: stagger(210, { start: 320 }), ease: "out(5)",
     });
     return () => { run.revert(); };
   }, [shown]);
@@ -272,8 +280,7 @@ function IncidentSlide({ step }: { step: number }) {
               </article>
             </div>
             <p className={styles.statusNote} data-status>
-              적외선 감지기가 아는 것은 <b>앞을 지나갔다</b> 하나뿐입니다.
-              쓰러져 움직이지 않으면 빈 방과 신호가 같아서, 사람이 가 봐야 압니다.
+              움직였는지 아닌지만 압니다.<br /><b>걷는지, 앉았는지, 쓰러졌는지는 구분하지 못합니다.</b>
             </p>
           </div>
         </div>
@@ -282,7 +289,7 @@ function IncidentSlide({ step }: { step: number }) {
           <div className={styles.incidentStage}>
             <article className={styles.featured} data-anime>
               <header><span>대표 사례</span><span>서울신문 · 2025.12.07</span></header>
-              <h3>홈캠 12만 대가 뚫렸고, 안방 영상은 건당 10달러에 팔렸습니다.</h3>
+              <h3>홈캠 12만 대가 뚫렸고,<br />안방 영상은 건당 10달러에 팔렸습니다.</h3>
               <p className={styles.featuredSummary}>
                 집 안을 보려고 단 홈캠 12만여 대가 해킹됐습니다. 찍힌 안방 영상은 해외 사이트에서
                 건당 10~15달러에 거래됐고, 성착취물로 만들어져 유포됐습니다.
@@ -341,21 +348,31 @@ const outcomes = [
   { name: "수면", detail: "자는 중인지 뒤척이는지" },
 ];
 
+/** 새로 붙는 층. 뜨는 동작만 맡고, 작아지고 흐려지는 것은 CSS 가 한다. */
+function SolveBlock({ state, children }: { state: "active" | "past"; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ref.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    const run = animate(el, {
+      opacity: [0, 1], y: [34, 0], duration: 620, ease: "out(4)",
+      // 인라인 값이 남으면 아래 past 규칙(작아지고 흐려지기)을 덮어쓴다.
+      onComplete: () => { el.style.opacity = ""; el.style.transform = ""; el.style.translate = ""; },
+    });
+    return () => { run.revert(); };
+  }, []);
+  return <div className={styles.solveBlock} data-state={state} ref={ref}>{children}</div>;
+}
+
 function SolutionSlide({ step }: { step: number }) {
   const cards = useRef<HTMLDivElement>(null);
 
-  // 다섯 가지가 하나씩 일어선다. 앞 장의 카드 세 장과 수를 대비시키는 게 목적이다.
   useEffect(() => {
     const root = cards.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const run = animate(Array.from(root.querySelectorAll<HTMLElement>("[data-outcome]")), {
-      opacity: [0, 1],
-      y: [46, 0],
-      rotateX: [-26, 0],
-      scale: [.94, 1],
-      duration: 760,
-      delay: stagger(130, { start: 220 }),
-      ease: "out(5)",
+      opacity: [0, 1], y: [46, 0], rotateX: [-26, 0], scale: [.94, 1],
+      duration: 900, delay: stagger(230, { start: 260 }), ease: "out(5)",
     });
     return () => { run.revert(); };
   }, []);
@@ -364,55 +381,64 @@ function SolutionSlide({ step }: { step: number }) {
     <div className={styles.solve}>
       <h2 className={styles.slideTitle} data-anime>그 빈자리를, <em>GroundingSense</em>가 채웁니다.</h2>
 
-      <div className={styles.outcomes} ref={cards}>
-        {outcomes.map((o) => (
-          <div className={styles.outcome} key={o.name} data-outcome>
-            <strong>{o.name}</strong>
-            <span>{o.detail}</span>
+      <div className={styles.solveStack}>
+        {/* 1단계 · 무엇을 아는가 */}
+        <SolveBlock state={step === 0 ? "active" : "past"}>
+          <div className={styles.outcomes} ref={cards}>
+            {outcomes.map((o) => (
+              <div className={styles.outcome} key={o.name} data-outcome>
+                <strong>{o.name}</strong>
+                <span>{o.detail}</span>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </SolveBlock>
 
-      <div className={styles.solveSwap}>
-        <div className={styles.swapLayer} data-on={step === 0}>
-          <div className={styles.coverRow}>
-            <div className={styles.coverText}>
-              <p className={styles.coverLead}>노드 4대면 집 하나가 통째로 들어옵니다.</p>
-              <div className={styles.coverStat}>
-                <strong>25 m²</strong>
-                <span>전용 26 m² 임대주택이 이 안에 들어옵니다<sup>*</sup></span>
+        {/* 2단계 · 얼마나 넓게 */}
+        {step >= 1 && (
+          <SolveBlock state={step === 1 ? "active" : "past"}>
+            <div className={styles.coverRow}>
+              <div className={styles.coverText}>
+                <p className={styles.coverLead}>노드 4대면 집 하나가 통째로 들어옵니다.</p>
+                <div className={styles.coverStat}>
+                  <strong>25 m²</strong>
+                  <span>전용 26 m² 임대주택이 이 안에 들어옵니다<sup>*</sup></span>
+                </div>
+                <p className={styles.coverFoot2}><b>*</b>레이더 감지 거리 0.75~5 m 규격에서 잡은 설치 기준</p>
               </div>
-              <p className={styles.coverFoot2}><b>*</b>레이더 감지 거리 0.75~5 m 규격에서 잡은 설치 기준</p>
+              <figure className={styles.planFigure}><FloorPlan /></figure>
             </div>
-            <figure className={styles.planFigure}><FloorPlan /></figure>
-          </div>
-        </div>
+          </SolveBlock>
+        )}
 
-        <div className={styles.swapLayer} data-on={step >= 1}>
-          <div className={styles.priceRow}>
-            <div className={styles.priceMain}>
-              <div><strong><CountUp to={2.4} active={step >= 1} decimals={1} />만 원</strong><span>노드 1대</span></div>
-              <div><strong>약 <CountUp to={10} active={step >= 1} />만 원</strong><span>4대 한 세트</span></div>
-            </div>
-            <div className={styles.vs}>
-              <div className={styles.vsRow} data-us="false">
-                <span className={styles.vsName}>기존 센서로 같은 집</span>
-                <i style={{ width: "100%" }} />
-                <b>208,500원</b>
-                <small>아는 것 2가지</small>
+        {/* 3단계 · 얼마에 */}
+        {step >= 2 && (
+          <SolveBlock state="active">
+            <div className={styles.priceRow}>
+              <div className={styles.priceMain}>
+                <div><strong><CountUp to={2.4} active={step >= 2} decimals={1} />만 원</strong><span>노드 1대</span></div>
+                <div><strong>약 <CountUp to={10} active={step >= 2} />만 원</strong><span>4대 한 세트</span></div>
               </div>
-              <div className={styles.vsRow} data-us="true">
-                <span className={styles.vsName}>GroundingSense</span>
-                <i style={{ width: "48%" }} />
-                <b>약 100,000원</b>
-                <small>아는 것 5가지</small>
+              <div className={styles.vs}>
+                <div className={styles.vsRow} data-us="false">
+                  <span className={styles.vsName}>기존 센서로 같은 집</span>
+                  <i style={{ width: "100%" }} />
+                  <b>208,500원</b>
+                  <small>아는 것 2가지</small>
+                </div>
+                <div className={styles.vsRow} data-us="true">
+                  <span className={styles.vsName}>GroundingSense</span>
+                  <i style={{ width: "48%" }} />
+                  <b>약 100,000원</b>
+                  <small>아는 것 5가지</small>
+                </div>
+                <p className={styles.vsNote}>
+                  방 3곳에 모션 센서, 문 2곳에 문열림 센서를 달았을 때 기준<sup>*</sup>
+                </p>
               </div>
-              <p className={styles.vsNote}>
-                방 3곳에 모션 센서, 문 2곳에 문열림 센서를 달았을 때 기준<sup>*</sup>
-              </p>
             </div>
-          </div>
-        </div>
+          </SolveBlock>
+        )}
       </div>
     </div>
   );
@@ -433,7 +459,24 @@ const flow = [
     wire: null },
 ];
 
-function ArchitectureSlide({ step }: { step: number }) {
+function ArchitectureSlide() {
+  const row = useRef<HTMLDivElement>(null);
+
+  // 클릭하지 않아도 카드가 하나씩 이어서 뜬다.
+  useEffect(() => {
+    const root = row.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const steps = animate(Array.from(root.querySelectorAll<HTMLElement>("[data-flow]")), {
+      opacity: [0, 1], y: [30, 0], scale: [.95, 1],
+      duration: 760, delay: stagger(400, { start: 300 }), ease: "out(5)",
+    });
+    const wires = animate(Array.from(root.querySelectorAll<HTMLElement>("[data-flowwire]")), {
+      opacity: [0, 1], scaleX: [0, 1],
+      duration: 520, delay: stagger(400, { start: 620 }), ease: "out(4)",
+    });
+    return () => { steps.revert(); wires.revert(); };
+  }, []);
+
   return (
     <div className={styles.arch}>
       <div className={styles.archHead}>
@@ -441,20 +484,20 @@ function ArchitectureSlide({ step }: { step: number }) {
         <p data-anime>실제 서비스가 도는 순서입니다</p>
       </div>
 
-      <div className={styles.flowRow}>
+      <div className={styles.flowRow} ref={row}>
         {flow.map((f, i) => (
           <div className={styles.flowCell} key={f.tag}>
-            <Reveal at={i} step={step} className={styles.flowStep}>
+            <div className={styles.flowStep} data-flow>
               <span className={styles.flowNo}>{i + 1}</span>
               <strong>{f.tag}</strong>
               <span className={styles.flowWho}>{f.who}</span>
               <p>{f.line}</p>
-            </Reveal>
+            </div>
             {f.wire && (
-              <Reveal at={i + 1} step={step} className={styles.flowWire}>
+              <div className={styles.flowWire} data-flowwire>
                 <span>{f.wire}</span>
                 <i aria-hidden="true" />
-              </Reveal>
+              </div>
             )}
           </div>
         ))}
@@ -614,7 +657,7 @@ export function ReviewDeck() {
     <CoverSlide key="cover" />,
     <IncidentSlide key="incident" step={step} />,
     <SolutionSlide key="solve" step={step} />,
-    <ArchitectureSlide key="arch" step={step} />,
+    <ArchitectureSlide key="arch" />,
     <DatasetSlide key="data" step={step} />,
   ][slide];
 
@@ -647,7 +690,7 @@ export function ReviewDeck() {
       {/* 표지가 01 이다. 팀 소개는 번호 밖이고, 표지는 번호를 갖되 화면에만 감춘다. */}
       {started && slide > 1 && (
         <div className={`${shell.slideCounter} ${styles.counterBottom}`}>
-          <b>{String(slide).padStart(2, "0")}</b><span>/</span><span>{String(SLIDE_COUNT - 1).padStart(2, "0")}</span>
+          <b>{String(pageNo(slide, step)).padStart(2, "0")}</b><span>/</span><span>{String(TOTAL_PAGES).padStart(2, "0")}</span>
         </div>
       )}
 

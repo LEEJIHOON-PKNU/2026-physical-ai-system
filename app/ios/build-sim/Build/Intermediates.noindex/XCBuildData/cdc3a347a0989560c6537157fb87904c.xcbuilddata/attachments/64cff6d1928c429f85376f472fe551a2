@@ -1,0 +1,199 @@
+{
+  "" : {
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCare-primary.dia",
+    "emit-module-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCare-primary-emit-module.d",
+    "emit-module-diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCare-primary-emit-module.dia",
+    "pch" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCare-primary-Bridging-header.pch",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCare-primary.swiftdeps"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Config.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Config~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/ConnectSheet.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ConnectSheet~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/DayView.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DayView~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Design.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Design~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Dev.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Dev~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/DeviceView.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/DeviceView~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Discovery.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Discovery~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Feed.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Feed~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/GroundingCareApp.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/GroundingCareApp~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/HomeView.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HomeView~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/HubClient.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/HubClient~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/LiveActivityManager.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveActivityManager~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/LivePreviewView.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LivePreviewView~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Notifier.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Notifier~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/ProvisioningView.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/ProvisioningView~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/SettingsView.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/SettingsView~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Shared/LiveViews.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/LiveViews~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Shared/Models.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Models~partial.swiftmodule"
+  },
+  "/Users/ijihun/grounding/app/ios/GroundingCare/Words.swift" : {
+    "const-values" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.swiftconstvalues",
+    "dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.d",
+    "diagnostics" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.dia",
+    "index-unit-output-path" : "/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.o",
+    "llvm-bc" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.bc",
+    "object" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.o",
+    "swift-dependencies" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words.swiftdeps",
+    "swiftmodule" : "/Users/ijihun/grounding/app/ios/build-sim/Build/Intermediates.noindex/GroundingCare.build/Debug-iphonesimulator/GroundingCare.build/Objects-normal/arm64/Words~partial.swiftmodule"
+  }
+}

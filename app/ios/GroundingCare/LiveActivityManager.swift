@@ -11,6 +11,14 @@ final class LiveActivityManager {
     private var activity: Activity<CareActivityAttributes>?
     #endif
 
+    var running: Bool {
+        #if os(iOS) && canImport(ActivityKit)
+        return activity != nil
+        #else
+        return false
+        #endif
+    }
+
     func start(home: String = "우리 집") {
         #if os(iOS) && canImport(ActivityKit)
         guard ActivityAuthorizationInfo().areActivitiesEnabled, activity == nil else { return }
@@ -25,6 +33,16 @@ final class LiveActivityManager {
         guard let activity else { return }
         let st = CareActivityAttributes.ContentState(state: s.state.rawValue, activity: s.activity, motion: s.motion_index, updated: Date())
         Task { await activity.update(ActivityContent(state: st, staleDate: Date().addingTimeInterval(120))) }
+        #endif
+    }
+
+    /// 화면이 보는 값 그대로 잠금화면에 올린다. 켜져 있지 않으면 켠다.
+    func apply(kind: String, home: String) {
+        #if os(iOS) && canImport(ActivityKit)
+        if activity == nil { start(home: home) }
+        guard let activity else { return }
+        let st = CareActivityAttributes.ContentState(state: kind, activity: "", motion: 0, updated: Date())
+        Task { await activity.update(ActivityContent(state: st, staleDate: Date().addingTimeInterval(300))) }
         #endif
     }
 

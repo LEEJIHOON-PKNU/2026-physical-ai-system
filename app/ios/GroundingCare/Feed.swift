@@ -76,10 +76,36 @@ final class Feed: ObservableObject {
             updated: p.updated,
             nodes: p.nodes,
             events: p.events.map { .init(id: $0.id, t: $0.t, kind: $0.kind, text: $0.message) },
-            day: p.timeline.map { .init(t: $0.t, kind: Self.kind(fromCare: $0.status)) }
+            day: Self.buckets(p.timeline.map { (t: $0.t, kind: Self.kind(fromCare: $0.status)) })
         )
         announce()
         lastError = nil
+    }
+
+    /// 상태가 자주 튀면 띠가 바코드처럼 보인다. 하루를 48칸으로 묶고
+    /// 칸마다 가장 오래 있었던 상태로 칠한다.
+    private static func buckets(_ pts: [(t: Double, kind: RoomStateKind)], count: Int = 48) -> [Room.Slice] {
+        guard let first = pts.first?.t, let last = pts.last?.t, last > first else {
+            return pts.map { .init(t: $0.t, kind: $0.kind) }
+        }
+        let width = (last - first) / Double(count)
+        var out: [Room.Slice] = []
+        for i in 0..<count {
+            let a = first + Double(i) * width, b = a + width
+            let inside = pts.filter { $0.t >= a && $0.t < b }
+            let kind: RoomStateKind
+            if inside.isEmpty {
+                kind = out.last?.kind ?? .absent          // 값이 없으면 앞 칸을 이어 간다
+            } else if inside.contains(where: { $0.kind == .fall_suspect }) {
+                kind = .fall_suspect                      // 위험은 한 번이라도 있으면 보여 준다
+            } else {
+                var tally: [RoomStateKind: Int] = [:]
+                inside.forEach { tally[$0.kind, default: 0] += 1 }
+                kind = tally.max { $0.value < $1.value }?.key ?? .absent
+            }
+            out.append(.init(t: a, kind: kind))
+        }
+        return out
     }
 
     /// 서비스는 상태를 세 가지로 줄여서 준다. 화면 쪽 이름으로 되돌린다.
@@ -115,6 +141,8 @@ final class Feed: ObservableObject {
         if room.kind == .fall_suspect && lastKind != .fall_suspect {
             Notifier.fallAlertSimple()
         }
+        // 잠금화면에도 같은 값을 올린다. 폰을 켜지 않아도 보인다.
+        if connected { LiveActivityManager.shared.apply(kind: room.kind.rawValue, home: room.home) }
         lastKind = room.kind
     }
 
