@@ -1,27 +1,29 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "GroundingSense",
-  description: "Wi-Fi CSI + mmWave 비접촉 생활·건강 모니터링 대시보드",
+  title: "GroundingSense 케어",
+  description: "카메라 없이 집 안의 상태를 확인하고, 낙상이 감지되면 경보와 신고까지 이어 주는 비접촉 돌봄 서비스",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "GroundingSense" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  formatDetection: { telephone: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b7a55",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className="h-full antialiased">
-      <body className="min-h-full bg-slate-950 text-slate-100">
-        <nav className="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3 text-sm">
-            <Link href="/" className="font-bold tracking-tight">Grounding<span className="text-sky-400">Sense</span></Link>
-            <Link href="/" className="text-slate-300 hover:text-white">대시보드</Link>
-            <Link href="/collect" className="text-slate-300 hover:text-white">데이터 수집</Link>
-            <Link href="/present" className="text-slate-300 hover:text-white">발표 모드</Link>
-            <span className="ml-auto text-xs text-slate-500">PKNU Physical AI · Team Grounding</span>
-          </div>
-        </nav>
-        <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
-      </body>
+      <body className="min-h-full bg-[#f2f5f8] text-slate-900">{children}</body>
     </html>
   );
 }

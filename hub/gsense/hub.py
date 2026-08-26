@@ -22,6 +22,7 @@ QUICK_MIN_S, QUICK_MAX_S = 2.0, 60.0   # clip length bounds for quick capture
 SESSION_WAIT_S = 8.0      # how long a page-started session waits for the first CSI link before giving up
 PAUSE_AFTER_S = 2.0       # a protocol pauses once the signal has been gone this long (blips do not pause)
 from .collector import local_ip, start_beacon, start_udp
+from .cloud import CloudLink
 from .db import DB
 from .inference import Engine, RoomState
 from .mqtt_bridge import Bridge
@@ -57,6 +58,8 @@ class Hub:
         self._camera_warned = False
         self._quick_last_t1 = 0.0
         self._quick_lock = threading.Lock()
+        # 라우터를 통해 케어 사이트로 상태를 올린다 (GS_CLOUD_URL / GS_CLOUD_KEY).
+        self.cloud = CloudLink(fw="lab")
         self.events_path = Path(C.DATA_DIR) / "events.jsonl"
         self.events_path.parent.mkdir(parents=True, exist_ok=True)
         self._load_events()
@@ -113,6 +116,8 @@ class Hub:
             pass
         if self.bridge:
             self.bridge.publish_event(ev)
+        if self.cloud.enabled and severity in ("warning", "critical"):
+            self.cloud.push_event(kind, severity, message, self.last_state.state, self._nodes_online())
         self._broadcast({"type": "event", "event": ev})
         return ev
 
@@ -134,8 +139,12 @@ class Hub:
             self.db.add_vital(sid, t, v.as_dict())
         self._broadcast({"type": "vital", "t": t, "node": node_id, "vital": v.as_dict()})
 
+    def _nodes_online(self) -> int:
+        return sum(1 for n in self.store.nodes.values() if time.time() - n.last_seen < 5)
+
     def _after_step(self, st: RoomState) -> None:
         self.last_state = st
+        self.cloud.push_state(st.state, self._nodes_online())
         d = st.as_dict()
         self.state_hist.append((st.t, st.state, st.activity, st.motion_index))
         if st.state != self._prev_state:

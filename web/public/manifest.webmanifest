@@ -1,0 +1,22 @@
+{
+  "name": "GroundingSense 케어",
+  "short_name": "GroundingSense",
+  "description": "카메라 없이 집 안 상태를 확인하고 낙상 시 경보와 신고를 받는 앱",
+  "lang": "ko",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fa",
+  "theme_color": "#0b7a55",
+  "categories": ["health", "medical", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "긴급 신고", "short_name": "긴급 신고", "url": "/?emergency=1", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "회원 정보", "short_name": "회원 정보", "url": "/account" }
+  ]
+}

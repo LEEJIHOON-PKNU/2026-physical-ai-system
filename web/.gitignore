@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# 케어 서버가 쓰는 SQLite 파일 (회원 · 알림 · 신고)
+/.data

@@ -6,11 +6,13 @@ import { Timeline } from "@/components/Timeline";
 import { Waterfall } from "@/components/Waterfall";
 import { useHub } from "@/lib/useHub";
 import { HubSettings } from "@/components/HubSettings";
+import { ToolsShell } from "@/components/ToolsShell";
 
-export default function Dashboard() {
+export default function SystemDashboard() {
   const hub = useHub();
   const nodes = Object.values(hub.nodes).sort((a, b) => a.node_id - b.node_id);
   return (
+    <ToolsShell>
     <div className="space-y-4">
       <StateHero state={hub.state} connected={hub.connected} />
       <div className="grid gap-4 lg:grid-cols-3">
@@ -29,6 +31,7 @@ export default function Dashboard() {
         </div>
       </div>
     </div>
+    </ToolsShell>
   );
 }
 

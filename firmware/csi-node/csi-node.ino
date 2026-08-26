@@ -41,6 +41,7 @@
 #include "hub_prov.h"
 #include "ld2410c.h"
 #include "notify.h"
+#include "cloud.h"
 #include "edge_model.h"
 
 // v0.7: per-board values are runtime values now -- nothing per board is compiled in.
@@ -656,7 +657,8 @@ void publishHubStateMqtt() {
 
 // push notifications for new warning/critical events (hub only)
 void notifyNewEvents() {
-  if (!notify::enabled() || !wifiUp) return;
+  if (!wifiUp) return;
+  if (!notify::enabled() && !cloud::enabled()) return;
   // events are newest-first; walk back to the last one we sent
   int n = fusion::eventCount(); int pending[8]; int np = 0;
   for (int i = 0; i < n && np < 8; i++) { const fusion::Event* e = fusion::event(i); if (!e || e->id == lastNotifiedId) break; pending[np++] = i; }
@@ -666,7 +668,9 @@ void notifyNewEvents() {
     if (!push) continue;
     char txt[96]; fusion::eventText(*e, txt, sizeof(txt));
     char title[48]; snprintf(title, sizeof(title), "GroundingSense %s", e->severity == 2 ? "긴급" : (e->severity == 1 ? "주의" : "알림"));
-    notify::send(e->severity, e->kind, title, txt);
+    if (notify::enabled()) notify::send(e->severity, e->kind, title, txt);
+    cloud::event(fusion::eventKind(e->kind), fusion::eventSeverity(e->severity), txt,
+                 fusion::stateName(fusion::state().state), fusion::state().nodes_online, FW_VERSION);
   }
 }
 
@@ -694,6 +698,7 @@ void hubSecondTick(uint32_t now) {
   sx.cadence_e2 = (uint16_t)fminf(65535.0f, s.cadence_hz * 100.0f); sx.still_s = (uint16_t)(s.still_s > 65535 ? 65535 : s.still_s); sx.sleep_min = s.sleep_min; sx.inactivity_min = s.inactivity_min;
   net::broadcastStateX(sx);
   publishHubStateMqtt();
+  cloud::tick(fusion::stateName(s.state), s.nodes_online, FW_VERSION);
   notifyNewEvents();
   mirroredState = s.state; mirroredAlert = s.alert; mirroredMs = now;
   if (fusion::armed() != armedSaved) { armedSaved = fusion::armed(); prefs.putBool("armed", armedSaved); }
@@ -791,6 +796,7 @@ void setup() {
 #if GS_HUB
   net::onRaw(onRelayedRaw);
   notify::begin(NTFY_TOPIC, TELEGRAM_TOKEN, TELEGRAM_CHAT_ID, WEBHOOK_URL);
+  cloud::begin(GS_CLOUD_URL, GS_CLOUD_KEY);   // 공유기를 통해 케어 사이트로 상태를 올린다
 #ifdef ZONE_NAME
   fusion::setZoneName(NODE_ID, ZONE_NAME);
 #endif

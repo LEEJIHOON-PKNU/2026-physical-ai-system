@@ -5,6 +5,7 @@
 #include "espnow_net.h"
 #include "edge_model.h"
 #include "notify.h"
+#include "cloud.h"
 #include "hub_setup.h"
 #include <WiFi.h>
 #include <WebServer.h>
@@ -36,6 +37,7 @@ button{background:#0f8b8d;color:#fff;border:0;border-radius:8px;padding:8px 12px
 <div class="c"><h3>노드</h3><div id="nodes"></div></div>
 <div class="c"><h3>동작</h3><button onclick="post('/api/calibrate')">빈 방 기준선 지금 잡기 (보통 자동)</button><button onclick="rec(1)">서버 주소 직접 입력</button><button class="r" onclick="rec(0)">서버 전송 중지</button><button id="arm" onclick="arm()">경계 모드</button><button onclick="sleepmode()">수면 추적: <span id="slm">auto</span></button><div class="m" id="rec"></div><div class="m" id="cal"></div></div>
 <div class="c"><h3>이벤트</h3><div id="ev"></div></div>
+<div class="c"><h3>케어 사이트 연결</h3><div class="m">이 값을 넣으면 허브가 공유기를 통해 상태를 올립니다. 그때부터 폰이 집 Wi-Fi 밖에 있어도 상태와 낙상 경보를 받습니다. 값은 케어 사이트의 내 정보 &gt; 허브 연결에서 복사합니다.</div><div class="m" id="cl"></div><button onclick="cloud()">주소와 키 넣기</button><button class="r" onclick="cloudOff()">연결 끊기</button></div>
 <div class="c"><h3>Wi-Fi 바꾸기 (학교·새 집)</h3><div class="m">다른 곳으로 가져가기 전에 여기서 그곳 Wi-Fi를 미리 넣어 두세요. 현장에서는 폰 앱(블루투스) 또는 Wi-Fi 'GroundingSense-Setup'으로도 됩니다.</div><a href="/setup"><button>Wi-Fi 설정 열기</button></a></div>
 <div class="m">링크·타임라인·그래프는 Next.js 대시보드(web/)에서. 이 페이지는 허브 보드가 직접 서비스합니다.</div>
 </div><script>
@@ -50,12 +52,15 @@ const C={0:'기본값',1:'버튼으로 설정',2:'자동(레이더가 빈 방 �
 const A={empty:'비어 있음',still:'가만히 있음',walk:'걷는 중',run:'뛰는 중',lie:'눕기',sit:'앉기',fall:'낙상'},SL={awake:'깨어 있음',resting:'휴식',asleep:'수면 중',restless:'뒤척임'};
 document.getElementById('vt').textContent=`활동 ${A[s.activity]||s.activity} · 호흡 ${s.vitals.bpm?s.vitals.bpm.toFixed(1)+'회/분':'—'} · 걸음 ${s.cadence_hz?s.cadence_hz.toFixed(1)+'Hz':'—'} · 구역 ${s.zone.name||'—'} · 인원 ${s.people>=2?'2+':s.people} · 수면 ${SL[s.sleep.state]||''}${s.sleep.minutes?' '+s.sleep.minutes+'분':''}${s.armed?' · 경계 중':''}${s.intrusion?' · 침입 의심!':''}`;
 const ab=document.getElementById('arm');ab.textContent=s.armed?'경계 해제':'경계 모드';ab.className=s.armed?'r':'';document.getElementById('slm').textContent=s.sleep.mode;}catch(e){document.getElementById('sn').textContent='허브 연결 끊김'}}
+async function cloudTick(){try{const c=await j('/api/cloud');document.getElementById('cl').textContent=c.enabled?`연결됨 → ${c.url} · 보낸 횟수 ${c.sent} · 실패 ${c.failed}${c.last_error?' · '+c.last_error:''}`:'아직 연결하지 않았습니다';}catch(e){}}
+async function cloud(){const url=prompt('보내는 주소',localStorage.gsurl||'https://groundingsense.vercel.app/api/ingest');if(!url)return;const key=prompt('허브 연결 키 (hub_ 로 시작)',localStorage.gskey||'');if(!key)return;localStorage.gsurl=url;localStorage.gskey=key;await post('/api/cloud',{url,key});cloudTick()}
+async function cloudOff(){await post('/api/cloud',{url:'',key:''});cloudTick()}
 async function arm(){const s=await j('/api/state');await post('/api/arm',{armed:!s.armed});tick()}
 async function sleepmode(){const s=await j('/api/state');const m={auto:'on',on:'off',off:'auto'}[s.sleep.mode]||'auto';await post('/api/sleep_mode',{mode:m});tick()}
 async function nodes(){try{const n=await j('/api/nodes');const el=document.getElementById('nodes');el.innerHTML='';Object.values(n.nodes).sort((a,b)=>a.node_id-b.node_id).forEach(x=>{const r=x.radar;const bars=r?`<div class="b">${r.gates_m.map((v,i)=>`<i style="height:${Math.min(100,v)}%"></i><i class="s" style="height:${Math.min(100,r.gates_s[i])}%"></i>`).join('')}</div>`:'';
 el.insertAdjacentHTML('beforeend',`<div class="n"><div><b>${x.name}</b> ${x.role==='hub'?'(허브)':''}${x.id_clash?' ⚠ 남의 보드':''}<br><span class="m">${x.online?'online':'offline'} · ${x.ip||''} · ${x.mac?'…'+x.mac.slice(-5):''} · ${x.stats&&x.stats.bat_mv?(x.stats.bat_mv/1000).toFixed(2)+' V':'USB'}</span></div><div style="min-width:140px">${r?`레이더 ${['없음','이동','정지','이동+정지'][r.state]} ${r.det_cm} cm`:'레이더 -'}${bars}</div></div>`)})}catch(e){}}
 async function ev(){try{const es=await j('/api/events?limit=20');const el=document.getElementById('ev');el.innerHTML=es.length?'':'<div class="m">이벤트 없음</div>';es.forEach(e=>el.insertAdjacentHTML('beforeend',`<div class="e ${e.severity}">${e.iso.slice(11,19)} ${e.message} ${(!e.ack&&e.severity!=='info')?`<button onclick="post('/api/events/${e.id}/ack')">확인</button>`:''}</div>`))}catch(e){}}
-tick();nodes();ev();setInterval(tick,1000);setInterval(nodes,2000);setInterval(ev,5000);
+tick();nodes();ev();cloudTick();setInterval(tick,1000);setInterval(nodes,2000);setInterval(ev,5000);setInterval(cloudTick,5000);
 </script></body></html>)HTML";
 
 void cors() {
@@ -259,6 +264,20 @@ void h_setup_save() {                                      // form POST from /se
   if (g_wifi_cb) g_wifi_cb(ssid.c_str(), pass.c_str());
   cors(); g_server->send(200, "text/html", String("<!doctype html><meta charset=utf-8><body style='font-family:sans-serif;padding:24px'><h2>저장됨: ") + ssid + "</h2><p>허브가 30초 안에 이 Wi-Fi로 옮겨 갑니다. 새 네트워크에서 <b>http://groundingsense.local/</b> 로 다시 접속하세요. (연결에 실패하면 1분 뒤 폰 설정용 Wi-Fi 'GroundingSense-Setup' 과 블루투스 설정이 열립니다)</p></body>");
 }
+// 케어 사이트 연결. 펌웨어를 다시 굽지 않고 주소와 키를 넣는다 (NVS 저장).
+void h_cloud_get() {
+  JsonDocument d; d["enabled"] = cloud::enabled(); d["url"] = cloud::url();
+  d["key_set"] = *cloud::key() != 0; d["sent"] = cloud::sent(); d["failed"] = cloud::failed();
+  d["last_ok_s"] = cloud::lastOkMs() ? (millis() - cloud::lastOkMs()) / 1000 : -1;
+  d["last_error"] = cloud::lastError();
+  send_json(d);
+}
+void h_cloud_set() {
+  JsonDocument in; if (deserializeJson(in, g_server->arg("plain"))) { JsonDocument e; e["ok"] = false; send_json(e, 400); return; }
+  const char* url = in["url"] | ""; const char* key = in["key"] | "";
+  bool ok = cloud::configure(url, key);
+  JsonDocument d; d["ok"] = ok; d["enabled"] = cloud::enabled(); d["url"] = cloud::url(); send_json(d, ok ? 200 : 500);
+}
 void h_wifi_scan() { setupap::rescan(); JsonDocument d; d["ok"] = true; send_json(d); }
 void h_notfound() {
   if (g_server->method() == HTTP_OPTIONS) { cors(); g_server->send(204); return; }
@@ -304,6 +323,8 @@ void start(uint8_t node_id, const char* fw) {
   g_server->on("/save", HTTP_POST, h_setup_save);
   g_server->on("/api/wifi", HTTP_POST, h_setup_save);
   g_server->on("/api/wifi/scan", HTTP_POST, h_wifi_scan);
+  g_server->on("/api/cloud", HTTP_GET, h_cloud_get);
+  g_server->on("/api/cloud", HTTP_POST, h_cloud_set);
   g_server->onNotFound(h_notfound);
   g_server->begin();
   if (MDNS.begin("groundingsense")) MDNS.addService("http", "tcp", 80);

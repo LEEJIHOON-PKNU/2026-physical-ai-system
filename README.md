@@ -18,8 +18,9 @@ PKNU 피지컬 AI 시스템 개발 프로젝트 · Team Grounding
 | 모델 설계 · 후보 비교 | [docs/DL_MODEL_DESIGN.md](docs/DL_MODEL_DESIGN.md) · [ml/models/MODELS.md](ml/models/MODELS.md) | 데이터 → 규칙 → 결정 트리 → 서버 모델 동물원 8종(트리·SVM·MLP·PyTorch) 같은 기준으로 벤치마크 |
 | 펌웨어 기술 상세 (API·무선 메시지) | [firmware/csi-node/README.md](firmware/csi-node/README.md) | v0.7 구조, 로그 읽는 법, 문제 해결 |
 | 서버(랩 스테이션) | [hub/README.md](hub/README.md) | 비콘·요약 패킷·API·DB |
-| iPhone 앱 (대시보드·알림·Live Activity, 선택) | [app/ios/README.md](app/ios/README.md) | Xcode로 설치 (무료 서명은 7일) |
-| 웹 대시보드 | [web/README.md](web/README.md) | Next.js |
+| iPhone 앱 (선택) | [app/ios/README.md](app/ios/README.md) | 케어 사이트에 붙는 앱. 잠금화면 경보는 홈 화면에 추가한 웹 앱이 맡는다 |
+| **케어 서비스 (회원·경보·신고)** | **[docs/CARE.md](docs/CARE.md)** | 허브가 공유기로 상태를 올리고, 낙상이면 잠금화면까지 경보가 간다. 주소가 담긴 신고서 자동 작성 |
+| 웹 화면 구조 | [web/README.md](web/README.md) | 케어 화면 + 장비 화면, API 목록 |
 | 케이스 출력 | [enclosure/print/README.md](enclosure/print/README.md) | Bambu A1 mini, PETG |
 | 완성형 기판 v4 · 부품 | [pcb/v4/README.md](pcb/v4/README.md) · [bom/BOM.md](bom/BOM.md) | JLCPCB PCBA |
 | 기능 목록 (CSI·레이더로 뽑아내는 것) | [docs/FEATURES.md](docs/FEATURES.md) | 재실·활동·낙상·호흡·수면·구역·인원·자동 보정… |

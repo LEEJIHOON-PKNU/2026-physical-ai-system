@@ -9,6 +9,23 @@ enum Notifier {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 
+    /// 케어 사이트가 알려 준 낙상. 앱이 열려 있거나 백그라운드일 때 울린다.
+    /// 앱이 완전히 꺼져 있을 때의 경보는 홈 화면에 설치한 웹 앱(웹 푸시)이 맡는다.
+    static func fallAlertCare(remain: Int) {
+        let content = UNMutableNotificationContent()
+        content.title = "낙상 위험 감지"
+        content.body = remain > 0
+            ? "\(remain)초 안에 확인하지 않으면 주소가 담긴 신고서가 자동으로 만들어집니다."
+            : "확인이 필요합니다. 신고서가 만들어졌습니다."
+        content.sound = .defaultCritical
+        content.interruptionLevel = .timeSensitive
+        let req = UNNotificationRequest(identifier: "care-fall-\(Int(Date().timeIntervalSince1970))", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(req)
+        #if canImport(UIKit)
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        #endif
+    }
+
     static func fallAlert(_ s: RoomState) {
         let content = UNMutableNotificationContent()
         content.title = "낙상 의심 감지"

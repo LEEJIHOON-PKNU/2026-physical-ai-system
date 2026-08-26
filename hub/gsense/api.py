@@ -109,6 +109,24 @@ class TrainReq(BaseModel):
     export_firmware: bool = True
 
 
+class CloudReq(BaseModel):
+    url: str = ""
+    key: str = ""
+
+
+@app.get("/api/cloud")
+def cloud_get():
+    """케어 사이트 연결 상태. 허브 펌웨어의 같은 이름 엔드포인트와 모양을 맞춘다."""
+    return hub.cloud.status()
+
+
+@app.post("/api/cloud")
+def cloud_set(req: CloudReq):
+    hub.cloud.url = req.url.strip()
+    hub.cloud.key = req.key.strip()
+    return hub.cloud.status()
+
+
 @app.get("/api/health")
 def health():
     return {"ok": True, "kind": "lab-station", "version": __version__, "advertise": hub.advertise, "t": time.time(),

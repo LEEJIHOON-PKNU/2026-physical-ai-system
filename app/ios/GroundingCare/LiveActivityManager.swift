@@ -28,6 +28,16 @@ final class LiveActivityManager {
         #endif
     }
 
+    /// 케어 사이트에서 온 세 가지 상태를 잠금화면 위젯에 반영한다.
+    func updateCare(status: String) {
+        #if os(iOS) && canImport(ActivityKit)
+        guard let activity else { return }
+        let mapped = status == "fall_risk" ? "fall_suspect" : (status == "away" ? "absent" : "moving")
+        let st = CareActivityAttributes.ContentState(state: mapped, activity: status, motion: 0, updated: Date())
+        Task { await activity.update(ActivityContent(state: st, staleDate: Date().addingTimeInterval(300))) }
+        #endif
+    }
+
     func stop() {
         #if os(iOS) && canImport(ActivityKit)
         guard let activity else { return }

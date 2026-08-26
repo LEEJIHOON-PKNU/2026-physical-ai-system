@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/hub";
 import { useHub } from "@/lib/useHub";
+import { ToolsShell } from "@/components/ToolsShell";
 
 const LABELS = ["empty", "standing", "sitting", "walking", "lying_bed", "lying_floor", "fall", "transition"];
 type Session = { session_id: string; name?: string; started_iso?: string; duration_s?: number; csi_bytes?: number; labels?: number };
@@ -19,6 +20,7 @@ export default function Collect() {
   const stop = async () => { await api("/api/record/stop", { method: "POST" }); refresh(); };
   const label = async (l: string) => { await api("/api/labels", { method: "POST", body: JSON.stringify({ label: l, source: "web" }) }).catch((e) => alert(String(e))); };
   return (
+    <ToolsShell>
     <div className="space-y-4">
       <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5">
         <h1 className="text-xl font-bold">데이터 수집 세션</h1>
@@ -64,5 +66,6 @@ cd ml && .venv/bin/python record_session.py --name walk-lab --source 0 --minutes
         </table>
       </section>
     </div>
+    </ToolsShell>
   );
 }
