@@ -2,7 +2,9 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var hub: HubClient
+    @EnvironmentObject var care: CareClient
     @State private var url = ""
+    @State private var careURL = ""
     @State private var sessionName = "iphone"
     @State private var liveActivity = false
     @State private var newSsid = ""
@@ -32,6 +34,22 @@ struct SettingsView: View {
                             .disabled(newSsid.isEmpty)
                     }
                     Text(wifiMsg.isEmpty ? "허브에 연결돼 있을 때 쓰는 방법. 연결이 없으면 '새 허브 연결'(블루투스)로." : wifiMsg).font(.caption).foregroundStyle(.secondary)
+                }
+                // 케어 사이트가 어디에 떠 있는지. 노트북에서 띄우면 주소가 그때그때 달라져서
+                // 앱 안에서 바꿀 수 있어야 한다. 기본값은 배포본이다.
+                Section("케어 사이트") {
+                    TextField("https://groundingsense.vercel.app", text: $careURL)
+                        .autocorrectionDisabled()
+                        .noAutoCapitalization()
+                        .keyboardType(.URL)
+                    Button("이 주소로 바꾸기") {
+                        let v = careURL.trimmingCharacters(in: .whitespaces)
+                        care.baseURL = v.hasSuffix("/") ? String(v.dropLast()) : v
+                    }
+                    .disabled(careURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                    LabeledContent("지금", value: care.baseURL)
+                    Text("홈과 기록 화면이 부르는 곳입니다. 노트북에서 띄운 주소를 그대로 넣으면 됩니다.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
                 Section("허브") {
                     TextField("http://groundingsense.local", text: $url)
@@ -66,7 +84,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("설정")
-            .onAppear { url = hub.baseURL }
+            .onAppear { url = hub.baseURL; careURL = care.baseURL }
         }
     }
 }
