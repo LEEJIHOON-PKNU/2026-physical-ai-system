@@ -18,6 +18,8 @@ struct GroundingCareApp: App {
 
 struct RootView: View {
     @EnvironmentObject var hub: HubClient
+    @AppStorage("hideConnectSheet") private var hideConnect = false
+    @State private var showConnect = false
 
     var body: some View {
         // 탭은 둘뿐이다. 볼 것과 맞출 것.
@@ -26,5 +28,11 @@ struct RootView: View {
             SettingsView().tabItem { Label("설정", systemImage: "gearshape") }
         }
         .tint(hub.state.state == .fall_suspect ? GS.danger : GS.accent)
+        .sheet(isPresented: $showConnect) { ConnectSheet() }
+        .task {
+            // 처음 열었을 때만. "다시 보지 않기" 를 누르거나 한 번 붙고 나면 안 뜬다.
+            try? await Task.sleep(for: .milliseconds(600))
+            if !hideConnect && !hub.connected { showConnect = true }
+        }
     }
 }

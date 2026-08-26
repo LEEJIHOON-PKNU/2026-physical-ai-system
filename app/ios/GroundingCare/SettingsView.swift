@@ -13,6 +13,8 @@ struct SettingsView: View {
     @State private var wifiMsg = ""
     @State private var liveActivity = false
     @StateObject private var finder = Discovery()
+    @AppStorage("hideConnectSheet") private var hideConnect = false
+    @State private var showConnect = false
 
     var body: some View {
         NavigationStack {
@@ -63,6 +65,16 @@ struct SettingsView: View {
                     Text("우리 집 센서")
                 } footer: {
                     Text("센서는 집 안의 인터넷에 연결되어 있습니다. 같은 인터넷에 있으면 버튼 한 번으로 찾습니다.")
+                }
+
+                Section {
+                    Button {
+                        showConnect = true
+                    } label: {
+                        Label("센서 연결 화면 열기", systemImage: "sparkles")
+                    }
+                } footer: {
+                    Text("처음 열 때 나오던 화면입니다. 센서를 바꿨거나 인터넷이 달라졌을 때 다시 여세요.")
                 }
 
                 Section("잠금화면") {
@@ -147,6 +159,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("설정")
+            .sheet(isPresented: $showConnect) { ConnectSheet() }
             .onAppear { url = hub.baseURL }
         }
     }
