@@ -45,3 +45,8 @@ firmware/csi-node/hosttest/*.o
 firmware/*/secrets.h.bak
 firmware/*/build-*/
 firmware/out/
+# 시뮬레이터 빌드 산출물. 열 때마다 새로 생긴다.
+app/ios/build-sim/
+/.next/
+# 조립 영상을 만들 때 쓰는 낱장 그림. 영상만 저장소에 둔다.
+web/public/present/assemble-frames/

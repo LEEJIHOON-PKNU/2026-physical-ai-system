@@ -1,51 +1,63 @@
-"use client";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { STATE_LABEL } from "@/lib/hub";
-import { useHub } from "@/lib/useHub";
+import Link from "next/link";
+import type { Metadata } from "next";
 
-/** Presentation mode: full-bleed animated hero for the 8-minute pitch. */
-export default function Present() {
-  const hub = useHub();
-  const wave = useRef<SVGSVGElement>(null);
-  useEffect(() => {
-    if (!wave.current) return;
-    const paths = wave.current.querySelectorAll("path");
-    const tl = gsap.timeline({ repeat: -1 });
-    paths.forEach((p, i) => tl.fromTo(p, { strokeDashoffset: 600, opacity: 0.2 }, { strokeDashoffset: 0, opacity: 1, duration: 2.4, ease: "sine.inOut" }, i * 0.25));
-    return () => { tl.kill(); };
-  }, []);
-  useEffect(() => {
-    gsap.fromTo("#state-word", { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)" });
-  }, [hub.state?.state]);
-  const s = hub.state?.state ?? "absent";
-  const color = { absent: "#64748b", present_still: "#0284c7", moving: "#059669", fall_suspect: "#dc2626" }[s];
+export const metadata: Metadata = {
+  title: "GroundingSense 발표 자료",
+  description: "카메라 없이 집 안의 상태를 보는 비접촉 돌봄 센서. 발표 화면과 PDF 백업본",
+};
+
+const PDF = "/present/GroundingSense-deck.pdf";
+
+/** 발표 자료를 두 가지로 내보낸다. 화면으로 넘겨 보는 쪽과, 내려받아 두는 쪽. */
+export default function PresentHome() {
   return (
-    <div className="relative -mx-4 -my-6 min-h-[calc(100vh-49px)] overflow-hidden bg-slate-950 px-8 py-10">
-      <svg ref={wave} viewBox="0 0 800 300" className="pointer-events-none absolute inset-x-0 top-10 mx-auto w-full max-w-5xl opacity-60">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path key={i} d={`M0 ${150 + i * 12} C 200 ${60 + i * 20}, 400 ${240 - i * 20}, 800 ${150 - i * 8}`} fill="none" stroke={color} strokeWidth={2} strokeDasharray="600" />
-        ))}
-      </svg>
-      <div className="relative mx-auto max-w-5xl">
-        <p className="text-sm uppercase tracking-[0.3em] text-slate-400">Wi-Fi CSI × 24 GHz mmWave × Claude</p>
-        <h1 className="mt-3 text-5xl font-extrabold leading-tight md:text-7xl">카메라 없이,<br />집이 당신을 지켜봅니다.</h1>
-        <p className="mt-4 max-w-2xl text-lg text-slate-300">Wi-Fi 6 채널 상태 정보(CSI)와 mmWave 레이더를 융합해 재실·활동·낙상을 비접촉으로 감지합니다. 3개의 ESP32-C6 노드, 6개의 방향성 링크, 프라이버시는 그대로.</p>
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl p-8" style={{ background: color }}>
-            <p className="text-sm uppercase tracking-widest text-white/80">Live</p>
-            <p id="state-word" className="mt-2 text-6xl font-black text-white">{STATE_LABEL[s]}</p>
-            <p className="mt-3 text-white/90">활동 {hub.state?.activity ?? "-"} · 모션 {hub.state?.motion_index?.toFixed(3) ?? "-"} · 링크 {hub.state?.n_links ?? 0}</p>
-          </div>
-          <ul className="space-y-3 text-lg text-slate-200">
-            <li>◦ Wi-Fi 6 HE20 CSI, 부반송파 <b>242톤</b> (HT20 대비 4×)</li>
-            <li>◦ 3-노드 ESP-NOW 사운딩 메시로 <b>6 링크</b> 동시 관측</li>
-            <li>◦ LD2410C 레이더 게이트 에너지 융합으로 정지 재실·호흡 감지</li>
-            <li>◦ YOLO26-pose 카메라 자동 라벨링 → 학습 → 카메라 제거</li>
-            <li>◦ Claude 케어 에이전트 + MCP, iPhone 앱, OTA</li>
-          </ul>
-        </div>
+    <div className="mx-auto max-w-3xl px-5 py-14">
+      <p className="text-sm font-semibold tracking-widest text-sky-700">TEAM GROUNDING</p>
+      <h1 className="mt-3 text-4xl font-extrabold leading-tight text-slate-900 sm:text-5xl">
+        카메라 없는<br />비접촉 돌봄 센서
+      </h1>
+      <p className="mt-4 text-lg leading-relaxed text-slate-600">
+        Wi-Fi 신호의 흔들림과 24 GHz 레이더로 사람이 걷는지, 앉았는지, 쓰러졌는지 가려냅니다.
+        발표에 쓴 자료를 아래 두 가지로 볼 수 있습니다.
+      </p>
+
+      <div className="mt-10 grid gap-4 sm:grid-cols-2">
+        <Link href="/deck"
+              className="group rounded-3xl border border-sky-200 bg-white p-7 transition hover:border-sky-400 hover:shadow-lg">
+          <span className="inline-flex rounded-full bg-sky-100 px-3 py-1 text-[13px] font-semibold text-sky-800">웹에서 보기</span>
+          <h2 className="mt-4 text-2xl font-bold text-slate-900">발표 화면 그대로</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+            14장을 화살표로 넘깁니다. 노드를 조립하는 영상, 앱이 도는 영상, 실제 시험 영상이 그대로 재생됩니다.
+            빈 곳을 눌러도 넘어가고, F 를 누르면 전체 화면이 됩니다.
+          </p>
+          <p className="mt-4 text-[15px] font-semibold text-sky-700 group-hover:underline">열기</p>
+        </Link>
+
+        <a href={PDF}
+           className="group rounded-3xl border border-slate-200 bg-white p-7 transition hover:border-slate-400 hover:shadow-lg">
+          <span className="inline-flex rounded-full bg-slate-100 px-3 py-1 text-[13px] font-semibold text-slate-700">PDF 로 보기</span>
+          <h2 className="mt-4 text-2xl font-bold text-slate-900">27쪽 백업본</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-600">
+            발표 화면을 한 단계씩 그대로 찍어 둔 파일입니다. 영상 자리는 그 장면이 한 컷으로 들어가 있습니다.
+            인터넷이 끊긴 자리에서도 이 파일 하나면 됩니다.
+          </p>
+          <p className="mt-4 text-[15px] font-semibold text-slate-700 group-hover:underline">열기 (2.3 MB)</p>
+        </a>
       </div>
+
+      <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white">
+        <object data={`${PDF}#view=FitH`} type="application/pdf" className="h-[420px] w-full">
+          <p className="p-6 text-[15px] text-slate-600">
+            이 브라우저는 PDF 를 바로 못 엽니다. <a href={PDF} className="font-semibold text-sky-700 underline">파일을 내려받아</a> 보세요.
+          </p>
+        </object>
+      </div>
+
+      <p className="mt-8 text-[15px] text-slate-500">
+        발표 대본은 <Link href="/script" className="font-semibold text-sky-700 underline">여기</Link>에 있습니다.
+        서비스 화면은 <Link href="/" className="font-semibold text-sky-700 underline">첫 화면</Link>에서 보실 수 있습니다.
+      </p>
+      <p className="mt-10 text-[14px] text-slate-400">국립부경대학교 정보융합대학 전자공학전공 · Team Grounding</p>
     </div>
   );
 }

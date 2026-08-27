@@ -16,7 +16,7 @@ enum Notifier {
         content.title = "낙상 위험 감지"
         content.body = remain > 0
             ? "\(remain)초 안에 확인하지 않으면 주소가 담긴 신고서가 자동으로 만들어집니다."
-            : "확인이 필요합니다. 신고서가 만들어졌습니다."
+            : "낙상 감지. 신고서가 만들어졌습니다."
         content.sound = .defaultCritical
         content.interruptionLevel = .timeSensitive
         let req = UNNotificationRequest(identifier: "care-fall-\(Int(Date().timeIntervalSince1970))", content: content, trigger: nil)
@@ -29,9 +29,10 @@ enum Notifier {
     /// 화면 어디서 왔든 같은 경보. 앱이 열려 있거나 백그라운드일 때 울린다.
     static func fallAlertSimple() {
         let c = UNMutableNotificationContent()
-        c.title = "확인이 필요합니다"
-        c.body = "갑자기 움직임이 멎었어요. 한번 연락해 보세요."
+        c.title = "낙상 감지"
+        c.body = "쓰러지신 뒤 움직임이 없습니다. 지금 확인해 주세요."
         c.sound = .defaultCritical
+        c.interruptionLevel = .timeSensitive      // 집중 모드를 뚫고 뜬다
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: "gs-fall-\(Int(Date().timeIntervalSince1970))", content: c, trigger: nil))
     }
@@ -39,7 +40,7 @@ enum Notifier {
     static func fallAlert(_ s: RoomState) {
         let content = UNMutableNotificationContent()
         content.title = "낙상 의심 감지"
-        content.body = "급격한 움직임 후 장시간 정지가 감지되었습니다. 확인이 필요합니다."
+        content.body = "쓰러진 뒤 오래 움직이지 않으셨습니다. 지금 확인해 주세요."
         content.sound = .defaultCritical
         content.interruptionLevel = .timeSensitive
         let req = UNNotificationRequest(identifier: "fall-\(Int(s.t))", content: content, trigger: nil)

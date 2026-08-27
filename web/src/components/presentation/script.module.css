@@ -1,0 +1,123 @@
+/* 발표 대본. 폰이나 두 번째 화면에서 읽는다. 종이로 뽑아도 읽히게 둔다. */
+.sheet {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(26px, 5vw, 54px) clamp(18px, 4vw, 40px) 80px;
+  color: #173970;
+  font: 500 17px/1.7 -apple-system, "Pretendard", system-ui, sans-serif;
+}
+
+.head { padding-bottom: 26px; border-bottom: 2px solid rgba(23, 57, 112, .14); }
+.head h1 { margin: 0; font-size: clamp(30px, 5vw, 44px); font-weight: 850; letter-spacing: -0.04em; }
+.head p { margin: 12px 0 0; color: rgba(23, 57, 112, .6); font-size: 16px; line-height: 1.6; }
+
+/* 넘기는 단추. 폰에서 엄지로 누를 만큼 크게 둔다. */
+.bar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-bottom: 1px solid rgba(23, 57, 112, .12);
+  background: rgba(242, 245, 248, .94);
+  backdrop-filter: blur(8px);
+  gap: 12px;
+}
+
+.bar button {
+  padding: 13px 26px;
+  border: 1px solid rgba(23, 57, 112, .18);
+  border-radius: 999px;
+  background: #fff;
+  color: #173970;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.bar button[data-main] { border-color: transparent; background: #4897db; color: #fff; }
+.bar span { color: rgba(23, 57, 112, .5); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+.page {
+  display: grid;
+  align-items: start;
+  gap: clamp(14px, 3vw, 30px);
+  grid-template-columns: 78px minmax(0, 1fr);
+  padding: clamp(20px, 3.6vw, 30px) 0;
+  border-bottom: 1px solid rgba(23, 57, 112, .1);
+}
+
+.meta { display: flex; flex-direction: column; gap: 3px; padding-top: 3px; }
+.meta b { color: #4897db; font-size: 27px; font-weight: 850; letter-spacing: -0.03em; }
+.meta span { color: rgba(23, 57, 112, .72); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meta small { color: rgba(23, 57, 112, .42); font-size: 13px; }
+
+.body h2 { margin: 0 0 12px; font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.03em; }
+.beat + .beat { margin-top: 10px; }
+
+.cue {
+  display: inline-block;
+  margin-bottom: 7px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: rgba(72, 151, 219, .13);
+  color: #4897db;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+/* 지금 읽을 자리 */
+.beat { padding: 10px 14px; border-radius: 12px; cursor: pointer; transition: background 260ms ease, box-shadow 260ms ease; }
+.beat[data-here="true"] { background: rgba(72, 151, 219, .13); box-shadow: inset 3px 0 0 #4897db; }
+.beat[data-here="true"] p { color: #173970; font-weight: 650; }
+
+.beat p { margin: 0 0 7px; color: rgba(23, 57, 112, .86); }
+.beat p:last-child { margin-bottom: 0; }
+
+.qna { margin-top: 38px; padding: clamp(20px, 3.6vw, 32px); border-radius: 18px; background: rgba(72, 151, 219, .06); }
+.qna h2 { margin: 0 0 18px; font-size: clamp(20px, 3vw, 26px); font-weight: 800; letter-spacing: -0.03em; }
+.qna > div + div { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(23, 57, 112, .1); }
+.qna h3 { margin: 0 0 6px; color: #4897db; font-size: 17px; font-weight: 800; }
+.qna p { margin: 0; color: rgba(23, 57, 112, .82); }
+
+.foot { margin-top: 30px; color: rgba(23, 57, 112, .45); font-size: 14px; }
+
+@media print {
+  .bar { display: none; }
+  .sheet { max-width: none; padding: 0; font-size: 12pt; }
+  /* 넘기는 단추. 폰에서 엄지로 누를 만큼 크게 둔다. */
+.bar {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-bottom: 1px solid rgba(23, 57, 112, .12);
+  background: rgba(242, 245, 248, .94);
+  backdrop-filter: blur(8px);
+  gap: 12px;
+}
+
+.bar button {
+  padding: 13px 26px;
+  border: 1px solid rgba(23, 57, 112, .18);
+  border-radius: 999px;
+  background: #fff;
+  color: #173970;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.bar button[data-main] { border-color: transparent; background: #4897db; color: #fff; }
+.bar span { color: rgba(23, 57, 112, .5); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+.page { break-inside: avoid; }
+  .qna { break-before: page; background: none; }
+}

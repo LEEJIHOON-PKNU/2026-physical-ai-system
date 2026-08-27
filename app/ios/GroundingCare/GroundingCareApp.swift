@@ -31,7 +31,7 @@ struct RootView: View {
             HomeView().tabItem { Label("우리 집", systemImage: "house.fill") }.tag(0)
             SettingsView().tabItem { Label("설정", systemImage: "gearshape") }.tag(1)
         }
-        .tint(feed.room.kind == .fall_suspect ? GS.danger : GS.accent)
+        .tint(feed.shownKind == .fall_suspect ? GS.danger : GS.accent)
         .sheet(isPresented: $showConnect) { ConnectSheet() }
         .task {
             // 시험하는 동안은 열 때마다 뜬다. 설정에서 끌 수 있고,

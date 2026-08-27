@@ -9,7 +9,7 @@ enum Words {
         case .moving: return "잘 계십니다"
         case .present_still: return "집에 계십니다"
         case .absent: return "집에 안 계십니다"
-        case .fall_suspect: return "확인이 필요합니다"
+        case .fall_suspect: return "낙상 감지"
         }
     }
 
@@ -19,7 +19,7 @@ enum Words {
         case .moving: return "방 안에서 움직이고 계세요."
         case .present_still: return "집에 계시고\n지금은 쉬고 계세요."
         case .absent: return "집 안에 아무도 없는 것 같아요."
-        case .fall_suspect: return "갑자기 움직임이 멎었어요.\n한번 연락해 보세요."
+        case .fall_suspect: return "쓰러지신 뒤 움직임이 없습니다.\n지금 확인해 주세요."
         }
     }
 
@@ -40,6 +40,12 @@ enum Words {
         if s < 60 { return "\(s)초 전에 확인했어요" }
         if s < 3600 { return "\(s / 60)분 전에 확인했어요" }
         return "\(s / 3600)시간 전에 확인했어요"
+    }
+
+    /// 모델이 부른 동작을 사람 말로. 빈 방이나 모르는 값이면 비워 둔다.
+    static func activity(_ a: String) -> String {
+        guard !a.isEmpty, a != "empty" else { return "" }
+        return ACTIVITY_KO[a] ?? ""
     }
 
     /// 센서가 몇 개 살아 있는지. 숫자 하나만 말한다.

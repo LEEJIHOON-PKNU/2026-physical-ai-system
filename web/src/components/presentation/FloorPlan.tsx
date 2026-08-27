@@ -3,22 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./review.module.css";
 
-// 영구임대주택 전용 26 m² 를 본뜬 모식도다. 실제 특정 단지 도면이 아니라
-// "거실 겸 안방 + 작은방 + 주방 + 욕실" 이라는 흔한 구성을 6.4 x 4.1 m 에 옮긴 것이다.
-const M = 88;                       // 1 m 를 몇 px 로 그릴지
-const W = 6.4;
-const H = 4.1;
+// 국민임대 전용 46 m² 를 본뜬 모식도다. 실제 특정 단지 도면이 아니라
+// "거실 + 안방 + 작은방 + 주방 + 욕실" 이라는 흔한 구성을 7.7 x 6.0 m 에 옮긴 것이다.
+// 대각선이 9.8 m 라 레이더 도달 5 m 안에 방 한가운데가 들어온다.
+const M = 78;                       // 1 m 를 몇 px 로 그릴지
+const W = 7.7;
+const H = 6.0;
 const PAD = 26;
-const RADAR_M = 5;                  // LD2410C-P 감지 거리 규격
+const RADAR_M = 5;                  // LD2410C-P 규격 6 m 에서 한 칸 낮춰 잡은 값
 
 const x = (m: number) => PAD + m * M;
 const y = (m: number) => PAD + m * M;
 
 const rooms = [
-  { name: "거실 겸 안방", x: 2.7, y: 0, w: 3.7, h: 4.1 },
-  { name: "작은방", x: 0, y: 0, w: 2.7, h: 2.3 },
-  { name: "주방", x: 0, y: 2.3, w: 1.5, h: 1.8 },
-  { name: "욕실", x: 1.5, y: 2.3, w: 1.2, h: 1.8 },
+  { name: "거실", x: 3.3, y: 0, w: 4.4, h: 3.6 },
+  { name: "안방", x: 0, y: 0, w: 3.3, h: 3.0 },
+  { name: "작은방", x: 0, y: 3.0, w: 3.3, h: 3.0 },
+  { name: "주방", x: 3.3, y: 3.6, w: 2.6, h: 2.4 },
+  { name: "욕실", x: 5.9, y: 3.6, w: 1.8, h: 2.4 },
 ];
 
 const nodes = [
@@ -29,17 +31,19 @@ const links: [number, number][] = [[0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2
 
 // 집 안을 도는 하루. t 는 초.
 const PATH = [
-  { t: 0.0, x: 4.6, y: 2.1 },   // 거실에 앉아 있다
-  { t: 2.2, x: 4.6, y: 2.1 },
-  { t: 5.0, x: 0.8, y: 3.2 },   // 주방으로
-  { t: 7.0, x: 0.8, y: 3.2 },
-  { t: 8.6, x: 2.1, y: 3.2 },   // 욕실
-  { t: 10.4, x: 2.1, y: 3.2 },
-  { t: 13.0, x: 1.35, y: 1.1 }, // 작은방에 눕는다
-  { t: 16.0, x: 1.35, y: 1.1 },
-  { t: 19.0, x: 4.6, y: 2.1 },  // 다시 거실
+  { t: 0.0, x: 5.5, y: 1.8 },   // 거실에 앉아 있다
+  { t: 2.2, x: 5.5, y: 1.8 },
+  { t: 5.0, x: 4.6, y: 4.8 },   // 주방으로
+  { t: 7.0, x: 4.6, y: 4.8 },
+  { t: 8.8, x: 6.8, y: 4.8 },   // 욕실
+  { t: 10.6, x: 6.8, y: 4.8 },
+  { t: 13.6, x: 1.65, y: 4.5 }, // 작은방에 눕는다
+  { t: 16.4, x: 1.65, y: 4.5 },
+  { t: 19.0, x: 5.5, y: 1.8 },  // 다시 거실
 ];
 const LOOP = 21.0;
+// 발표에서는 한 바퀴가 금방 보여야 한다. 걷는 속도를 올린다.
+const SPEED = 1.9;
 
 const ease = (v: number) => v * v * (3 - 2 * v);
 
@@ -63,14 +67,15 @@ function distToSegment(px: number, py: number, ax: number, ay: number, bx: numbe
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-export function FloorPlan() {
+/** state 0 꽂아만 둔 상태, 1 빈 방 기준을 재는 중, 2 사람을 보고 있는 상태 */
+export function FloorPlan({ state = 2 }: { state?: 0 | 1 | 2 }) {
   const person = useRef<SVGGElement>(null);
   const linkRefs = useRef<(SVGLineElement | null)[]>([]);
   const ripples = useRef<(SVGCircleElement | null)[]>([]);
   const [moving, setMoving] = useState(false);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (state < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const start = performance.now();
     let prev = sample(0);
@@ -78,7 +83,7 @@ export function FloorPlan() {
 
     const tick = (now: number) => {
       const t = (now - start) / 1000;
-      const p = sample(t);
+      const p = sample(t * SPEED);
       const speed = Math.hypot(p.x - prev.x, p.y - prev.y);
       prev = p;
 
@@ -95,7 +100,7 @@ export function FloorPlan() {
 
       ripples.current.forEach((c, i) => {
         if (!c) return;
-        const phase = (t * 0.8 + i * 0.33) % 1;
+        const phase = (t * 1.4 + i * 0.33) % 1;
         c.setAttribute("r", String(14 + phase * 74));
         c.setAttribute("opacity", String((1 - phase) * 0.42 * Math.min(speed * 90, 1)));
       });
@@ -108,7 +113,7 @@ export function FloorPlan() {
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [state]);
 
   return (
     <div className={styles.planWrap}>
@@ -116,7 +121,7 @@ export function FloorPlan() {
         className={styles.plan}
         viewBox={`0 0 ${W * M + PAD * 2} ${H * M + PAD * 2 + 34}`}
         role="img"
-        aria-label="전용 26제곱미터 임대주택 평면에서 노드 4대가 사람의 움직임을 따라가는 모습"
+        aria-label="전용 46제곱미터 국민임대 평면에서 노드 4대가 사람의 움직임을 따라가는 모습"
       >
         <defs>
           <clipPath id="unit">
@@ -124,11 +129,13 @@ export function FloorPlan() {
           </clipPath>
         </defs>
 
-        <g clipPath="url(#unit)">
-          {nodes.map((n, i) => (
-            <circle key={i} cx={x(n.x)} cy={y(n.y)} r={RADAR_M * M} className={styles.planReach} />
-          ))}
-        </g>
+        {state > 0 && (
+          <g clipPath="url(#unit)">
+            {nodes.map((n, i) => (
+              <circle key={i} cx={x(n.x)} cy={y(n.y)} r={RADAR_M * M} className={styles.planReach} />
+            ))}
+          </g>
+        )}
 
         {rooms.map((r) => (
           <g key={r.name}>
@@ -147,32 +154,42 @@ export function FloorPlan() {
             />
           ))}
 
-          <g ref={person} transform={`translate(${x(4.6)} ${y(2.1)})`}>
-            {[0, 1, 2].map((i) => (
-              <circle key={i} ref={(el) => { ripples.current[i] = el; }} r="14" className={styles.planRipple} />
-            ))}
-            <circle r="9" className={styles.planPerson} />
-          </g>
+          {state === 2 && (
+            <g ref={person} transform={`translate(${x(5.5)} ${y(1.8)})`}>
+              {[0, 1, 2].map((i) => (
+                <circle key={i} ref={(el) => { ripples.current[i] = el; }} r="14" className={styles.planRipple} />
+              ))}
+              <circle r="9" className={styles.planPerson} />
+            </g>
+          )}
         </g>
 
         <rect x={x(0)} y={y(0)} width={W * M} height={H * M} rx="6" className={styles.planOuter} />
 
         {nodes.map((n, i) => (
           <g key={i} transform={`translate(${x(n.x)} ${y(n.y)})`}>
-            <circle r="14" className={styles.planNodeHalo} />
-            <circle r="7.5" className={styles.planNode} />
+            <circle r="14" className={styles.planNodeHalo} style={{ animationDelay: `${i * 0.42}s` }} />
+            <circle r="7.5" className={styles.planNode} style={{ animationDelay: `${i * 0.18}s` }} />
+            {i === 3 && <text x="-30" y="-14" className={styles.planLead}>대표</text>}
           </g>
         ))}
 
         <g className={styles.planDim}>
           <line x1={x(0)} y1={y(H) + 20} x2={x(W)} y2={y(H) + 20} />
-          <text x={x(W / 2)} y={y(H) + 40}>6.4 m</text>
+          <text x={x(W / 2)} y={y(H) + 40}>7.7 m</text>
         </g>
       </svg>
 
-      <span className={styles.planStatus} data-moving={moving}>
-        <i />{moving ? "움직임 감지" : "재실 · 정지"}
-      </span>
+      {state === 1 && (
+        <span className={styles.planStatus} data-calib="true">
+          <i />빈 방 기준 잡는 중
+        </span>
+      )}
+      {state === 2 && (
+        <span className={styles.planStatus} data-moving={moving}>
+          <i />{moving ? "움직임 감지" : "재실 · 정지"}
+        </span>
+      )}
     </div>
   );
 }

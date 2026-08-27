@@ -8,7 +8,7 @@ func liveHeadline(_ s: String) -> String {
     case "moving": return "잘 계십니다"
     case "present_still": return "집에 계십니다"
     case "absent": return "집에 안 계십니다"
-    case "fall_suspect": return "확인이 필요합니다"
+    case "fall_suspect": return "낙상 감지"
     default: return "확인 중"
     }
 }

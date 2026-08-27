@@ -345,6 +345,32 @@ def build_cover():
 # ---------------------------------------------------------------------------
 # Desk stand
 # ---------------------------------------------------------------------------
+def stand_frame():
+    """Outer corner and pocket corner of the stand, in the model frame."""
+    fit, wall = S.STAND_FIT_MM, S.STAND_WALL_MM
+    px = S.OUTER_H_MM + 2 * fit
+    py = S.OUTER_W_MM + 2 * fit
+    bx, by = px + 2 * wall, py + 2 * wall
+    x0, y0 = -bx / 2, S.STAND_OFFSET_Y_MM - by / 2
+    return x0, y0, x0 + wall, y0 + wall, px, py
+
+
+def stand_insert():
+    """Node coordinates -> stand coordinates, seated at the bottom of the pocket.
+
+    The node goes in USB end first: its height runs along the stand's x, its
+    width along y, and its length straight down z.
+    """
+    _, _, qx0, qy0, _, _ = stand_frame()
+    fit = S.STAND_FIT_MM
+    return np.array([
+        [0.0, 0.0, 1.0, qx0 + fit - S.OUT_BOT_Z],
+        [0.0, 1.0, 0.0, qy0 + fit - S.OUT_Y_MIN],
+        [1.0, 0.0, 0.0, S.STAND_BASE_MM - S.OUT_X_MIN],
+        [0.0, 0.0, 0.0, 1.0],
+    ])
+
+
 def build_stand():
     """A block with a pocket the shape of the node's USB end.
 
@@ -353,18 +379,18 @@ def build_stand():
     the stand's own frame the node's thickness runs along x and its width along
     y, and the charger plugs in from underneath.
     """
-    oy = S.STAND_OFFSET_Y_MM
+    x0, y0, qx0, qy0, px, py = stand_frame()
     fit, wall = S.STAND_FIT_MM, S.STAND_WALL_MM
-    px = S.OUTER_H_MM + 2 * fit
-    py = S.OUTER_W_MM + 2 * fit
     bx, by = px + 2 * wall, py + 2 * wall
     height = S.STAND_BASE_MM + S.STAND_DEPTH_MM
-    x0, y0 = -bx / 2, oy - by / 2
 
     body = Body(S.STAND_NAME)
     body.add(rrect(x0, y0, x0 + bx, y0 + by, 4.0), 0.0, height)
-    qx0, qy0 = x0 + wall, y0 + wall
-    body.cut(rrect(qx0, qy0, qx0 + px, qy0 + py, S.CORNER_R_MM + fit),
+    # The pocket is a SQUARE-cornered rectangle on purpose.  The case's R3
+    # fillets run along its length, so the end face the stand swallows has four
+    # sharp corners; a pocket rounded to R3 clamps every one of them and the
+    # node stops at the mouth.  check_stand() below proves the node goes in.
+    body.cut(rect(qx0, qy0, qx0 + px, qy0 + py),
              S.STAND_BASE_MM, height + 1.0)
 
     # USB pass-through under the doorway, plus a slot so the cable leaves
@@ -425,6 +451,24 @@ def check_closes(tray, cover):
     return []
 
 
+def check_stand(tray, cover, stand):
+    """Does the finished node actually drop into the stand?
+
+    The lid-close check has a twin here for the same reason: on paper the pocket
+    was 0.3 mm bigger than the node all the way round, and the part still would
+    not go in, because the pocket was rounded at the corners and the node's end
+    face is not.  Sit the closed node in the pocket and intersect.
+    """
+    node = trimesh.boolean.union([tray, cover], engine=ENGINE)
+    node.apply_transform(stand_insert())
+    overlap = trimesh.boolean.intersection([node, stand], engine=ENGINE)
+    volume = 0.0 if overlap.is_empty else abs(overlap.volume)
+    if volume > 1.0:
+        return [f"the node fouls the stand pocket by {volume:.1f} mm3; "
+                "it will not seat"]
+    return []
+
+
 def report(mesh):
     ok = "watertight" if mesh.is_watertight else "NOT WATERTIGHT"
     b = mesh.bounds
@@ -452,13 +496,14 @@ def main():
         print("   ", report(mesh))
 
     bad = [m.metadata["name"] for m in bodies if not m.is_watertight]
-    problems = check_fit(tray, cover) + check_closes(tray, cover)
+    problems = (check_fit(tray, cover) + check_closes(tray, cover)
+                + check_stand(tray, cover, stand))
     for line in problems:
         print("    FIT:", line)
     if bad or problems:
         print("\nnot written:", ", ".join(bad + problems))
         return 1
-    print("    fit check: every bought part has its own air, and the lid closes")
+    print("    fit check: every bought part has its own air, the lid closes,\n                and the node seats in the stand")
 
     EXPORTS.mkdir(parents=True, exist_ok=True)
     PRINT_STL.mkdir(parents=True, exist_ok=True)

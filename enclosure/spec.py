@@ -335,7 +335,7 @@ TONGUE_FIT_MM = 0.2
 # ---------------------------------------------------------------------------
 # The radar looks out of the lid, so a node lying flat watches the ceiling.
 # The stand takes it by the USB end: lid to the room, antenna straight up.
-STAND_FIT_MM = 0.3
+STAND_FIT_MM = 0.4            # per side, same slip fit the rails use (SHELL_CLEAR_MM)
 STAND_WALL_MM = 4.0
 STAND_BASE_MM = 9.0
 STAND_DEPTH_MM = 18.0

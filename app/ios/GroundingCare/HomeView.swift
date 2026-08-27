@@ -5,19 +5,21 @@ import SwiftUI
 struct HomeView: View {
     @EnvironmentObject var feed: Feed
     @State private var openDay = false
+    @State private var care: CarePage?
 
     private var r: Feed.Room { feed.room }
-    private var alarm: Bool { r.kind == .fall_suspect }
+    /// 센서가 다시 괜찮다고 해도, 확인을 누르기 전에는 경보 화면을 유지한다.
+    private var alarm: Bool { feed.shownKind == .fall_suspect }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    BigCard(r: r, connected: feed.connected)
+                    BigCard(r: r, kind: feed.shownKind, connected: feed.connected)
 
                     if alarm {
                         CallButton(big: true)
-                        OkButton()
+                        OkButton(openCare: { care = .checkin })
                     } else {
                         CallButton(big: false)
                     }
@@ -27,6 +29,14 @@ struct HomeView: View {
                     NavigationLink(isActive: $openDay) { DayView() } label: {
                         RowLink(icon: "clock", title: "오늘 하루 보기",
                                 sub: "언제 나가시고 언제 들어오셨는지")
+                    }
+
+                    // 안부 묻기, 신고서, 보호자 초대. 여기서 바로 들어간다.
+                    ForEach(CarePage.allCases) { page in
+                        Button { care = page } label: {
+                            RowLink(icon: page.icon, title: page.title, sub: page.sub)
+                        }
+                        .buttonStyle(.plain)
                     }
 
                     if let latest = r.events.first {
@@ -50,6 +60,7 @@ struct HomeView: View {
             .navigationTitle(r.home)
             .navigationBarTitleDisplayMode(.inline)
             .refreshable { await feed.poll() }
+            .sheet(item: $care) { CareWebScreen(page: $0, base: feed.careBase) }
             .task { if Dev.screen == "day" { openDay = true } }
         }
     }
@@ -59,29 +70,43 @@ struct HomeView: View {
 
 private struct BigCard: View {
     let r: Feed.Room
+    let kind: RoomStateKind
     let connected: Bool
 
-    private var tint: Color { connected ? GS.tint(r.kind) : GS.away }
+    private var tint: Color { connected ? GS.tint(kind) : GS.away }
 
     var body: some View {
         VStack(spacing: 18) {
             ZStack {
                 Circle().fill(.white.opacity(0.18)).frame(width: 132, height: 132)
-                Image(systemName: connected ? Words.symbol(r.kind) : "wifi.slash")
+                Image(systemName: connected ? Words.symbol(kind) : "wifi.slash")
                     .font(.system(size: 62, weight: .semibold))
             }
             .padding(.top, 6)
 
-            Text(connected ? Words.headline(r.kind) : "아직 연결되지 않았어요")
+            Text(connected ? Words.headline(kind) : "아직 연결되지 않았어요")
                 .font(.system(size: 42, weight: .black))
                 .lineLimit(1).minimumScaleFactor(0.55)
 
-            Text(connected ? Words.detail(r.kind) : "설정에서 연결 링크를 한 번만 넣어 주세요.")
+            Text(connected ? Words.detail(kind) : "설정에서 연결 링크를 한 번만 넣어 주세요.")
                 .font(.system(size: 20))
                 .multilineTextAlignment(.center)
                 .opacity(0.95)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 8)
+
+            // 센서에 직접 붙어 있으면 모델이 부른 동작을 그대로 얹는다.
+            if connected, kind != .fall_suspect, !Words.activity(r.activity).isEmpty {
+                HStack(spacing: 8) {
+                    Text(Words.activity(r.activity)).font(.system(size: 20, weight: .black))
+                    if r.confidence > 0 {
+                        Text("\(Int((r.confidence * 100).rounded()))%")
+                            .font(.system(size: 16, weight: .semibold)).opacity(0.8)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 9)
+                .background(.white.opacity(0.22), in: Capsule())
+            }
 
             Text(Words.freshness(r.updated, connected: connected))
                 .font(.system(size: 16, weight: .semibold))
@@ -98,7 +123,7 @@ private struct BigCard: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
         .shadow(color: tint.opacity(0.30), radius: 18, y: 8)
-        .animation(.easeInOut(duration: 0.4), value: r.kind)
+        .animation(.easeInOut(duration: 0.4), value: kind)
         .animation(.easeInOut(duration: 0.4), value: connected)
     }
 }
@@ -123,13 +148,24 @@ private struct CallButton: View {
 }
 
 private struct OkButton: View {
+    @EnvironmentObject var feed: Feed
     @State private var done = false
+    @State private var busy = false
+    /// 로그인 전이라 앱에서 바로 내리지 못할 때 케어 화면을 연다.
+    var openCare: () -> Void
 
     var body: some View {
         Button {
-            done = true
+            guard !busy, !done else { return }
+            feed.clearAlarm()             // 눌렀으면 소리부터 끊고 화면을 되돌린다
+            busy = true
+            Task {
+                let cleared = await feed.ack()
+                busy = false
+                if cleared { done = true } else { openCare() }
+            }
         } label: {
-            Text(done ? "확인했습니다" : "괜찮습니다")
+            Text(busy ? "확인하는 중…" : (done ? "확인했습니다" : "괜찮습니다"))
                 .font(.system(size: 26, weight: .black))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 22)

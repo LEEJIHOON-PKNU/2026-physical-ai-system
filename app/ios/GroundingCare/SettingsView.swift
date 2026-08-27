@@ -16,6 +16,8 @@ struct SettingsView: View {
     @State private var wifiMsg = ""
     @State private var liveActivity = LiveActivityManager.shared.running
     @AppStorage("hideConnectSheet") private var hideConnect = false
+    @AppStorage("alarmSound") private var alarmSound = true
+    @ObservedObject private var siren = Siren.shared
     @State private var showConnect = false
 
     var body: some View {
@@ -46,6 +48,21 @@ struct SettingsView: View {
                     }
                 } footer: {
                     Text("처음 열 때 나오던 화면입니다. 센서를 바꿨거나 인터넷이 달라졌을 때 다시 여세요.")
+                }
+
+                Section {
+                    Toggle("낙상 때 경보음 울리기", isOn: $alarmSound)
+                        .onChange(of: alarmSound) { _, on in if !on { Siren.shared.stop() } }
+                    Button {
+                        if siren.ringing { Siren.shared.stop() }
+                        else { Siren.shared.start(seconds: 4, force: true) }
+                    } label: {
+                        Label(siren.ringing ? "그만 듣기" : "경보음 들어 보기", systemImage: "speaker.wave.3.fill")
+                    }
+                } header: {
+                    Text("비상 알림")
+                } footer: {
+                    Text("낙상일 때는 폰이 무음이어도 경보음과 진동으로 알립니다. 끄면 화면과 알림만 조용히 뜹니다.")
                 }
 
                 Section {
