@@ -1178,6 +1178,11 @@ function RecapSlide() {
 // 아이패드가 /stage 를 열어 방 안을 보내고, 오른쪽은 서비스에서 바로 읽어 온다.
 const ROOM_KEY = "Uwr69bo";
 
+// 시연은 실물로 한다. 그래서 화면에는 "시연 화면입니다" 한 장만 띄운다.
+// 아이패드(/stage)와 보호자 폰을 나란히 놓던 화면은 아래에 그대로 두었으니,
+// 다시 쓰려면 이 값만 true 로 바꾸면 된다.
+const SHOW_SCREENS: boolean = false;
+
 // 아이패드는 https 주소에서만 카메라를 열 수 있다. 그래서 방 안 사진은 늘 공개
 // 주소를 거쳐 온다. 발표를 내 노트북(http://localhost, http://192.168...)에서
 // 띄우면 사진은 여기 없으니 공개 주소에서 대신 받아 온다. 다른 주소를 쓰려면
@@ -1207,11 +1212,12 @@ function LiveSlide({ step }: { step: number }) {
   const [room, setRoom] = useState<RoomState | null>(null);
   const [host, setHost] = useState("");
 
-  useEffect(() => { setHost((stageBase() || window.location.origin).replace(/^https?:\/\//, "")); }, []);
+  useEffect(() => { if (SHOW_SCREENS) setHost((stageBase() || window.location.origin).replace(/^https?:\/\//, "")); }, []);
 
   // 아이패드가 보내는 방 안을 받아 온다. 둘째 자리(phone)는 창 하나를 보낼 수
   // 있는 노트북이 있을 때만 쓰고, 없으면 오른쪽은 서비스 값으로 그린다.
   useEffect(() => {
+    if (!SHOW_SCREENS) return;
     let alive = true;
     const pull = async () => {
       for (const [name, set] of [["cam", setCam], ["phone", setPhone]] as const) {
@@ -1229,6 +1235,7 @@ function LiveSlide({ step }: { step: number }) {
 
   // 아이폰 화면이 안 올라올 때를 대비해, 서비스에서 읽은 값으로 같은 화면을 그린다.
   useEffect(() => {
+    if (!SHOW_SCREENS) return;
     let alive = true;
     const pull = async () => {
       try {
@@ -1254,6 +1261,14 @@ function LiveSlide({ step }: { step: number }) {
     return (
       <div className={styles.liveIntro}>
         <h2 className={styles.slideTitle} data-anime>이제 <em>직접 해 보겠습니다.</em></h2>
+      </div>
+    );
+  }
+
+  if (!SHOW_SCREENS) {
+    return (
+      <div className={styles.liveStage}>
+        <strong>시연 화면입니다</strong>
       </div>
     );
   }
