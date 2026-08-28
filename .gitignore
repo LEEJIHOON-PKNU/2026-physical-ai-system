@@ -50,3 +50,6 @@ app/ios/build-sim/
 /.next/
 # 조립 영상을 만들 때 쓰는 낱장 그림. 영상만 저장소에 둔다.
 web/public/present/assemble-frames/
+# vercel link 가 만드는 것들. .env.local 에는 토큰이 들어 있다.
+/.vercel/
+.env*.local

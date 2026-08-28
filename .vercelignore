@@ -1,0 +1,28 @@
+# 손으로 배포할 때(`npx vercel --prod`) 올리지 않을 것들.
+#
+# Vercel 프로젝트의 Root Directory 는 web 이라 빌드에 필요한 건 web/ 뿐인데,
+# 배포는 저장소 맨 위에서 하므로 pcb·enclosure 같은 것까지 통째로 올라간다.
+# 이게 없으면 업로드가 600 MB 를 넘어간다.
+#
+# 경로 앞에 / 를 반드시 붙인다. 그냥 `app` 이라고 쓰면 맨 위 app/ 뿐 아니라
+# web/src/app (App Router) 까지 같이 지워져서 빌드가 깨진다.
+/.git
+/.vercel
+/.env.local
+/node_modules
+/web/node_modules
+/web/.next
+/web/.data
+/web/tsconfig.tsbuildinfo
+/web/design
+/web/manim
+/web/public/present/assemble-frames
+/pcb
+/enclosure
+/ml
+/firmware
+/hub
+/app
+/bom
+/docs
+/scripts
