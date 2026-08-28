@@ -1750,6 +1750,28 @@
 
 .poseCell figcaption { color: #173970; font-size: clamp(19px, 1.6vw, 28px); font-weight: 800; letter-spacing: -0.035em; text-align: center; }
 
+/* 카메라를 쓴 자리마다 붙는 못. 제품에는 카메라가 없다는 걸 화면에서 못 놓치게 한다. */
+.footBlock {
+  display: flex;
+  margin: clamp(16px, 2.4vh, 30px) 0 auto;
+  flex-direction: column;
+  gap: clamp(10px, 1.4vh, 16px);
+}
+
+.footBlock p { margin: 0; }
+
+.camNote {
+  padding: clamp(11px, 1.5vh, 17px) clamp(15px, 1.4vw, 23px);
+  border-left: 6px solid #f4b740;
+  border-radius: 0 14px 14px 0;
+  background: rgba(244, 183, 64, .13);
+  color: rgba(23, 57, 112, .74);
+  font-size: clamp(15px, 1.25vw, 21px);
+  line-height: 1.5;
+}
+
+.camNote b { color: #173970; font-weight: 850; }
+
 .collectFoot {
   margin: clamp(18px, 2.6vh, 32px) 0 auto;
   color: rgba(23, 57, 112, .6);
@@ -1832,7 +1854,8 @@
   box-shadow: 0 18px 44px rgba(23, 57, 112, .12);
 }
 
-.trialFig figcaption { color: rgba(23, 57, 112, .55); font-size: clamp(14px, 1.2vw, 20px); }
+.trialFig figcaption { color: rgba(23, 57, 112, .55); font-size: clamp(14px, 1.2vw, 20px); line-height: 1.5; }
+.trialFig figcaption b { display: block; margin-top: 6px; color: #173970; font-weight: 800; }
 
 /* --------------------------------------------------------------- 시연 영상 */
 

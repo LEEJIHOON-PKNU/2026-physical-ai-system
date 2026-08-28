@@ -852,6 +852,7 @@ const classes = [
 const MAX_N = 288;
 
 // 수집 페이지. 세 사람을 따로 찍었고, 그 자료로 모델을 여럿 만들어 골랐다.
+// 이 뼈대 영상 때문에 제품에도 카메라가 있는 줄 아는 분이 있어, 화면에 못을 박아 둔다.
 const posePeople = [
   { src: "/present/demo/pose-1.mp4", name: "이건" },
   { src: "/present/demo/pose-2.mp4", name: "나민교" },
@@ -902,13 +903,20 @@ function CollectSlide({ step }: { step: number }) {
           <div className={styles.poseRow}>
             {posePeople.map((p) => (
               <figure className={styles.poseCell} key={p.src} data-pose>
-                <video src={p.src} autoPlay muted loop playsInline aria-label="자세 자료" />
+                <video src={p.src} autoPlay muted loop playsInline aria-label={`${p.name} 자세 자료`} />
               </figure>
             ))}
           </div>
-          <p className={styles.collectFoot}>
-            세 사람이 같은 동작을 번갈아 하며 176번을 나눠 찍었습니다. 아무도 없는 방도 따로 찍었습니다.
-          </p>
+          <div className={styles.footBlock}>
+            <p className={styles.collectFoot}>
+              세 사람이 같은 동작을 번갈아 하며 176번을 나눠 찍었습니다. 아무도 없는 방도 따로 찍었습니다.
+            </p>
+            <p className={styles.camNote}>
+              <b>이 뼈대는 제품 화면이 아닙니다.</b> 자료를 모으는 동안에만 폰 카메라를 켜서,
+              어떤 동작인지 자세 인식(MediaPipe)이 정답을 자동으로 달게 했습니다.
+              영상은 저장도 전송도 하지 않았고, 학습이 끝나면 카메라는 빠집니다.
+            </p>
+          </div>
         </>
       )}
 
@@ -977,7 +985,10 @@ function ModelSlide() {
         <figure className={styles.trialFig} data-mfact>
           <video src="/present/demo/trial.mp4" autoPlay muted loop playsInline
                  aria-label="시험하는 동안 어긋나던 장면" />
-          <figcaption>붙여 보는 동안에는 이렇게 어긋났습니다</figcaption>
+          <figcaption>
+            붙여 보는 동안에는 이렇게 어긋났습니다.
+            <b>왼쪽 카메라 화면은 저희가 채점하려고 같이 찍어 둔 기록입니다. 모델은 Wi-Fi 와 레이더 값만 보고 판단합니다.</b>
+          </figcaption>
         </figure>
       </div>
     </div>
@@ -1023,9 +1034,15 @@ function ClipSlide() {
         ))}
       </div>
 
-      <p className={styles.clipFoot}>
-        왼쪽은 카메라로 본 실제 모습, 가운데는 자세 인식, 오른쪽이 그때 앱에 뜬 글자입니다.
-      </p>
+      <div className={styles.footBlock}>
+        <p className={styles.clipFoot}>
+          왼쪽은 카메라로 본 실제 모습, 가운데는 자세 인식, 오른쪽이 그때 앱에 뜬 글자입니다.
+        </p>
+        <p className={styles.camNote}>
+          <b>왼쪽 둘은 맞았는지 채점하려고 둔 것입니다.</b> 오른쪽 앱에 뜬 글자는 카메라를 전혀 보지 않고
+          Wi-Fi 와 레이더 값만으로 나온 판단입니다. 실제 집에는 카메라를 달지 않습니다.
+        </p>
+      </div>
     </div>
   );
 }

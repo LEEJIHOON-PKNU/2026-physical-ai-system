@@ -45,6 +45,12 @@ export default function PresentHome() {
         </a>
       </div>
 
+      <p className="mt-8 rounded-2xl border-l-[6px] border-amber-400 bg-amber-50 px-5 py-4 text-[15px] leading-relaxed text-slate-700">
+        <b className="font-bold text-slate-900">자료에 나오는 카메라 화면은 제품이 아닙니다.</b> 학습 자료를 모을 때
+        어떤 동작인지 정답을 자동으로 달려고 폰 카메라의 자세 인식(MediaPipe)을 썼고, 검증 영상에서는 판단이 맞았는지
+        보여 드리려고 그 화면을 나란히 붙였습니다. 제품이 보는 값은 Wi-Fi 신호와 레이더뿐이고, 실제 집에는 카메라를 달지 않습니다.
+      </p>
+
       <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white">
         <object data={`${PDF}#view=FitH`} type="application/pdf" className="h-[420px] w-full">
           <p className="p-6 text-[15px] text-slate-600">
