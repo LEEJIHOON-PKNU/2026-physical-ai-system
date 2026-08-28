@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# 발표 한 줄. 슬라이드와 아이패드 스트리밍을 바깥에서 열리는 주소 하나로 내보낸다.
+# 발표 한 줄. 슬라이드를 바깥에서 열리는 주소 하나로 내보낸다.
 #
 #     ./scripts/deck_up.sh
 #
 # 하는 일
 #   1) 웹을 굽고 띄운다 (127.0.0.1:3000)
 #   2) 바깥에서 열리는 https 주소를 받는다 (cloudflared)
-#   3) 발표용 주소와 아이패드용 주소를 찍어 준다
+#   3) 발표 화면과 대본 주소를 찍어 준다
 #
-# 왜 https 냐면, 아이패드 사파리는 http 주소에서는 카메라를 못 켠다.
-# 그래서 같은 와이파이 안이어도 LAN 주소로는 스트리밍이 안 된다.
+# 시연은 실물로 한다. 시연 장은 "시연 화면입니다" 한 장이고, 아이패드로
+# 방 안을 비추던 /stage 스트리밍은 쓰지 않는다 (ReviewDeck 의 SHOW_SCREENS).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 PORT="${GS_WEB_PORT:-3000}"
@@ -52,16 +52,10 @@ line
 echo "  발표 화면 (공용 노트북에서 열기)"
 echo "  $URL/deck"
 line
-echo "  아이패드에서 열기 (카메라 켜기 → 발표 화면 왼쪽)"
-echo "  $URL/stage?room=cam"
-line
-echo "  아이폰 화면 보내기 (맥에 아이폰을 미러링해 두고, 맥에서 열어 화면 보내기 → 발표 화면 오른쪽)"
-echo "  $URL/stage?room=phone"
-line
 echo "  발표 대본 (여기서 넘기면 발표 화면도 같이 넘어갑니다)"
 echo "  $URL/script"
 line
-"$PWD/hub/.venv/bin/python" -c "import segno; segno.make('$URL/stage?room=cam').terminal(compact=True)" 2>/dev/null
+"$PWD/hub/.venv/bin/python" -c "import segno; segno.make('$URL/deck').terminal(compact=True)" 2>/dev/null
 echo
 echo "  이 창을 닫으면 주소가 사라집니다. 발표가 끝날 때까지 열어 두세요."
 wait "$TUN_PID"
