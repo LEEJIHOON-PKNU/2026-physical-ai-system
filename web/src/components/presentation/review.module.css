@@ -1992,6 +1992,23 @@
   place-items: center;
 }
 
+/* 왼쪽은 청중이 보시라고 띄운 화면이다. 제품 화면으로 오해하지 않게 크게 박아 둔다. */
+.liveShot .liveTag {
+  position: absolute;
+  z-index: 2;
+  top: clamp(14px, 1.8vh, 26px);
+  left: clamp(14px, 1.4vw, 26px);
+  padding: clamp(8px, 1.1vh, 15px) clamp(18px, 1.8vw, 32px);
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  background: rgba(13, 27, 51, .62);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  font-size: clamp(26px, 2.6vw, 48px);
+  font-weight: 850;
+  letter-spacing: -0.04em;
+}
+
 .liveShot[data-live="true"] { border-color: rgba(72, 151, 219, .6); }
 .liveShot img { width: 100%; height: 100%; object-fit: cover; }
 

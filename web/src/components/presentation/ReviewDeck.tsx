@@ -1261,6 +1261,7 @@ function LiveSlide({ step }: { step: number }) {
   return (
     <div className={styles.liveFull}>
       <div className={styles.liveShot} data-live={cam.live}>
+        <div className={styles.liveTag}>시연 화면입니다</div>
         {cam.data
           ? <img src={cam.data} alt="지금 방 안" />
           : <span>아이패드 사파리에서 <b>{host || "이 주소"}/stage?room=cam</b> 을 열고 카메라를 켜 주세요</span>}
