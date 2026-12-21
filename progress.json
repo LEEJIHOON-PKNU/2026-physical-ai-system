@@ -1,6 +1,6 @@
 {
   "ntfy_topic": "grounding-progress-30ce7aa1",
-  "github_repo": "pukyong-Grounding/GroundingSense",
+  "github_repo": "pukyong-Grounding/2026-physical-ai-system",
   "issue_title": "설치 진행 로그 (자동 보고)",
   "note": "팀원의 PC에서 스킬/랩 스테이션이 단계를 마칠 때마다 팀 공유 로그로 보고한다: 레포 GitHub 이슈 '설치 진행 로그'(모두 열람) + ntfy 토픽(원하는 사람은 https://ntfy.sh/grounding-progress-30ce7aa1 구독)."
 }

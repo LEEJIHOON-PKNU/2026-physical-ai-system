@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Installs the GroundingSense Claude Code skill into the current folder:
-//     npx github:pukyong-Grounding/GroundingSense            (from any folder)
+//     npx github:pukyong-Grounding/2026-physical-ai-system            (from any folder)
 // -> ./.claude/skills/grounding-setup/   (the runbook Claude follows)
 // -> ./GroundingSense/                    (the repo itself, cloned if missing)
 // Then:  cd <that folder> && claude  ->  /grounding-setup
@@ -32,9 +32,9 @@ const insideRepo = fs.existsSync(path.join(target, "firmware", "csi-node", "csi-
 if (!insideRepo && !fs.existsSync(repoDst)) {
   try {
     console.log("… cloning the repo into " + path.relative(process.cwd(), repoDst) + " (private: GitHub 로그인이 필요합니다)");
-    execSync("git clone https://github.com/pukyong-Grounding/GroundingSense.git " + JSON.stringify(repoDst), { stdio: "inherit" });
+    execSync("git clone https://github.com/pukyong-Grounding/2026-physical-ai-system.git " + JSON.stringify(repoDst), { stdio: "inherit" });
   } catch (e) {
-    console.log("  clone failed (no access / offline). 나중에 직접: git clone https://github.com/pukyong-Grounding/GroundingSense.git");
+    console.log("  clone failed (no access / offline). 나중에 직접: git clone https://github.com/pukyong-Grounding/2026-physical-ai-system.git");
   }
 }
 fs.writeFileSync(path.join(skillDst, "repo_path.txt"), insideRepo ? target : repoDst);
