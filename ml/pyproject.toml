@@ -3,7 +3,8 @@ name = "gsense-ml"
 version = "0.5.0"
 description = "GroundingSense ML: camera auto-labelling, dataset building, training, edge-tree export"
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy", "scikit-learn", "httpx"]
+# scikit-learn: models/latest.pkl 을 저장한 버전. 올리면 모델도 다시 학습해야 한다.
+dependencies = ["numpy", "scipy", "scikit-learn==1.9.0", "httpx"]
 
 [project.optional-dependencies]
 camera = ["ultralytics", "opencv-python"]

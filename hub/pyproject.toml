@@ -3,9 +3,10 @@ name = "gsense-hub"
 version = "0.3.0"
 description = "GroundingSense hub: Wi-Fi CSI + mmWave collector, inference, API, Claude agent"
 requires-python = ">=3.11"
+# scikit-learn: ml/models/latest.pkl 을 저장한 버전. 올리면 모델도 다시 학습해야 한다.
 dependencies = [
   "fastapi", "uvicorn[standard]", "paho-mqtt>=2", "websockets", "numpy", "pandas",
-  "scikit-learn", "pyserial", "pydantic>=2", "httpx", "pyyaml", "anthropic", "mcp[cli]", "segno", "cryptography",
+  "scikit-learn==1.9.0", "pyserial", "pydantic>=2", "httpx", "pyyaml", "anthropic", "mcp[cli]", "segno", "cryptography",
 ]
 
 [tool.pytest.ini_options]
