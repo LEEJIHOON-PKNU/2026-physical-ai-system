@@ -24,7 +24,7 @@
 
 | 방법 | 언제 | 어떻게 |
 |---|---|---|
-| **노트북 웹 페이지 (기본)** | 학교에서 전원 켠 뒤 | 크롬으로 **https://pknu-leejihoon.github.io/groundingsense-setup/** 열기 → [허브 찾기] → 목록에서 학교 Wi-Fi + 비밀번호. 설치 없음 ([app/web/README.md](../app/web/README.md)) |
+| **노트북 웹 페이지 (기본)** | 학교에서 전원 켠 뒤 | 크롬으로 **https://leejihoon-pknu.github.io/groundingsense-setup/** 열기 → [허브 찾기] → 목록에서 학교 Wi-Fi + 비밀번호. 설치 없음 ([app/web/README.md](../app/web/README.md)) |
 | **웹(미리)** | 집에서 출발 전 | 허브 페이지 `http://groundingsense.local/` → "Wi-Fi 설정 열기"(`/setup`) → 학교 Wi-Fi를 목록에서 고르거나 이름 입력 + 비밀번호 → 저장. 허브가 그 Wi-Fi로 옮겨 감(안 보이면 현장에서 아래로) |
 | **웹(현장, 폰)** | 학교에서 전원 켠 뒤 | 1분 뒤 폰 Wi-Fi 목록의 **`GroundingSense-Setup`** 연결 → 뜨는 화면(안 뜨면 `http://192.168.4.1`)에서 **목록에서 고르고** 비밀번호 |
 | **앱** | 학교에서 | GroundingCare 앱 "허브 연결" (블루투스) → 목록 → 비밀번호 |
@@ -62,7 +62,7 @@ hub/.venv/bin/python firmware/setup_all.py --wifi-only   # 굽지 않고 허브 
 |---|---|---|---|
 | ① | **허브 1대**, 아무 정보 없이 (Wi-Fi 는 굽지 않는다) | `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role hub --port /dev/cu.usbmodemXXXX` | `[radar] ok` · `[prov] … PROV_GroundingSense …` (블루투스 설정 대기 = 정상) |
 | ② | **센서 3대**, 아무 정보 없이 한 대씩 꽂고 같은 명령 | `bash .claude/skills/grounding-setup/scripts/flash_node.sh --role sensor --port /dev/cu.usbmodemXXXX` | `[radar] ok` · `[net] hub node 1 found on ch N` · `[id] hub assigned node 2 (saved)` |
-| ③ | **Wi-Fi 넣기 (블루투스)** | 노트북 크롬으로 <https://pknu-leejihoon.github.io/groundingsense-setup/> → [허브 찾기] | 허브 로그에 `[wifi] ip=…` · `[web] hub API on http://…` |
+| ③ | **Wi-Fi 넣기 (블루투스)** | 노트북 크롬으로 <https://leejihoon-pknu.github.io/groundingsense-setup/> → [허브 찾기] | 허브 로그에 `[wifi] ip=…` · `[web] hub API on http://…` |
 | ④ | 확인 | 폰/노트북 브라우저 `http://groundingsense.local/` | 노드 카드에 허브 + 센서가 보이고 레이더 막대가 움직임 |
 
 - 포트 이름은 `arduino-cli board list`로 본다. 스크립트가 굽기 전에 보드의 MAC을 읽어 **허브 보드에 센서를 덮어쓰지 않게 막는다.**

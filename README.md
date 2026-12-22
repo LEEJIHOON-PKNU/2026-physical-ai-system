@@ -11,13 +11,13 @@
 ```
 
 - 센서는 설정 없이 켜면 되고, 번호는 허브가 정합니다.
-- 허브 Wi-Fi는 [설정 페이지](https://pknu-leejihoon.github.io/groundingsense-setup/)에서 블루투스로 잡습니다.
+- 허브 Wi-Fi는 [설정 페이지](https://leejihoon-pknu.github.io/groundingsense-setup/)에서 블루투스로 잡습니다.
 - 서버는 데이터를 저장하고 판정합니다. 학습 라벨은 폰 카메라가 자동으로 붙입니다.
 
 ## 시작하기
 
 ```bash
-git clone https://github.com/pukyong-Grounding/2026-physical-ai-system.git
+git clone https://github.com/LEEJIHOON-PKNU/2026-physical-ai-system.git
 cd 2026-physical-ai-system
 claude    # 실행 후 /grounding-setup
 ```

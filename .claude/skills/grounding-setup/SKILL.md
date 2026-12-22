@@ -28,7 +28,7 @@ description: GroundingSense(Wi-Fi CSI + 레이더 비접촉 모니터링) 팀원
 
 ## 2. 보드에 프로그램 넣기 (보드 4개 = 허브 1 + 센서 3, 완전 자동)
 구조(v0.7, `docs/FIRMWARE_GUIDE.md`): 프로그램은 두 가지뿐이다. **`hub.bin`은 딱 1대**(집 공유기에 붙는 대표), **`sensor.bin`은 나머지 3대에 똑같이**(설정 0. Wi-Fi 비밀번호도 번호도 없고 허브가 번호 2·3·4를 자동으로 준다). 서버(노트북 `start_lab.sh`)는 허브가 비콘으로 스스로 찾고, 빈 방 기준선도 레이더를 보고 자동으로 잡는다. 보드 4대 모두 이 구조로 구워져 검증까지 끝났다(허브 = MAC A0:F2:62:85:C6:C0).
-**Wi-Fi 는 절대 USB 로 넣지 않는다.** USB 는 프로그램을 넣을 때만 쓴다. 허브는 자격증명이 없으면 부팅하면서 블루투스 프로비저닝(`PROV_GroundingSense`, PoP `grounding`)을 열고, 사람은 **노트북 크롬에서 https://pknu-leejihoon.github.io/groundingsense-setup/ → [허브 찾기]** 로 Wi-Fi 를 넣는다. 그러니 Wi-Fi 이름·비밀번호를 **묻지 마라**. 예비 수단은 폰 앱 "ESP BLE Provisioning"(QR `docs/figures/prov_qr.png`)과 폰 Wi-Fi 목록의 `GroundingSense-Setup` 설정 화면.
+**Wi-Fi 는 절대 USB 로 넣지 않는다.** USB 는 프로그램을 넣을 때만 쓴다. 허브는 자격증명이 없으면 부팅하면서 블루투스 프로비저닝(`PROV_GroundingSense`, PoP `grounding`)을 열고, 사람은 **노트북 크롬에서 https://leejihoon-pknu.github.io/groundingsense-setup/ → [허브 찾기]** 로 Wi-Fi 를 넣는다. 그러니 Wi-Fi 이름·비밀번호를 **묻지 마라**. 예비 수단은 폰 앱 "ESP BLE Provisioning"(QR `docs/figures/prov_qr.png`)과 폰 Wi-Fi 목록의 `GroundingSense-Setup` 설정 화면.
 
 0. **가장 쉬운 길(기본)**: 보드를 전부 꽂게 한 뒤 `hub/.venv/bin/python firmware/setup_all.py` 한 번이면 된다. 찾기·역할·굽기까지 USB 로 하고, 그다음 설정 페이지를 열어 주고 허브가 Wi-Fi 에 붙기를 기다린 뒤 번호 확인·서버·화면 열기를 이어서 한다. Wi-Fi 만 다시 넣으려면 `--wifi-only`(보드를 꽂지 않아도 된다). 아래 1~6은 한 대씩 할 때.
 1. `bash .claude/skills/grounding-setup/scripts/next_node.sh` → `hub` 또는 `sensor N/3` 이 나온다. 허브가 이미 있으면 센서만 남은 것.

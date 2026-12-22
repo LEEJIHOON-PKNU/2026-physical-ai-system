@@ -2,7 +2,7 @@
 
 링크만 열면 허브 Wi-Fi 가 잡힌다.
 
-**https://pknu-leejihoon.github.io/groundingsense-setup/**
+**https://leejihoon-pknu.github.io/groundingsense-setup/**
 
 전부 웹에서 돈다. 설치도 로컬 서버도 없다. 페이지가 **노트북(랩탑)의 블루투스만 잠깐 빌려서**
 허브 보드를 찾고, 허브가 그 자리에서 보는 Wi-Fi 목록을 띄우고, 비밀번호만 받아 넘긴다.
@@ -38,7 +38,7 @@
 | `index.html` | 화면 (3단계 카드) |
 | `app.js` | Web Bluetooth 연결. 허브 서비스의 특성(characteristic)을 이름표(0x2901 설명자)로 찾아 쓰고-읽기 |
 | `gsprov.js` | 프로토콜. Espressif BLE 프로비저닝(Security1)을 순수 JS로 구현했다. X25519 키교환 + SHA256(PoP) + AES-CTR 암호화, protobuf 인코딩 |
-| `deploy.sh` | 위 3개 파일을 공개 배포 저장소(`PKNU-leejihoon/groundingsense-setup`)로 밀어 GitHub Pages 갱신 |
+| `deploy.sh` | 위 3개 파일을 공개 배포 저장소(`LEEJIHOON-PKNU/groundingsense-setup`)로 밀어 GitHub Pages 갱신 |
 | `test/` | 프로토콜 자동 검증. esp-idf 공식 구현과 대조해 15/15 통과 (`test/README.md`) |
 
 - 허브 쪽 상대는 펌웨어 `firmware/csi-node/hub_prov.cpp` (서비스 UUID `021a9004-…`, 이름 `PROV_GroundingSense`, PoP `grounding`).

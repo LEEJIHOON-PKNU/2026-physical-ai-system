@@ -8,7 +8,7 @@ find_repo() {
   done
   return 1
 }
-REPO="$(find_repo)" || { echo "!! GroundingSense 레포를 찾지 못했습니다. git clone https://github.com/pukyong-Grounding/2026-physical-ai-system.git 후 그 폴더에서 실행하세요."; exit 2; }
+REPO="$(find_repo)" || { echo "!! GroundingSense 레포를 찾지 못했습니다. git clone https://github.com/LEEJIHOON-PKNU/2026-physical-ai-system.git 후 그 폴더에서 실행하세요."; exit 2; }
 OS="$(uname -s 2>/dev/null || echo unknown)"
 case "$OS" in Darwin) OS=mac;; Linux) OS=linux;; MINGW*|MSYS*|CYGWIN*) OS=windows;; esac
 ok()   { printf '  \033[32m✔\033[0m %s\n' "$*"; }

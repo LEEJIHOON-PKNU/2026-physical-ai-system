@@ -248,7 +248,7 @@ BODY = """
     <div class="tick">05 WI-FI<i></i></div>
     <h2>Wi-Fi는 블루투스로 넣는다</h2>
     <p>USB는 프로그램을 넣을 때만 쓴다. Wi-Fi 이름과 비밀번호는 USB로 넣지 않는다. 프로그램을 갓 받은 허브는 저장된 Wi-Fi가 없으므로, 켜지면서 스스로 블루투스로 "나 설정해 줘"라고 광고한다.</p>
-    <p>그러면 노트북 크롬에서 <a href="https://pknu-leejihoon.github.io/groundingsense-setup/">설정 페이지</a>를 열고 [허브 찾기]를 누른 뒤, 목록에서 Wi-Fi를 고르고 비밀번호만 넣으면 된다. 깔 것도 없고 계정도 없다. 한 번 넣은 Wi-Fi는 보드 안에 남아서 프로그램을 다시 구워도 살아 있다.</p>
+    <p>그러면 노트북 크롬에서 <a href="https://leejihoon-pknu.github.io/groundingsense-setup/">설정 페이지</a>를 열고 [허브 찾기]를 누른 뒤, 목록에서 Wi-Fi를 고르고 비밀번호만 넣으면 된다. 깔 것도 없고 계정도 없다. 한 번 넣은 Wi-Fi는 보드 안에 남아서 프로그램을 다시 구워도 살아 있다.</p>
   </div>
   <figure>
     <img src="{roles_and_ids.svg}" alt="굽기, 허브 켜기, 블루투스로 Wi-Fi 넣기, 센서 켜서 번호 받기의 네 단계">

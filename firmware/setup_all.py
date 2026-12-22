@@ -13,7 +13,7 @@ USB 는 프로그램을 넣을 때만 쓴다. **허브 Wi-Fi 는 USB 로 넣지 
 """
 import argparse, glob, json, os, re, subprocess, sys, time, urllib.request, webbrowser
 
-SETUP_URL = "https://pknu-leejihoon.github.io/groundingsense-setup/"
+SETUP_URL = "https://leejihoon-pknu.github.io/groundingsense-setup/"
 
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.dirname(HERE)
 STATE = os.path.join(REPO, ".claude", "skills", "grounding-setup", "state.json")
