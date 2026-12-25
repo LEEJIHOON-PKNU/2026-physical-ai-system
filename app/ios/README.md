@@ -1,48 +1,50 @@
 # GroundingCare (iPhone 앱, SwiftUI)
 
-> **팀원 안내: 허브 Wi-Fi 설정만 필요하면 이 앱을 깔 필요가 없다.** 노트북 크롬으로 되는
-> [웹 설정 도구](../web/README.md)가 기본이고, 이 앱은 대시보드·알림·Live Activity까지 원할 때 설치한다.
-> (무료 Apple ID 서명은 7일마다 다시 설치해야 하는 제약이 있다.)
+케어 상태 확인, 낙상 경보, 잠금화면 Live Activity, BLE 허브 Wi-Fi 설정을 지원하는 iPhone 네이티브 앱입니다.
 
-| 탭 | 내용 |
-|---|---|
-| 홈 | 케어 사이트에 로그인해 상태 세 가지(활동 중 · 부재 중 · 낙상 위험)를 보여 준다. 낙상이면 남은 시간과 함께 붉은 카드가 뜨고, 119 전화와 괜찮습니다 버튼이 그 자리에 있다. 아래에 **긴급 신고** 버튼 |
-| 기록 | 24시간 상태 띠, 알림 기록, 신고 기록. 신고서를 열면 본문을 그대로 읽을 수 있다 |
-| 장비 | 예전 화면. 같은 Wi-Fi 안에서 허브에 직접 붙어 노드와 레이더 게이트를 본다 |
-| 설정 | **새 허브 연결**(블루투스로 허브 찾기 → Wi-Fi 목록 → 비밀번호만), **Wi-Fi 바꾸기**, 허브 주소, 잠금화면 Live Activity, 수집용 라벨 버튼 |
-| 허브 연결 (`ProvisioningView`) | Espressif `ESPProvision` SDK(SPM, BLE·Security1, PoP `grounding`)로 펌웨어 `hub_prov.cpp` 와 대화. 주소·코드 입력 없음 |
+> **안내:** 허브 Wi-Fi 설정만 필요하면 이 앱을 설치할 필요가 없습니다. 노트북 크롬에서 바로 열리는 [웹 설정 도구](../web/README.md)가 기본입니다.
 
-홈과 기록은 케어 사이트(`CareClient.swift`)를 부르므로 집 Wi-Fi 밖에서도 열린다.
-기본 주소는 `https://groundingsense.vercel.app` 이고 설정에서 바꾼다.
+## 빌드 및 설치
 
-### 앱이 완전히 꺼져 있을 때의 경보는 웹 앱이 맡는다
+사전 요구사항: macOS + Xcode 15 이상 + `brew install xcodegen` (`TEAM_ID`는 저장소에 포함되지 않으며 개인 계정을 사용합니다).
 
-무료 Apple ID 서명으로는 푸시 알림 권한을 켤 수 없다. 그래서 이 앱은 열려 있거나 백그라운드일 때만
-소리로 알린다. 앱을 닫아 두어도 오는 경보는 **사파리에서 케어 사이트를 열고 홈 화면에 추가한 웹 앱**이
-받는다. 홈 화면에 추가한 웹 앱은 iOS 16.4 부터 웹 푸시를 받을 수 있고, 개발자 계정이 필요 없다.
-앱 홈 화면에도 그 안내 카드를 띄워 둔다.
-
-통신은 URLSession(1초 폴링 + 랩 스테이션이면 WebSocket). 외부 라이브러리는 허브 온보딩용 `ESPProvision`(SPM, `project.yml`의 packages)뿐이고, Xcode가 처음 열 때 자동으로 받는다. 기본 허브 주소 `http://groundingsense.local`.
-`Info.plist`는 XcodeGen이 `project.yml`에서 만든다 (LAN http 허용, Live Activity 지원).
-
-## 빌드해서 아이폰에 넣기
-
-Mac + Xcode 15 이상 + `brew install xcodegen`. **팀 ID는 저장소에 없다.** 각자 본인 것을 쓴다.
-
-**방법 A. Xcode (처음 하는 사람용)**
 ```bash
+# 방법 A: Xcode GUI로 빌드·설치 (최초 1회 권장)
 cd app/ios && xcodegen generate && open GroundingCare.xcodeproj
-```
-Xcode › Settings › Accounts에 본인 Apple ID 추가(무료 OK) → 프로젝트의 Signing & Capabilities에서 **본인 Team 선택**(두 타깃 모두) → 아이폰을 케이블로 연결 → ▶. 아이폰에서 설정 › 일반 › VPN 및 기기 관리 › 개발자 앱 **신뢰**.
 
-**방법 B. 명령줄 (반복 설치용)**
-```bash
+# 방법 B: 명령줄 반복 설치 (local.env에 본인 TEAM_ID·DEVICE_ID 입력, git 미추적)
 cd app/ios
-cp local.env.example local.env   # TEAM_ID(본인 팀)·DEVICE_ID(본인 아이폰) 채우기 (git에 안 올라감)
+cp local.env.example local.env
 sh build_install.sh
 ```
 
-| 서명 방식 | 제약 |
+## 화면 구성
+
+| 탭 / 화면 | 주요 기능 |
 |---|---|
-| 무료 Apple ID (Personal Team) | 앱 유효 **7일**(지나면 다시 ▶/스크립트), 기기 몇 대 제한 |
-| 유료 개발자 계정(연 $99) + TestFlight | 90일 유효, 기기 제한 없음. 장기 운영용 |
+| **홈** | 케어 서버 로그인 기반 3상태(활동 중 · 부재 중 · 낙상 위험) 표시. 낙상 시 카운트다운 붉은 카드 + **119 전화 / 괜찮습니다** 버튼 및 하단 **긴급 신고** 버튼 |
+| **기록** | 24시간 상태 띠, 알림 기록, 신고서 본문 열람 |
+| **장비** | 같은 Wi-Fi 내 로컬 허브(`http://groundingsense.local`)에 직접 붙어 노드·레이더 게이트 점검 |
+| **설정** | **새 허브 연결**(BLE 탐색 → Wi-Fi 선택 → 비밀번호 입력), **Wi-Fi 바꾸기**, 허브 주소 설정, Live Activity, 수집용 라벨 버튼 |
+| **`ProvisioningView`** | Espressif `ESPProvision` SDK(SPM, BLE Security1, PoP `grounding`)로 펌웨어 `hub_prov.cpp`와 직접 통신 (IP·코드 입력 불필요) |
+
+## 핵심 동작 및 푸시 알림 구조
+
+- **원격 + 로컬 통신**: 홈·기록 탭은 케어 사이트(`CareClient.swift`, 기본값 `https://groundingsense.vercel.app`)를 호출해 집 밖에서도 열립니다. 로컬 장비 통신은 `URLSession`(1초 폴링 + 랩 스테이션 WebSocket)을 사용합니다.
+- **앱 종료 시 푸시 경보**: 무료 Apple ID 서명으로는 APNs 푸시 권한을 켤 수 없어, 이 앱은 실행 중이거나 백그라운드일 때만 소리로 알립니다. **앱이 완전히 꺼져 있을 때의 경보는 Safari에서 케어 사이트를 열고 '홈 화면에 추가'한 웹 앱(iOS 16.4+ 웹 푸시, 유료 계정 불필요)**이 담당합니다.
+- **프로젝트 생성**: 유일한 외부 패키지인 `ESPProvision`(SPM)은 Xcode 첫 실행 시 자동 다운로드되며, `Info.plist`는 XcodeGen이 `project.yml`에서 생성합니다(LAN HTTP 허용, Live Activity 지원).
+
+<details>
+<summary><b>Xcode 최초 서명 절차 및 계정별 제약 보기 (클릭)</b></summary>
+
+1. `Xcode > Settings > Accounts`에서 본인 Apple ID 추가 (무료 계정 가능)
+2. 프로젝트 **Signing & Capabilities**에서 두 타깃 모두 본인 **Team** 선택
+3. iPhone을 케이블로 연결하고 실행(`▶`)
+4. iPhone **설정 > 일반 > VPN 및 기기 관리 > 개발자 앱 > 신뢰** 승인
+
+| 서명 방식 | 제약 및 특징 |
+|---|---|
+| 무료 Apple ID (Personal Team) | 앱 유효기간 **7일** (만료 시 재설치 필요), 등록 기기 수 제한 |
+| 유료 개발자 계정 (연 $99) + TestFlight | 유효기간 **90일**, 기기 제한 없음, APNs 푸시 및 장기 운영 가능 |
+
+</details>
