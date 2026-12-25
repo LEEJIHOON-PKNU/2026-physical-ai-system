@@ -1,62 +1,71 @@
-# 케어 서비스 및 장비 대시보드 (`web/`, Next.js 16)
+# 원격 돌봄 케어 서비스 및 전파 분석 대시보드 (`web/`, Next.js 16)
 
-보호자용 케어 화면(회원·상태 확인·낙상 경보·119 신고)과 팀원용 장비 대시보드(노드·링크·워터폴·데이터 수집)를 하나로 묶은 Next.js 16 웹 앱입니다. 전체 서비스 흐름은 [`../docs/CARE.md`](../docs/CARE.md)를 참고하세요.
+집 밖의 보호자와 어르신이 사용하는 **원격 돌봄 케어 서비스(상태 확인·계단식 낙상 경보·119 신고서 자동 생성)**와 엔지니어가 전파 신호를 실시간 분석하는 **장비 대시보드·수집 화면**을 하나의 Next.js 16 서버로 통합한 웹 플랫폼입니다. 전체 돌봄 설계 철학은 [`../docs/CARE.md`](../docs/CARE.md)에 상세히 기록되어 있습니다.
 
-## 빠른 실행
+---
 
-```bash
-cd web && npm install
-npm run dev                       # 로컬 개발 서버 (http://localhost:3000)
-sh scripts/serve_care.sh          # 프로덕션 빌드 + 서버 기동 + 외부 접속용 HTTPS 주소 출력
-```
+## 왜 이렇게 설계했으며 어떤 문제를 해결했나요?
 
-## 화면 구성 (라우트)
+1. **카메라를 쓰지 않는 이유와 일관된 최소 정보 저장(Privacy by Design)**: 허브 보드는 내부적으로 세부 움직임과 호흡수를 계산하지만, 원격 케어 서버 데이터베이스에는 오직 **`활동 중` · `부재 중` · `낙상 위험`** 세 가지 상태만 기록합니다. 어느 방에서 몇 시에 무엇을 했는지는 서버에 남기지 않아 보호자와 거주자 사이의 사생활 경계를 지켰습니다.
+2. **공유기 포트포워딩 없는 단방향 업로드 & 어디서나 열리는 잠금화면 웹 푸시**: 가정용 공유기에 인바운드 포트를 열 필요 없이 ESP32 허브가 5초마다(낙상 시 즉시) 아웃바운드 HTTPS POST로 상태를 올립니다. 보호자 스마트폰에서는 유료 앱 스토어 배포 없이도 홈 화면에 추가(PWA)하기만 하면 앱이 완전히 꺼져 있어도 **VAPID 표준 웹 푸시**가 잠금화면을 즉시 깨웁니다.
+3. **헛경보 피로를 막는 계단식 경보 & 무스케줄러 자동 119 신고서**: 낙상이 감지되면 곧바로 사이렌을 울리는 대신 **① 본인에게 30초간 조용히 안부 확인 → ② 무응답 시 가족 전원에게 강제 푸시·사이렌 발송 → ③ 기한 만료 시 주소·상황이 적힌 119 신고서 자동 작성** 순서로 격상됩니다. 외부 크론(Cron) 프로세스 없이도 허브 업로드·클라이언트 폴링 요청마다 만료 기한을 자동 평가하도록 설계해 단일 프로세스만으로 결함 없이 동작합니다.
+4. **돌봄 화면과 엔지니어링 도구의 명확한 분리**: 일반 가족이 보는 밝고 단순한 케어 화면(`/`, `/history`, `/report/[id]`)과 연구원이 242-부반송파 워터폴·12개 링크 모션 지수를 점검하는 어두운 테마의 로컬 허브 직결 도구(`/system`, `/collect`, `/present`, `/deck`)를 동일 코드베이스에서 깔끔하게 분리했습니다.
 
-| 경로 | 소스 위치 | 용도 |
+---
+
+## 라우트 및 화면 구성
+
+| 경로 | 소스 위치 | 대상 및 주요 기능 |
 |---|---|---|
-| `/` | `app/(care)/page.tsx` | 로그인 전 서비스 소개 / 로그인 후 현재 상태 카드 1장 + **긴급 신고** 버튼 |
-| `/login` · `/signup` | `app/(care)/…` | 로그인 및 3단계 가입 |
-| `/account` | `app/(care)/account` | 회원 정보, 주소, 보호자 연락처, 경보 설정, 허브 연결 키 발급 |
-| `/history` | `app/(care)/history` | 24시간 상태 띠, 알림 이력, 신고 기록 |
-| `/report/[id]` | `app/(care)/report` | 119 신고서 본문 열람, 바로 전화 걸기, 복사 |
-| `/system` | `app/system` | 엔지니어용 장비 대시보드 (노드·링크·워터폴·임계값, 어두운 테마 `ToolsShell.tsx`) |
-| `/collect` | `app/collect` | 학습 데이터 수집 화면 |
-| `/present` · `/deck` | `app/present` · `app/deck` | 시연 및 발표 자료 화면 |
+| `/` | `app/(care)/page.tsx` | **케어 홈**: 로그인 전 서비스 소개 / 로그인 후 현재 안부 카드 1장 + **긴급 신고** 버튼 + 시연 모드 |
+| `/login` · `/signup` | `app/(care)/…` | 로그인 및 3단계 간편 가입 (6자리 가족 초대 코드 합류 지원) |
+| `/account` | `app/(care)/account` | 거주지 주소, 가족 보호자 관리, 계단식 경보 대기 시간 설정, 허브 연결 키 발급 |
+| `/history` | `app/(care)/history` | 24시간 상태 흐름 띠, 알림 응대 이력, 자동 작성된 신고 기록 |
+| `/report/[id]` | `app/(care)/report` | 자동 생성된 119 신고서 본문 열람, 원터치 119 전화 연결, 신고문 복사 |
+| `/system` | `app/system` | **엔지니어 대시보드**: 로컬 허브/랩 서버 직결 노드·링크·워터폴·임계값 제어 (`ToolsShell.tsx`) |
+| `/collect` | `app/collect` | 학습 데이터 수집 및 프로토콜 제어 화면 |
+| `/present` · `/deck` | `app/present` · `app/deck` | 실시간 발표 시연 및 프로젝트 슬라이드 덱 화면 |
 
-## 핵심 동작 특징
-
-- **단일 SQLite 백엔드**: `src/server/` 아래에서 내장 `node:sqlite` 파일 하나(`GS_DATA_DIR`)로 회원·상태·경보·신고서를 관리합니다.
-- **PWA 잠금화면 웹 푸시**: `public/manifest.webmanifest`와 `public/sw.js`를 통해 스마트폰 홈 화면에 추가하면 앱을 닫아 두어도 잠금화면에 VAPID 웹 푸시 경보가 도착합니다(아이콘 변경 시 `scripts/make_icons.py` 수정 후 재생성).
-- **무스케줄러 자동 신고**: 별도 크론/스케줄러 없이 요청 수신 시마다(허브 5초 주기 업로드, 클라이언트 2초 주기 폴링) 응답 기한이 지난 낙상 경보를 점검해 자동 신고서를 생성합니다.
-- **로컬 허브 직접 연결 경로**: 케어 화면은 서버 DB만 사용하며, `/system`과 `/collect`만 `src/lib/hub.ts`·`useHub.ts`를 통해 같은 Wi-Fi의 허브(`http://groundingsense.local`) 또는 랩 스테이션(`http://<노트북IP>:8000`)에 직접 연결합니다.
+---
 
 <details>
-<summary><b>서버 모듈 및 HTTP API 목록 보기 (클릭)</b></summary>
+<summary><b>단일 SQLite 백엔드 모듈 및 HTTP API 명세 보기 (클릭)</b></summary>
 
-### 서버 모듈 (`src/server/`)
+### 백엔드 모듈 (`src/server/`, 외부 DB 서버 불필요 `node:sqlite` 단일 파일)
 
-| 파일 | 역할 |
+| 파일 | 담당 역할 |
 |---|---|
-| `src/server/db.ts` | SQLite(`node:sqlite`) 스키마 정의 및 질의 헬퍼 (`GS_DATA_DIR`) |
-| `src/server/auth.ts` | 가입, 로그인, 세션 쿠키, `scrypt` 해싱 (응답에서 해시 필드 자동 제거) |
-| `src/server/care.ts` | 3상태 요약 변환, 허브 데이터 수신, 낙상 경보 생성, 기한 만료 자동 신고 판정 |
-| `src/server/push.ts` | 웹 푸시(VAPID) 발송, 만료된 구독 자동 정리, `ntfy` 보조 알림 전송 |
-| `src/server/dispatch.ts` | 119 신고서 생성 및 내보내기 |
-| `src/server/view.ts` | 초기 화면 렌더링용 통합 상태 조립 |
+| `src/server/db.ts` | 내장 `node:sqlite` 스키마 정의 및 질의 헬퍼 (`GS_DATA_DIR`) |
+| `src/server/auth.ts` | 회원가입, 로그인, 세션 쿠키, `scrypt` 비밀번호 해싱 (응답 직렬화 시 해시 필드 자동 제거) |
+| `src/server/care.ts` | 3상태 요약 변환, 허브 인제스트 수신, 계단식 낙상 경보 생성, 무응답 기한 만료 시 자동 신고 전환 |
+| `src/server/push.ts` | VAPID 웹 푸시 암호화 발송, 만료 구독 자동 정리, `ntfy` 보조 알림 채널 연동 |
+| `src/server/dispatch.ts` | 거주지 주소·감지 시각·상황이 포함된 119 신고서 자동 조립 및 내보내기 |
+| `src/server/view.ts` | 초기 SSR 화면 렌더링용 통합 사용자·안부 상태 조립 |
 
-### HTTP API
+### HTTP API 엔드포인트
 
 | 엔드포인트 | 호출 주체 및 용도 |
 |---|---|
-| `POST /api/ingest` | ESP 허브 → 공유기를 통해 주기적 상태 및 이벤트 업로드 |
-| `GET /api/status` | 웹 화면·앱 → 2초 주기 경량 상태 폴링 |
-| `GET /api/me` | 초기 로딩 및 새로고침 시 전체 사용자·상태 조회 |
+| `POST /api/ingest` | ESP32 허브 → 집 공유기를 통해 5초 주기 상태 및 즉시 낙상 이벤트 업로드 |
+| `GET /api/status` | 케어 웹·iOS 앱 → 2초 주기 경량 상태·경보 폴링 |
+| `GET /api/me` | 초기 진입 및 새로고침 시 전체 계정·보호자·현재 상태 조회 |
 | `POST /api/auth/signup` · `login` · `logout` | 회원가입, 로그인, 로그아웃 |
-| `PUT /api/account` · `PUT /api/settings` · `POST /api/guardians` | 계정 정보·경보 설정·보호자 관리 |
-| `GET /api/hub` · `POST /api/hub` | 허브 연결 키 발급 및 회수 |
-| `GET /api/push/key` · `POST /api/push/subscribe` · `POST /api/push/test` | 잠금화면 웹 푸시 구독 및 테스트 발송 |
-| `POST /api/emergency` | 긴급 신고 버튼 즉시 발동 |
-| `POST /api/alerts/{id}/ack` | 낙상 경보 해제 ("괜찮습니다") |
-| `GET /api/reports` · `GET /api/reports/{id}` | 신고 기록 목록 및 개별 신고서 조회 |
+| `PUT /api/account` · `PUT /api/settings` · `POST /api/guardians` | 주소·경보 타이머 설정·가족 보호자 초대 관리 |
+| `GET /api/hub` · `POST /api/hub` | 허브 연결 인증 키 발급 및 회수 |
+| `GET /api/push/key` · `POST /api/push/subscribe` · `POST /api/push/test` | 잠금화면 VAPID 웹 푸시 구독 등록 및 즉시 테스트 발송 |
+| `POST /api/emergency` | 홈 화면 긴급 신고 버튼 즉시 발동 |
+| `POST /api/alerts/{id}/ack` | 낙상 경보 본인/보호자 확인 및 오경보("이건 아니에요") 기록 |
+| `GET /api/reports` · `GET /api/reports/{id}` | 신고서 이력 목록 및 개별 119 신고서 전문 조회 |
+
+</details>
+
+<details>
+<summary><b>로컬 개발 서버 및 프로덕션 실행 명령어 보기 (클릭)</b></summary>
+
+```bash
+cd web && npm install
+npm run dev                       # 로컬 개발 서버 실행 (http://localhost:3000)
+sh scripts/serve_care.sh          # 프로덕션 빌드 + 서버 기동 + 스마트폰 접속용 외부 HTTPS 주소 출력
+```
 
 </details>

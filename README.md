@@ -1,49 +1,126 @@
-# GroundingSense
+<div align="center">
 
-몸에 아무것도 붙이지 않고 Wi-Fi 신호(CSI)와 24 GHz 레이더로 낙상·호흡·활동을 감지하는 비접촉 케어 시스템입니다.  
-*(2026 피지컬 AI 시스템 개발 프로젝트 · 국립부경대학교 Team Grounding)*
+# 🏆 GroundingSense
 
-## 빠른 시작
+### 국립부경대학교 『2026 피지컬 AI 시스템 개발 프로젝트』 **최우수상 수상작**
+
+**카메라도, 몸에 차는 기기도 없이 — 방 안의 Wi-Fi 전파 흔들림(CSI)과 24 GHz 레이더만으로**  
+**1인 가구·어르신의 낙상·호흡·일상 안부를 24시간 살피고 119 신고까지 잇는 비접촉 돌봄 피지컬 AI 시스템**
+
+**주관** 국립부경대학교 공학교육혁신센터 · **수상** 최우수상 (상장 제 2026-27 호 · 2026. 09. 14 · 국립부경대학교 공과대학장 수여)  
+**수상 팀** Team Grounding — 이건, 나민교, 박세은, 이지훈
+
+[**무설치 허브 블루투스 설정 웹 열기**](https://leejihoon-pknu.github.io/2026-physical-ai-system/) · [**72시간 심화 교육과정 수료증 보기**](awards/certificate_completion.png) · [**최우수상 상장 및 수료증 원본 PDF**](awards/2026_피지컬AI_최우수상_및_수료증.pdf)
+
+</div>
+
+---
+
+| 🏆 『2026 피지컬 AI 시스템 개발 프로젝트』 최우수상 상장 | 🛠️ 자체 설계 무서포트 3D 센서 노드 분해도 (`58 × 32 × 29 mm`) |
+| :---: | :---: |
+| <img src="awards/award_grand_prize.png" alt="2026 피지컬 AI 시스템 개발 프로젝트 최우수상 상장" width="380" /> | <img src="docs/figures/node_exploded.png" alt="GroundingSense 센서 노드 3D 분해도" width="520" /> |
+| **Team Grounding** (이건 · 나민교 · 박세은 · 이지훈)<br/>창의적 아이디어와 하드웨어~앱 풀스택 구현 역량 인정 | **Seeed XIAO ESP32-C6 + 24 GHz 레이더 + 5 dBi 안테나**<br/>만능기판·납땜 없이 점퍼선 수납 구조로 완성한 소형 노드 |
+
+---
+
+## 1. 어떤 프로젝트인가요? — 카메라 없는 24시간 비접촉 돌봄 피지컬 AI
+
+**GroundingSense**는 어르신이나 1인 가구 거주자가 **몸에 아무것도 착용하지 않고, 집 안에 카메라를 한 대도 설치하지 않은 상태**에서 일상의 안전을 지키는 비접촉 케어 시스템입니다.
+
+방 구석에 놓인 손바닥 절반 크기의 작은 센서 노드 4대가 초당 50번씩 주고받는 **Wi-Fi 6 전파의 미세한 채널 흔들림(CSI, 242개 부반송파)**과 **24 GHz 밀리미터파 레이더 반사파**를 실시간으로 융합합니다. 사람이 걸어 다니거나 앉고 눕는 움직임은 물론, 가만히 멈춰 있을 때의 **미세한 흉부 호흡**과 **급격한 낙상 충격 뒤의 무반응 상태**까지 보드 스스로 감지하여 보호자 스마트폰 경보와 **주소 포함 119 자동 신고서**까지 즉시 연결합니다.
+
+---
+
+## 2. 왜 만들었나요? — 가장 위험한 순간에 작동하지 않는 기존 돌봄 기기
+
+고령 1인 가구의 고독사와 실내 낙상 사고를 막기 위해 다양한 스마트 돌봄 기기가 보급되고 있지만, 실제 생활 현장에서는 두 가지 치명적인 한계에 부딪힙니다.
+
+- **홈 카메라(CCTV)의 사생활 침해 한계**: 누군가 나를 24시간 영상으로 지켜본다는 심리적 거부감이 크고, 무엇보다 낙상 사고가 가장 빈번하게 일어나는 **침실과 욕실에는 사생활 문제로 아예 설치할 수 없습니다.**
+- **스마트워치·응급 호출 목걸이의 착용 공백**: 기기를 항상 충전하고 몸에 지녀야 하므로 잠자리에 들거나 샤워할 때 풀어 두기 일쑤입니다. 결국 **가장 미끄럽고 위험한 순간에 정작 몸에 기기가 없어** 골든타임을 놓치게 됩니다.
+
+> **"사생활을 침해하는 렌즈도 없애고, 매일 챙겨 차야 하는 번거로움도 없앤 채, 방 안에 조용히 놓아두는 것만으로 사람을 지킬 수는 없을까?"**  
+> GroundingSense는 바로 이 현실적인 문제 의식에서 출발했습니다.
+
+---
+
+## 3. 어떻게 해결했나요? — 전파 AI부터 기구·기판·케어 앱까지 풀스택 직접 구현
+
+### ① 학습할 때만 카메라가 가르치고, 실제 생활엔 전파만 쓰는 프라이버시 AI
+
+전파 신호만으로 사람의 자세와 낙상을 구분하려면 정교한 정답 라벨 데이터가 필요하지만, 사람이 일일이 초 단위로 행동 라벨을 수작업 기록하면 오차가 커집니다.
+
+- **카메라 자동 라벨링 교사-학생 파이프라인 ([`ml/`](ml/README.md), [`hub/`](hub/README.md))**: 학습 데이터를 모을 때만 스마트폰·웹캠의 실시간 포즈 인식(MediaPipe · YOLO26-pose)이 관절 기울기와 엉덩이 하강 속도를 계산해 행동 정답 라벨을 자동으로 붙입니다(원본 영상은 서버에 저장하지 않고 관절 좌표만 활용). 실제 가정에 설치할 때는 **카메라를 완전히 치우고 Wi-Fi CSI와 레이더 특징만으로 추론**합니다.
+- **인물 편향 보정과 다단계 낙상 판정기로 실전 성능 확보**: 특정 인물에 편중된 데이터를 자동 정제(`curate.py`)하고, 방마다 달라지는 최근 60초 상대 분포 기반 충격·전이·정지·레이더 재실·착석 배제 5단계 판정(`fall.py`, `fusion.cpp`)을 결합했습니다. 그 결과 앉아 있는 사람을 낙상으로 오인하던 문제를 해결하고, **처음 보는 사람 대상 교차검증(Leave-One-Person-Out CV) 기준 낙상 탐지 재현율(Recall)을 `56% → 70%`로 끌어올리며 4상태 정확도 `76.5%`**를 달성했습니다.
+
+### ② 전원만 꽂으면 스스로 망을 꾸리는 무설정(Zero-Config) 센서 아키텍처
+
+<div align="center">
+  <img src="docs/figures/firmware_topology.png" alt="GroundingSense 무설정 센서망 및 통신 토폴로지" width="820" />
+</div>
+
+어르신 가정이나 전시 현장에 설치할 때 복잡한 네트워크 설정이 필요 없도록 철저한 **무설정(Zero-Config)** 구조를 설계했습니다.
+
+- **센서 노드 완전 무설정**: 센서 3대에는 모두 똑같은 펌웨어(`sensor.bin`) 하나만 올립니다. Wi-Fi 비밀번호도, 노드 번호도 코드에 적지 않습니다. 전원만 꽂으면 스스로 허브 채널을 찾아 붙고, 허브가 고유 번호(`2, 3, 4…`)를 자동 배정해 비휘발성 메모리(NVS)에 기억합니다.
+- **30초 빈 방 자동 보정 & 로컬 생존성**: 방 안에 30초 동안 사람이 없으면 레이더가 이를 확인하고 그 공간의 전파 반사 특성을 빈 방 기준선으로 자동 학습합니다. 집 공유기 인터넷이 끊겨도 노드 간 로컬 감지와 경보는 멈추지 않습니다.
+- **앱 설치 없는 30초 웹 블루투스 개통**: 유일하게 집 공유기와 연결되는 허브 1대 역시 시리얼 케이블이나 IP 입력 없이, 본 저장소([`app/web/`](app/web/README.md))에 통합된 **[무설치 웹 블루투스 설정 페이지](https://leejihoon-pknu.github.io/2026-physical-ai-system/)** 링크만 열면 암호화된 BLE 통신으로 30초 만에 개통됩니다.
+
+### ③ 회로 기판 · 무서포트 3D 케이스 · 엣지 펌웨어 · 케어 웹 · iOS 앱 전 과정 자체 제작
+
+브레드보드 시제품에 머물지 않고 실제 가정의 선반 위에 바로 올려둘 수 있는 완성품 수준까지 모든 계층을 팀이 직접 설계하고 제작했습니다.
+
+- **코드 기반 무서포트 3D 케이스 & 전용 전원 기판 ([`enclosure/`](enclosure/README.md), [`pcb/`](pcb/README.md))**: Python 코드(`shapely` + `manifold3d`)로 설계·간섭 검증을 자동화하여 서포트 없이 한 번에 출력되는 소형 케이스(`58 × 32 × 29 mm`, 46 g, 외부 노출 구멍은 USB-C와 안테나 단 2개)를 완성했고, 18650 배터리 독립 구동을 위한 자체 전원 캐리어 기판(손납땜형 v2.2 및 JLCPCB PCBA 일괄 실장형 v4.0)까지 설계·검증했습니다.
+- **온디바이스 엣지 추론 펌웨어 ([`firmware/csi-node/`](firmware/csi-node/README.md))**: XIAO ESP32-C6 마이크로컨트롤러 위에서 12개 방향성 링크의 CSI 특징 추출, 호흡 스펙트럼·보행 리듬 DSP 연산, 온디바이스 결정트리(`model_params.h`) 활동 분류, 낙상 후 45초 호흡 생존 확인까지 보드 단독으로 수행합니다.
+- **숫자와 전문용어를 없앤 어르신·보호자 눈높이 케어 화면 ([`web/`](web/README.md), [`app/ios/`](app/ios/README.md))**: 케어 서버 DB에는 사생활 보호를 위해 오직 세 가지 상태(`활동 중 · 부재 중 · 낙상 위험`)만 남깁니다. `dBm`이나 `Hz` 같은 공학 수치 대신 가족 누구나 1초 만에 이해할 수 있는 한국어 안부 문장을 보여 주며, 낙상 시 **본인 30초 조용한 확인 → 보호자 전원 잠금화면 푸시·사이렌 → 주소 포함 119 신고서 자동 작성**의 계단식 경보로 오경보 피로까지 해결했습니다.
+
+| 평상시 안심 홈 화면 | 낙상 의심 위급 경보 화면 | 하루 활동 요약 화면 |
+| :---: | :---: | :---: |
+| <img src="docs/figures/app/03_홈_잘계십니다.png" alt="홈 화면 - 잘 계십니다" width="250" /> | <img src="docs/figures/app/04_홈_확인이필요합니다.png" alt="홈 화면 - 확인이 필요합니다" width="250" /> | <img src="docs/figures/app/06_오늘하루.png" alt="오늘 하루 요약 화면" width="250" /> |
+| 복잡한 그래프·수치 없이<br/>**큰 안부 문구 한 줄**로 즉시 안심 | 당황하지 않도록 **119 전화** / **괜찮습니다**<br/>핵심 행동 버튼 2개만 선명하게 배치 | 차트보다 **"평소처럼 지내셨어요"**<br/>일상 요약 문장을 먼저 제시 |
+
+---
+
+## 4. 프로젝트 아카이브 구성 (모듈별 역할 안내)
+
+각 폴더의 `README.md`에서 해당 모듈의 설계 의도와 해결한 기술적 문제를 자세히 확인할 수 있습니다.
+
+| 폴더 | 프로젝트 내 담당 역할 |
+|---|---|
+| [`awards/`](awards/) | 국립부경대학교 『2026 피지컬 AI 시스템 개발 프로젝트』 **최우수상 상장**, **72시간 교육과정 수료증** 및 원본 PDF |
+| [`firmware/`](firmware/csi-node/README.md) | XIAO ESP32-C6 기반 무설정 자동 번호 배정·CSI/레이더 DSP·온디바이스 결정트리 추론 통합 펌웨어 (`hub.bin`, `sensor.bin`) |
+| [`enclosure/`](enclosure/README.md) | CAD 없이 Python 코드로 치수·간섭을 자동 검증해 생성하는 무서포트 3D 프린팅 케이스(`58 × 32 × 29 mm`) 및 [양산 슬라이싱 파이프라인](enclosure/print/README.md) |
+| [`pcb/`](pcb/README.md) | 18650 배터리 구동을 위해 단일 코드 소스로 자체 설계·DRC 검증한 전원 캐리어 기판 (손납땜형 v2.2 및 [JLCPCB PCBA 통합형 v4.0](pcb/v4/README.md)) |
+| [`ml/`](ml/README.md) | 스마트폰/웹캠 포즈 기반 자동 행동 라벨링, 인물 편향 보정(`curate.py`), 미학습 인물 교차검증 및 허브·노드 동시 배포용 경량 모델 학습 파이프라인 |
+| [`hub/`](hub/README.md) | UDP 비콘으로 허브가 자동 연결되는 연구·시연용 랩 스테이션(Lab Station) 수집·실시간 추론·신호 품질 진단 Python 서버 |
+| [`web/`](web/README.md) | 보호자용 원격 케어 서비스(계단식 낙상 경보·PWA 잠금화면 웹 푸시·119 자동 신고서)와 엔지니어용 전파 분석 대시보드를 통합한 Next.js 16 웹 플랫폼 |
+| [`app/`](app/ios/README.md) | 어르신·보호자용 **GroundingCare** iPhone 앱([`app/ios/`](app/ios/README.md), SwiftUI · Live Activity) 및 통합 **무설치 Web Bluetooth 허브 설정 웹 도구**([`app/web/`](app/web/README.md), [프로토콜 검증](app/web/test/README.md)) |
+| [`docs/`](docs/PLAYBOOK.md) · [`bom/`](bom/BOM.md) | 프로젝트 전체 설계 기록([플레이북](docs/PLAYBOOK.md), [조립 가이드](docs/HARDWARE_GUIDE.md), [펌웨어](docs/FIRMWARE_GUIDE.md), [데이터 수집](docs/COLLECT.md), [낙상 판정](docs/FALL.md), [모델 설계](docs/DL_MODEL_DESIGN.md), [케어 서비스](docs/CARE.md), [앱 화면 모음](docs/figures/app/README.md)) 및 부품 명세서 |
+
+---
+
+<details>
+<summary><b>개발 환경 및 시뮬레이터 실행 방법 보기 (클릭)</b></summary>
+
+### 1) 저장소 클론 및 통합 안내 스킬 실행
 
 ```bash
-# 1) 저장소 클론 및 통합 안내 스킬 실행
 git clone https://github.com/LEEJIHOON-PKNU/2026-physical-ai-system.git
 cd 2026-physical-ai-system
 claude    # 실행 후 /grounding-setup 입력
 ```
 
-보드 없이 대시보드 화면만 바로 시험하려면 터미널 3개에서 각각 실행합니다. (`hub/.venv` 생성은 [hub/README.md](hub/README.md) 참고)
+### 2) 실제 보드 없이 가상 센서망 시뮬레이터와 웹 대시보드 체험하기
+
+하드웨어 보드가 없어도 터미널 3개에서 각각 아래 명령을 실행하면 4노드 가상 전파 시뮬레이터와 케어 웹·대시보드(`http://localhost:3000`)를 즉시 구동해 볼 수 있습니다 (`hub/.venv` 초기 생성 방법은 [`hub/README.md`](hub/README.md) 참고).
 
 ```bash
+# 터미널 1: 랩 스테이션 수집·추론 서버 실행
 cd hub && .venv/bin/python main.py
+
+# 터미널 2: 4노드 가상 CSI·레이더 시뮬레이터 실행
 cd hub && .venv/bin/python -m gsense.simulator
-cd web && npm run dev    # http://localhost:3000
+
+# 터미널 3: 케어 서비스 및 장비 대시보드 웹 실행 (http://localhost:3000)
+cd web && npm run dev
 ```
 
-## 시스템 구성
-
-```text
-[센서 3대] --ESP-NOW--> [허브 1대] --Wi-Fi/UDP--> [노트북 서버 / 케어 웹] --> 화면·경보
-```
-
-- **센서 노드**: 설정 없이 전원만 켜면 허브가 번호(2·3·4…)를 자동 배정합니다.
-- **허브 노드**: [웹 설정 페이지](https://leejihoon-pknu.github.io/groundingsense-setup/)에서 블루투스(BLE)로 Wi-Fi만 연결합니다.
-- **서버·학습**: 데이터를 저장·판정하며, 학습용 정답 라벨은 스마트폰 카메라 포즈 인식으로 자동 생성합니다.
-
-## 폴더 안내
-
-| 폴더 | 설명 |
-|---|---|
-| [`firmware/csi-node/`](firmware/csi-node/README.md) | XIAO ESP32-C6 펌웨어 (`hub.bin`, `sensor.bin`) |
-| [`hub/`](hub/README.md) | 노트북 수집·추론 서버 (랩 스테이션) |
-| [`ml/`](ml/README.md) | 카메라 자동 라벨링 및 활동·낙상 모델 학습 |
-| [`web/`](web/README.md) | 보호자용 케어 웹 & 장비 대시보드 (Next.js 16) |
-| [`app/web/`](app/web/README.md) · [`app/ios/`](app/ios/README.md) | BLE Wi-Fi 웹 설정 도구 · iPhone 앱 (SwiftUI) |
-| [`enclosure/`](enclosure/README.md) · [`pcb/`](pcb/README.md) · [`bom/`](bom/BOM.md) | 3D 출력 케이스([출력 파일](enclosure/print/README.md)) · 전원 기판([v4.0 PCBA](pcb/v4/README.md)) · 부품 목록 |
-
-## 문서
-
-- [처음 보는 사람용 그림 설명](docs/start_here.html) (내려받아 브라우저로 열기)
-- [전체 계획과 역할](docs/PLAYBOOK.md)
-- [조립 가이드](docs/HARDWARE_GUIDE.md) · [펌웨어 가이드](docs/FIRMWARE_GUIDE.md) · [데이터 수집](docs/COLLECT.md)
-- [낙상 판정](docs/FALL.md) · [모델 설계](docs/DL_MODEL_DESIGN.md) · [케어 서비스](docs/CARE.md)
+</details>
